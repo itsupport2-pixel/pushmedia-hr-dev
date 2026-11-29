@@ -2615,3 +2615,7 @@ tr[data-simm2]{cursor:pointer}tr[data-simm2]:hover{background:#FAFAFB}
 .pz-chat .pz-pfile{background:#fff;border-radius:14px;max-width:320px;margin:0 auto}
 .pz-pvid{position:relative;display:inline-block}
 .pz-vid{width:100%;max-height:70vh;border-radius:10px;background:#000;display:block}
+/* 29 พ.ย. 2569 ผู้ใช้: เลือกภาพปกวิดีโอ (เลื่อนเลือกเฟรม / ใช้ภาพจากเครื่อง) */
+#pz-cov:empty{display:none}#pz-cov{margin-top:14px}
+.pz-covb{display:flex;align-items:center;gap:12px}.pz-covb input[type=range]{flex:1;accent-color:#111}.pz-covb span{font-variant-numeric:tabular-nums;font-size:13px;color:var(--mut,#666);white-space:nowrap}
+.pz-covs{display:flex;align-items:center;gap:8px;margin-top:8px}.pz-covs label.btn{cursor:pointer}
