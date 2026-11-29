@@ -69,11 +69,20 @@ function waitingView(at){$("#tabbar").hidden=true;
 function fatal(e){$("#views").innerHTML=`<div class="view white"><div class="okv"><div class="c" style="background:var(--red-soft);color:var(--red)">${ic("alert")}</div><h2>เปิดแอปไม่สำเร็จ</h2><span class="muted">${esc(e.message)}</span><span class="cap" style="color:var(--text-3)">ช่อง ${esc(CFG.channel||"-")} · ${esc(CFG.liffId||"-")}</span></div><div class="pad"><button class="btn pri" data-reload>ลองใหม่</button></div></div>`;$("#tabbar").hidden=true}
 
 /* ---------- เข้าระบบ ---------- */
+/* 29 พ.ย. 2569 (พนักงานเข้าไม่ได้ "invalid authorization code"): รหัส LINE Login ใช้ครั้งเดียวค้างในลิงก์ → เปิดซ้ำ/กดลองใหม่ พังวน
+ * แก้: liff.login ส่งกลับลิงก์ที่ล้างรหัสแล้ว (แบบ lineBack ใน admin-core.js) + เจอรหัสเก่าพัง ล้างแล้วเปิดใหม่เอง 1 ครั้งต่อแท็บ · ธงล้างเมื่อเข้าได้ */
+const OAUTH_Q=["code","state","liffClientId","liffRedirectUri","error","error_description"];
+function cleanHref(){const u=new URL(location.href);OAUTH_Q.forEach(k=>u.searchParams.delete(k));return u.toString()}
 function getIdToken(){
   if(DEV)return Promise.resolve("dev|"+DEV);
   if(!window.liff||!CFG.liffId)return Promise.reject(new Error("ยังไม่ได้ตั้งค่า LIFF ID"));
-  return liff.init({liffId:CFG.liffId}).then(()=>{try{sessionStorage.removeItem("pmhr_swap")}catch(x){}if(!liff.isLoggedIn()){if(toLiffApp())return new Promise(()=>{});liff.login({redirectUri:location.href});return new Promise(()=>{})}return liff.getIDToken()})
-    .catch(e=>{   // เปิดจากอีกช่อง LINE (Developing / Published) แต่หน้าเว็บเดาช่องผิด → สลับไปอีกช่องเอง 1 ครั้งต่อการเปิด
+  return liff.init({liffId:CFG.liffId}).then(()=>{try{sessionStorage.removeItem("pmhr_swap")}catch(x){}if(!liff.isLoggedIn()){if(toLiffApp())return new Promise(()=>{});liff.login({redirectUri:cleanHref()});return new Promise(()=>{})}try{sessionStorage.removeItem("pmhr_codefix")}catch(x){}return liff.getIDToken()})
+    .catch(e=>{
+      let fixed="";try{fixed=sessionStorage.getItem("pmhr_codefix")||""}catch(x){}
+      if(/authorization code/i.test(String(e&&e.message))&&/[?&]code=/.test(location.href)&&!fixed){
+        try{sessionStorage.setItem("pmhr_codefix","1")}catch(x){}
+        location.replace(cleanHref());return new Promise(()=>{})}
+      // เปิดจากอีกช่อง LINE (Developing / Published) แต่หน้าเว็บเดาช่องผิด → สลับไปอีกช่องเอง 1 ครั้งต่อการเปิด
       let tried="";try{tried=sessionStorage.getItem("pmhr_swap")||""}catch(x){}
       if(/invalid liff id/i.test(String(e&&e.message))&&!tried){const other=CFG.channel==="pub"?"dev":"pub";
         try{sessionStorage.setItem("pmhr_swap",CFG.channel||"dev");localStorage.setItem("pmhr_ch",other)}catch(x){}
