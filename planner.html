@@ -8099,7 +8099,7 @@ function _rlSearchExt(q, taskId, slotIdx) {
     if (!(e.status==1||e.status==null||e.status===undefined)) return false;
     if (teamCodes.indexOf(e.code)>=0) return false;
     if (window._rlExtPicked && window._rlExtPicked[e.code]) return false;
-    if (!_schedTeamOk(e)) return false;
+    if (!_borrowCoOk(e)) return false;
     var hay = (e.name+' '+e.nickname+' '+e.position+' '+e.team+' '+e.dept).toLowerCase();
     return hay.indexOf(q)>=0;
   }).slice(0,8);
@@ -10389,6 +10389,8 @@ function crSetLead(code) {
 var _crExtSelected = {}; 
 
 /* 21 พ.ย. 2569 ผู้ใช้: รายชื่อยืมตัวแสดงเฉพาะพนักงานในทีมที่เปิดแสดงในตารางงาน (ตั้งค่า › ทีมที่แสดงในตารางงาน) · ยังไม่ตั้งค่าเลย = แสดงทุกคนเหมือนเดิม */
+/* 30 พ.ย. 2569 ผู้ใช้: พิมพ์ค้นในช่องยืมตัว = แสดงพนักงานทั้งหมดของ Push Media และ Push Logix (ไม่จำกัดทีมที่แสดงในตารางงาน) · ไม่มีข้อมูลบริษัท (แคชเก่า) = แสดง */
+function _borrowCoOk(e) { return !e.co || e.co === 'pm' || e.co === 'pl'; }
 function _schedTeamOk(e) {
   var S = DB.schedTeams || {}, ks = Object.keys(S).filter(function (k) { return S[k] && S[k].length; }); if (!ks.length) return true;
   var d = String(e.dept || '').trim().toLowerCase(), t = String(e.team || '').trim().toLowerCase();
@@ -10410,7 +10412,7 @@ function crSearchExt(q) {
     if (!(e.status==1||e.status==null||e.status===undefined)) return false;
     if (teamCodes.indexOf(e.code)>=0) return false;
     if (_crExtSelected[e.code]) return false;
-    if (!_schedTeamOk(e)) return false;
+    if (!_borrowCoOk(e)) return false;
     var haystack = (e.name+' '+e.nickname+' '+e.position+' '+e.team+' '+e.dept).toLowerCase();
     return haystack.indexOf(q)>=0;
   }).slice(0,10);
@@ -15818,7 +15820,7 @@ body.m-active{ overflow:hidden; }
     mEd.q=q; var box=document.getElementById('me-qr'); if(!box) return;
     q=String(q||'').trim().toLowerCase(); if(q.length<1){ box.innerHTML=''; return; }
     var t=mTaskById(mEd.id), cur=mEdCurMems(), team=mEdTeamCodes(t);
-    var hits=(DB.employees||[]).filter(function(e){ return (e.status==1||e.status==null) && team.indexOf(e.code)<0 && cur.indexOf(e.code)<0 &&
+    var hits=(DB.employees||[]).filter(function(e){ return (e.status==1||e.status==null) && _borrowCoOk(e) && team.indexOf(e.code)<0 && cur.indexOf(e.code)<0 &&
       [e.code,e.name,e.nickname].join(' ').toLowerCase().indexOf(q)>=0; }).slice(0,8);
     box.innerHTML = hits.length ? hits.map(function(e){
       return '<div class="m-pick" onclick="mEdAddExt(\''+e.code+'\')"><div class="m-mem-av" style="background:var(--ink-3);">'+mAvHtml(e)+'</div><div><div style="font-size:0.9em;font-weight:700;">'+escapeHtml(e.nickname||e.name)+'</div><div class="m-note">'+escapeHtml([e.dept,e.team].filter(Boolean).join(' · '))+'</div></div><span class="ck" style="color:var(--teal);border-color:var(--teal);">+</span></div>';
