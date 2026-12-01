@@ -251,15 +251,18 @@ function msForm(){var M=A.mmeta;if(!M){aCall('msgMeta').then(function(m){A.mmeta
 
 /* ดูรูปงานเมสเซนเจอร์ (1 ธ.ค. 2569 ผู้ใช้แจ้ง: กดรูปแล้วเปิดไม่ได้ — รูปเก็บเป็น data URL · เบราว์เซอร์บล็อกการเปิด data: ในแท็บใหม่)
  * ขยายในหน้าเดิม · ‹ › / ลูกศรเลื่อนรูป · Esc หรือกดพื้นหลังเพื่อปิด · เปิดในแท็บใหม่ = แปลงเป็น blob ก่อน · ดาวน์โหลดได้ */
-function msPhotoView(ph,i,no){if(!ph.length)return;var old=document.getElementById('ms-lb');if(old)old.remove();
+function msPhotoView(ph,i,no){if(!ph.length)return;if(window.__msLbClose)window.__msLbClose();var old=document.getElementById('ms-lb');if(old)old.remove();
   var o=document.createElement('div');o.id='ms-lb';o.className='ms-lb';o.setAttribute('role','dialog');o.setAttribute('aria-label','ดูรูป');document.body.appendChild(o);
-  var draw=function(){var p=ph[i],nm=(no||'รูป')+'-'+(i+1)+(/^data:image\/png/.test(p.data)?'.png':'.jpg');
-    o.innerHTML='<div class="ms-lb-in"><img src="'+esc(p.data)+'" alt=""><div class="ms-lb-bar"><span>'+(p.kind==='proof'?'รูปยืนยัน':'รูปแนบ')+(ph.length>1?' · '+(i+1)+' / '+ph.length:'')+'</span><span class="sp"></span>'+
-     (ph.length>1?'<button class="btn sm" data-lb="prev" aria-label="รูปก่อนหน้า">‹</button><button class="btn sm" data-lb="next" aria-label="รูปถัดไป">›</button>':'')+
-     '<button class="btn sm" data-lb="tab">เปิดในแท็บใหม่</button><a class="btn sm" data-lb="dl" href="'+esc(p.data)+'" download="'+esc(nm)+'">ดาวน์โหลด</a><button class="btn sm" data-lb="x">ปิด</button></div></div>';
+  var IC={x:'<path d="M6 6l12 12M18 6 6 18"/>',l:'<path d="M15 5l-7 7 7 7"/>',r:'<path d="M9 5l7 7-7 7"/>',tab:'<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',dl:'<path d="M12 4v11M7 10.5l5 5 5-5"/><path d="M5 20h14"/>'},
+    sv=function(k,z){return '<svg viewBox="0 0 24 24" width="'+(z||16)+'" height="'+(z||16)+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[k]+'</svg>'};
+  var draw=function(){var p=ph[i],nm=(no||'รูป')+'-'+(i+1)+(/^data:image\/png/.test(p.data)?'.png':'.jpg'),many=ph.length>1;
+    o.innerHTML='<button class="ms-lb-x" data-lb="x" aria-label="ปิด" title="ปิด (Esc)">'+sv('x',20)+'</button>'+
+     (many?'<button class="ms-lb-nav l" data-lb="prev" aria-label="รูปก่อนหน้า">'+sv('l',22)+'</button><button class="ms-lb-nav r" data-lb="next" aria-label="รูปถัดไป">'+sv('r',22)+'</button>':'')+
+     '<div class="ms-lb-in"><img src="'+esc(p.data)+'" alt=""><div class="ms-lb-bar"><div class="ms-lb-cap"><b>'+(p.kind==='proof'?'รูปยืนยัน':'รูปแนบ')+'</b>'+(no?'<span>'+esc(no)+'</span>':'')+(many?'<span>'+(i+1)+' / '+ph.length+'</span>':'')+'</div>'+
+     '<button class="ms-lb-b" data-lb="tab">'+sv('tab')+'เปิดในแท็บใหม่</button><a class="ms-lb-b" data-lb="dl" href="'+esc(p.data)+'" download="'+esc(nm)+'">'+sv('dl')+'ดาวน์โหลด</a></div></div>';
     o.querySelectorAll('[data-lb]').forEach(function(b){b.onclick=function(e){var k=b.dataset.lb;if(k==='dl')return;e.preventDefault();e.stopPropagation();
       if(k==='x')return close();if(k==='prev'){i=(i-1+ph.length)%ph.length;return draw()}if(k==='next'){i=(i+1)%ph.length;return draw()}
       if(k==='tab'){var w=window.open('','_blank');var go=function(u){if(w)w.location.href=u;else window.open(u,'_blank')};if(/^data:/.test(p.data)){try{var m=/^data:([^;,]+)(;base64)?,(.*)$/.exec(p.data),raw=m[2]?atob(m[3]):decodeURIComponent(m[3]),u8=new Uint8Array(raw.length);for(var q=0;q<raw.length;q++)u8[q]=raw.charCodeAt(q);go(URL.createObjectURL(new Blob([u8],{type:m[1]})))}catch(x){if(w)w.close();toast('เปิดรูปไม่ได้',1)}}else go(p.data)}}})};
-  var key=function(e){if(e.key==='Escape')close();else if(e.key==='ArrowLeft'&&ph.length>1){i=(i-1+ph.length)%ph.length;draw()}else if(e.key==='ArrowRight'&&ph.length>1){i=(i+1)%ph.length;draw()}};
-  var close=function(){document.removeEventListener('keydown',key,true);o.remove()};
+  var key=function(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();close()}else if(e.key==='ArrowLeft'&&ph.length>1){i=(i-1+ph.length)%ph.length;draw()}else if(e.key==='ArrowRight'&&ph.length>1){i=(i+1)%ph.length;draw()}};
+  var close=function(){document.removeEventListener('keydown',key,true);o.remove();if(window.__msLbClose===close)window.__msLbClose=null};window.__msLbClose=close;
   o.onclick=function(e){if(e.target===o)close()};document.addEventListener('keydown',key,true);draw()}
