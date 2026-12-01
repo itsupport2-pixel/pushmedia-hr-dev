@@ -2619,3 +2619,27 @@ tr[data-simm2]{cursor:pointer}tr[data-simm2]:hover{background:#FAFAFB}
 #pz-cov:empty{display:none}#pz-cov{margin-top:14px}
 .pz-covb{display:flex;align-items:center;gap:12px}.pz-covb input[type=range]{flex:1;accent-color:#111}.pz-covb span{font-variant-numeric:tabular-nums;font-size:13px;color:var(--mut,#666);white-space:nowrap}
 .pz-covs{display:flex;align-items:center;gap:8px;margin-top:8px}.pz-covs label.btn{cursor:pointer}
+
+/* ตารางลงเวลารายวันแบบกระชับ (1 ธ.ค. 2569) */
+.atc-bar{display:flex;align-items:center;gap:8px;margin:4px 2px 8px}
+.atc-bar .sp{flex:1}
+.atc-tb{table-layout:auto}
+.atc-tb th,.atc-tb td{padding-left:9px;padding-right:9px}
+.atc-tb th{white-space:nowrap}
+.atc-tb td{vertical-align:middle;padding-top:9px;padding-bottom:9px;white-space:nowrap}
+.atc-1{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.atc-1 .atc-l,.atc-1 .atc-sub{margin-top:0}
+.atc-dp{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:#374151}
+.atc-n{white-space:nowrap;max-width:230px;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}
+.atc-sub{font-size:12px;color:var(--muted,#6B7280);white-space:nowrap;margin-top:2px}
+.atc-s{white-space:nowrap;font-size:13px}
+.atc-t{font-weight:600;font-size:14px;white-space:nowrap}
+.atc-adj{font-weight:500;font-size:11px;color:#6B7280;border:1px solid #E5E7EB;border-radius:6px;padding:0 5px;margin-left:4px}
+.atc-l{display:flex;align-items:center;gap:5px;font-size:12px;max-width:125px;overflow:hidden;text-overflow:ellipsis;color:#374151;white-space:nowrap;margin-top:2px}
+.atc-l i{width:6px;height:6px;border-radius:50%;background:#16A34A;flex:none}
+.atc-l.off{color:#9A5B00}.atc-l.off i{background:#D97706}
+.atc-x{font-size:12px;color:#6B7280;white-space:nowrap;margin-top:2px}
+.atc-st{display:flex;flex-wrap:nowrap;gap:4px}
+.atc-st .badge{white-space:nowrap}
+.atc-nt{font-size:12.5px;color:#6B7280;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.atc-a{text-align:right;white-space:nowrap}
