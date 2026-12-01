@@ -45,12 +45,34 @@ function lqDraw(){var d=A.lqD,b=$('#lq-body');if(!b||!d)return;var can=d.canEdit
   var bb=$('#lq-bulk');if(bb){bb.disabled=!nSel;bb.textContent=nSel?'ตั้งโควตา '+nSel+' คน':'ตั้งโควตาหลายคน'}
   $$('[data-lqf]').forEach(function(x){x.onclick=function(){A.lqF=x.dataset.lqf;A.lqN=60;lqDraw()}});
   $$('[data-lqd]').forEach(function(x){x.onclick=function(){A.lqDept=x.dataset.lqd;A.lqN=60;lqDraw()}});
+  $('#lq-q').onkeydown=function(ev){if(ev.key==='Enter'){var L1=lqRows();if(L1.length===1)lqHist(L1[0].id)}};
   var qt;$('#lq-q').oninput=function(){var v=this.value;clearTimeout(qt);qt=setTimeout(function(){A.lqQ=v;A.lqN=60;lqDraw();var i=$('#lq-q');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},250)};
   if($('#lq-more'))$('#lq-more').onclick=function(){A.lqN=N+60;lqDraw()};
   $$('[data-lqe]').forEach(function(x){x.onclick=function(){lqOpen(x.dataset.lqe)}});
+  $$('[data-lqr]').forEach(function(x){x.onclick=function(ev){if(ev.target.closest('input,button,a,label'))return;lqHist(x.dataset.lqr)}});
   $$('[data-lqs]').forEach(function(x){x.onchange=function(){if(x.checked)sel[x.dataset.lqs]=1;else delete sel[x.dataset.lqs];A.lqSel=sel;lqDraw()}});
   if($('#lq-all'))$('#lq-all').onchange=function(){var on=this.checked;L.forEach(function(r){if(on)sel[r.id]=1;else delete sel[r.id]});A.lqSel=sel;lqDraw()}}
 /* แผงรายคน */
+/* การลาทั้งหมดรายคน (1 ธ.ค. 2569 ผู้ใช้ขอ: กดหรือค้นหารายคน แล้วแสดงการลาทั้งหมด) */
+var LQ_ST={ok:['อนุมัติแล้ว','b-ok'],wait:['รออนุมัติ','b-warn'],mgr:['รอขั้นถัดไป','b-warn'],hr:['รอ HR','b-warn'],chg:['ขอแก้ไข','b-info'],back:['ส่งกลับแก้ไข','b-warn'],no:['ไม่อนุมัติ','b-bad'],cancel:['ยกเลิก','b-mute']};
+function lqHist(id){drawer('การลาทั้งหมด',SK('g','กำลังโหลด…'));$('.drw').classList.add('wide');aCall('leaveQuotaGet',id,lqY()).then(function(g){A.lqH={g:g,t:'all'};lqHistDraw()}).catch(function(e){$('.drw .cb').innerHTML='<div class="alert">'+esc(e.message)+'</div>'})}
+function lqHistDraw(){var H=A.lqH,g=H.g,r=g.row,cb=$('.drw .cb');if(!cb)return;var TN={};g.types.forEach(function(t){TN[t.id]=t.name});
+  var L=(g.leaves||[]).filter(function(x){return H.t==='all'||x.type_id===H.t}),act=function(x){return x.status!=='no'&&x.status!=='cancel'};
+  var rng=function(x){if(!x.from)return '—';return x.from===x.to||!x.to?lqThD(x.from):lqThD(x.from).replace(/ \d{4}$/,'')+' – '+lqThD(x.to)};
+  var half=function(x){return x.half.length?'<small class="faint">'+x.half.map(function(h){var p=h.split('|');return (p[1]==='am'?'ครึ่งเช้า':'ครึ่งบ่าย')+(x.from!==x.to?' '+(+p[0].slice(8,10))+' '+lqThD(p[0]).split(' ')[1]:'')}).join(' · ')+'</small>':''};
+  var src={hs:'นำเข้าจาก Humansoft',aa:'นำเข้าจากระบบเดิม',new:'ยื่นในระบบใหม่'};
+  var card=function(t){var c=r.cells[t.id]||{},n=(g.leaves||[]).filter(function(x){return x.type_id===t.id&&act(x)}).length;
+    return '<button type="button" class="lqh-c'+(H.t===t.id?' on':'')+'" data-lqht="'+t.id+'"><small>'+esc(t.name)+'</small><b>'+lqNum(c.used||0)+' <span>วัน</span></b><small class="faint">'+n+' ใบ'+(c.q===null?' · ไม่จำกัด':' · เหลือ '+lqNum(c.left))+(c.wait?' · รอ '+lqNum(c.wait):'')+'</small></button>'};
+  var by={};L.forEach(function(x){var m=(x.from||'').slice(0,7)||'-';(by[m]=by[m]||[]).push(x)});
+  cb.innerHTML='<div class="lq-hd">'+av(lqEmp(r),44)+'<div><b>'+esc(r.name)+(r.nick?' <span class="faint">'+esc(r.nick)+'</span>':'')+'</b><small>'+esc(r.code)+' · '+esc(r.dept||'—')+(r.team?' · '+esc(r.team):'')+' · ปี '+(g.year+543)+'</small></div></div>'+
+   '<div class="lqh-ks"><button type="button" class="lqh-c'+(H.t==='all'?' on':'')+'" data-lqht="all"><small>ทุกประเภท</small><b>'+lqNum(g.types.reduce(function(a,t){return a+((r.cells[t.id]||{}).used||0)},0))+' <span>วัน</span></b><small class="faint">'+(g.leaves||[]).filter(act).length+' ใบ</small></button>'+g.types.map(card).join('')+'</div>'+
+   (L.length?Object.keys(by).sort().reverse().map(function(m){var mm=m==='-'?'ไม่มีวันที่':['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'][+m.slice(5,7)-1]+' '+(+m.slice(0,4)+543);
+     var sum=by[m].filter(act).reduce(function(a,x){return a+x.days},0);
+     return '<div class="lqh-m"><b>'+mm+'</b><small class="faint">'+by[m].length+' ใบ · '+lqNum(sum)+' วัน</small></div><table class="lqh-tb"><tbody>'+by[m].map(function(x){var st=LQ_ST[x.status]||[x.status||'—','b-mute'];
+       return '<tr class="'+(act(x)?'':'lqh-off')+'"><td class="lqh-d"><b>'+rng(x)+'</b>'+half(x)+'</td><td>'+esc(TN[x.type_id]||'—')+'</td><td class="num">'+lqNum(act(x)?x.days:x.total)+' วัน</td><td class="lqh-r">'+(x.reason?esc(x.reason):'<span class="faint">—</span>')+'<small class="faint">'+esc(x.no)+' · '+src[x.src]+'</small></td><td><span class="badge '+st[1]+'">'+st[0]+'</span></td></tr>'}).join('')+'</tbody></table>'}).join(''):'<div class="muted" style="text-align:center;padding:32px 0">ไม่มีใบลา'+(H.t==='all'?'':'ประเภทนี้')+'ในปี '+(g.year+543)+'</div>');
+  var ft=lqFoot();ft.innerHTML='<span class="faint lq-fn">นับเฉพาะวันในปี '+(g.year+543)+' · ใบที่ไม่อนุมัติ/ยกเลิกแสดงจาง ไม่นับ</span><button class="btn" id="lqh-x">ปิด</button><button class="btn pri" id="lqh-q">'+(g.canEdit?'แก้โควตา':'ดูโควตา')+'</button>';
+  $('#lqh-x').onclick=closeD;$('#lqh-q').onclick=function(){$('.drw').classList.remove('wide');var h=$('.drw .ch h3');if(h)h.textContent='โควตาการลา';lqForm(g)};
+  $$('[data-lqht]').forEach(function(b){b.onclick=function(){H.t=b.dataset.lqht;lqHistDraw()}})}
 function lqOpen(id){drawer('โควตาการลา',SK('g','กำลังโหลด…'));aCall('leaveQuotaGet',id,lqY()).then(function(g){lqForm(g)}).catch(function(e){$('.drw .cb').innerHTML='<div class="alert">'+esc(e.message)+'</div>'})}
 function lqForm(g){var r=g.row,can=g.canEdit,st={};g.types.forEach(function(t){var c=r.cells[t.id]||{};st[t.id]={own:!!c.own,q:c.own?c.q:'',reason:c.own?c.reason:''}});
   var KR={day1:'ตั้งแต่วันแรก',months:'ทำงานครบ N เดือน',probation:'ผ่านทดลองงาน'},FR={full:'ได้เต็ม',prorata:'ปีแรกได้ตามสัดส่วนเดือนที่เหลือ'};
