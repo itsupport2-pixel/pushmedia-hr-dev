@@ -2694,3 +2694,6 @@ tr[data-simm2]{cursor:pointer}tr[data-simm2]:hover{background:#FAFAFB}
 .ip-print-only{display:none}
 @media print{body.ip-printing .rp-tools,body.ip-printing .rp-tabs,body.ip-printing .clk-off{display:none!important}body.ip-printing .ip-print-only{display:block;margin-left:auto;font-size:11px;color:#666}
   body.ip-printing .ip-ks{grid-template-columns:repeat(7,1fr)}body.ip-printing .ip-k{padding:6px}body.ip-printing .ip-k b{font-size:18px}body.ip-printing .ip-t{min-width:0;font-size:10px}body.ip-printing .ip-det{display:none!important}body.ip-printing .tw{overflow:visible;max-height:none}}
+
+/* ปฏิทินลาล่วงหน้า (2 ธ.ค. 2569 ผู้ใช้: EN "5 people" ล้นช่อง) · ไอคอนคน + ตัวเลข */
+.la-cg button small.la-n{display:inline-flex;align-items:center;gap:2px;font-size:11px;color:inherit;font-weight:600;white-space:nowrap;margin-top:1px;font-variant-numeric:tabular-nums}.la-cg button small.la-n svg{flex:none;opacity:.85}

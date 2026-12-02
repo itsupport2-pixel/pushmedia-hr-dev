@@ -86,9 +86,9 @@ function drawLva(){if(!$('#la-body')||!A.lvaD)return;var t=A.lvaT,o=lvaRows(),ro
   // ปฏิทินคนลาต่อวัน 30 วันข้างหน้า (เริ่มวันอาทิตย์ของสัปดาห์นี้ · จบวันเสาร์)
   var end=dAdd(t,29),c0=dAdd(t,-dObj(t).getDay()),c1=dAdd(end,6-dObj(end).getDay()),cells=[],mx=0;
   for(var d=c0;d<=c1;d=dAdd(d,1)){var n=d<t||d>end?0:onDay(d);if(n>mx)mx=n;cells.push([d,n])}
-  var cal='<section class="card la-cal"><h3>คนลาต่อวัน · 30 วันข้างหน้า</h3><div class="faint" style="font-size:12.5px">สีเข้ม = ลาหลายคน · คลิกวัน = กรองรายการ'+(A.lvaDay?' · <button class="lnk" id="la-dx">ล้างวันที่เลือก ('+esc(laD(A.lvaDay))+')</button>':'')+'</div><div class="la-cg">'+
+  var cal='<section class="card la-cal"><h3>คนลาต่อวัน · 30 วันข้างหน้า</h3><div class="faint" style="font-size:12.5px">ตัวเลข = จำนวนคนลา · สีเข้ม = ลาหลายคน · คลิกวัน = กรองรายการ'+(A.lvaDay?' · <button class="lnk" id="la-dx">ล้างวันที่เลือก ('+esc(laD(A.lvaDay))+')</button>':'')+'</div><div class="la-cg">'+
     LA_WD.map(function(w){return '<span class="h">'+w.replace('.','')+'</span>'}).join('')+cells.map(function(c){var out=c[0]<t||c[0]>end,l=c[1]?(c[1]>=Math.max(3,mx*.67)?'l3':c[1]>=Math.max(2,mx*.34)?'l2':'l1'):'';
-      return '<button type="button" class="'+(out?'out ':'')+l+(c[0]===t?' td':'')+(c[0]===A.lvaDay?' sel':'')+'"'+(out?' disabled':' data-lad="'+c[0]+'"')+' title="'+esc(laD(c[0],1))+(c[1]?' · ลา '+c[1]+' คน':'')+'">'+dObj(c[0]).getDate()+(c[1]?'<small>'+c[1]+' คน</small>':'')+'</button>'}).join('')+
+      return '<button type="button" class="'+(out?'out ':'')+l+(c[0]===t?' td':'')+(c[0]===A.lvaDay?' sel':'')+'"'+(out?' disabled':' data-lad="'+c[0]+'"')+' title="'+esc(laD(c[0],1))+(c[1]?' · ลา '+c[1]+' คน':'')+'">'+dObj(c[0]).getDate()+(c[1]?'<small class="la-n"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>'+c[1]+'</small>':'')+'</button>'}).join('')+
     '</div><div class="faint" style="font-size:12.5px;margin-top:10px">'+esc(rngTxt(c0,c1))+'</div></section>';
   $('#la-body').innerHTML=h+'<div class="la-g">'+tb+cal+'</div>';loadPhotos();
   if($('#la-more'))$('#la-more').onclick=function(){A.lvaN=(A.lvaN||20)+20;drawLva()};
