@@ -621,7 +621,7 @@ var USQ={n:10e6,rr:25e9,rw:50e6};
 function usPct(v,q){var p=v/q*100;return p<0.01?'< 0.01%':p<1?p.toFixed(2)+'%':p.toFixed(1)+'%'}
 var USG=[['ลงเวลา (แอปพนักงาน)',/^(clock|todayInfo|myAttendance|clockBackup)$/],['แอปพนักงาน (เข้าระบบ · โปรไฟล์ · การลา)',/^(loginLine|refreshLine|my|updateMy|setMy|leaveInfo|previewLeave|submitLeave|leaveDetail|cancelLeave|redeemInvite|requestLink|publicInfo|backupInfo)/],
   ['หลังบ้าน: เปิดหน้า · Dashboard · พนักงาน',/^(adminBootstrap|hrDashboard|listEmployees|getEmployee|empOverview|login|logout|getOrg|getAccess|saveEmployee|saveEmp|deleteEmp|revealBank|createInvites|unlinkLine|saveOrg|setOrg|firstHrSetup)/],
-  ['ลงเวลา (หลังบ้าน) · รายงาน Matrix',/^(attendanceToday|attMatrix|attPerson|attRawImport|dayRecords|adjustTime|voidRecord|syncNow)$/],['ศูนย์อนุมัติ · การลา',/^(approvalsList|decideLeave|ackLeave|leaveAdminList|approvalCenter|photosFor|decideLink|listLinkRequests|decideDevice|decideLoginHelp)$/],
+  ['ลงเวลา (หลังบ้าน) · รายงาน Matrix',/^(attendanceToday|attMatrix|attPerson|deviceUsage|deviceReport|attRawImport|dayRecords|adjustTime|voidRecord|syncNow)$/],['ศูนย์อนุมัติ · การลา',/^(approvalsList|decideLeave|ackLeave|leaveAdminList|approvalCenter|photosFor|decideLink|listLinkRequests|decideDevice|decideLoginHelp)$/],
   ['ตารางงาน · Confirmed',/^(wtm|schedule|sched|saveJob|deleteJob|saveVehicle|listVehicles|saveSched)/],['เงินเดือน',/^pay/],['ตั้งค่า · Audit Log',/^(getSettings|saveSettings|saveLeaveType|auditList|saveCompanyLogo|perfStats|usage|saveShift|saveEmployeeShifts|saveHoliday|deleteHoliday|saveAccess)/],
   ['รูปและไฟล์ใน R2',/^_r2_/],['สำเนา Google Sheets (อัตโนมัติทุก 15 นาที)',/^_mirror/],['สรุปลงเวลาประจำวัน (อัตโนมัติ 23:30)',/^_cron$/]];
 function usGroup(fn){for(var i=0;i<USG.length;i++)if(USG[i][1].test(fn))return USG[i][0];return 'อื่น ๆ'}
@@ -722,7 +722,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')mnavSet(fals
 
 /* ไอคอนสีในแถบแท็บทุกหน้า (19 พ.ย. 2569 ผู้ใช้: แถบเมนูที่ไม่มีไอคอน ให้มีไอคอน + สีเน้นให้มองง่าย)
  * ใส่ให้อัตโนมัติจาก data-* ของปุ่มแท็บ (ไม่ต้องแก้ทุกหน้า) · ปุ่มที่มีไอคอนอยู่แล้วไม่ใส่ซ้ำ · สี = ชุดเดียวกับเมนูตั้งค่า */
-var TBI_P={grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+var TBI_P={mobile:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
  trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
  folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
@@ -736,7 +736,7 @@ var TBI_P={grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y
  chat:'<path d="M4 5h16v11H9l-5 4z"/>',
  recent:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
 var TBI={'lvt:req':['leave','#2F6FED'],'lvt:adv':['cal','#C77700'],'lvt:quota':['chart','#1A7A42'],
- 'attt:day':['clock','#12703A'],'attt:mx':['grid','#7A4FD6'],'attt:ip':['user','#2563EB'],'attt:ta':['clockx','#D97309'],
+ 'attt:day':['clock','#12703A'],'attt:mx':['grid','#7A4FD6'],'attt:ip':['user','#2563EB'],'attt:dev':['mobile','#0E7490'],'attt:ta':['clockx','#D97309'],
  'rpt:xd':['dash','#2F6FED'],'rpt:top':['trophy','#C77700'],'rpt:bh':['chart','#7A4FD6'],'rpt:map':['pin','#C0392B'],'rpt:ms':['cal','#0E8A7E'],'rptsoon:pay':['wallet','#12703A'],'rptsoon:ot':['ot','#D97309'],
  'srt:team':['org','#7A4FD6'],'srt:emp':['user','#2F6FED'],'srt:proj':['folder','#C77700'],
  'pyt:runs':['cal','#2F6FED'],'pyt:sal':['wallet','#12703A'],'pyt:people':['user','#3C5BD8'],'pyt:loans':['coin','#C0392B'],'pyt:items':['list','#4A5A6A'],'pyt:tax':['doc','#C77700'],'pyt:book':['book','#0E8A7E'],'pyt:cfg':['set','#4A5A6A'],
