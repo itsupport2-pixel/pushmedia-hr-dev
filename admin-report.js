@@ -6,12 +6,12 @@
 var AST={ok:['ปกติ','b-ok'],late:['มาสาย','b-warn'],not_yet:['ยังไม่ลงเวลา','b-bad'],working:['กำลังทำงาน','b-info'],missing_out:['ไม่มีลงเวลาออก','b-warn'],missing_in:['ไม่มีลงเวลาเข้า','b-warn'],leave:['ลา','b-info'],leave_wait:['ลา (รออนุมัติ)','b-warn'],holiday:['วันหยุด','b-mute'],off:['วันหยุด','b-mute'],absent:['ขาดงาน','b-bad']};
 /* แท็บในเมนูลงเวลา (31 ต.ค. 2569 ผู้ใช้ขอ: ย้าย Matrix จากเมนูรายงานมาไว้ที่ลงเวลา เพราะเป็นข้อมูลประเภทเดียวกัน · สิทธิ์/ขอบเขตเดิม = acc('att')) */
 function attTabs(on){var tab=function(k,l){return '<button type="button" data-attt="'+k+'"'+(on===k?' aria-pressed="true"':'')+'>'+l+'</button>'};
-  return '<div class="rp-tabs" role="group" aria-label="ลงเวลา">'+tab('day','รายวัน')+tab('mx','Matrix')+(typeof taCan==='function'&&taCan()?tab('ta','คำขอแก้เวลา'):'')+'</div>'}
+  return '<div class="rp-tabs" role="group" aria-label="ลงเวลา">'+tab('day','รายวัน')+tab('mx','Matrix')+tab('ip','รายบุคคล')+(typeof taCan==='function'&&taCan()?tab('ta','คำขอแก้เวลา'):'')+'</div>'}
 function attTabBind(){$$('[data-attt]').forEach(function(b){b.onclick=function(){if((A.attTab||'day')===b.dataset.attt)return;A.attTab=b.dataset.attt;fxArm('att');render()}})}
-function vAtt(){if(A.attTab==='mx')return vRepMx();if(A.attTab==='ta')return vTa();var t=dIso(new Date()),d=A.attDate&&A.attDate<=t?A.attDate:t;A.attDate=d;return '<div class="ph"><div><h1 id="att-h">'+(d===t?'ลงเวลาวันนี้':'ลงเวลา '+esc(dTxt(d,1)))+'</h1><div class="sub" id="att-sub">'+SKi('220px')+'</div></div><span class="sp"></span>'+
+function vAtt(){if(A.attTab==='mx')return vRepMx();if(A.attTab==='ip')return vAttIp();if(A.attTab==='ta')return vTa();var t=dIso(new Date()),d=A.attDate&&A.attDate<=t?A.attDate:t;A.attDate=d;return '<div class="ph"><div><h1 id="att-h">'+(d===t?'ลงเวลาวันนี้':'ลงเวลา '+esc(dTxt(d,1)))+'</h1><div class="sub" id="att-sub">'+SKi('220px')+'</div></div><span class="sp"></span>'+
   '<div class="att-dt"><button class="btn" id="att-prev" aria-label="วันก่อนหน้า">‹</button><input type="date" id="att-date" class="amp-in" value="'+d+'" max="'+t+'" aria-label="เลือกวันที่"><button class="btn" id="att-next" aria-label="วันถัดไป"'+(d>=t?' disabled':'')+'>›</button>'+(d!==t?'<button class="btn" id="att-today">วันนี้</button>':'')+'</div>'+
   ofSel('att')+(isHR()?'<button class="btn" id="att-fix" title="แก้เวลา ลงเวลาแทน หรือยกเลิกรายการที่ผิด · ย้อนหลังได้">แก้เวลา / ลงแทน</button>':'')+'<button class="btn" id="att-re">รีเฟรช</button></div>'+attTabs('day')+'<div id="att-body">'+SK('table')+'</div>'}
-function bAtt(){attTabBind();if(A.attTab==='mx')return bRepMx();if(A.attTab==='ta')return bTa();
+function bAtt(){attTabBind();if(A.attTab==='mx')return bRepMx();if(A.attTab==='ip')return bAttIp();if(A.attTab==='ta')return bTa();
   var load=function(){aCall('attendanceToday',A.attDate).then(function(d){A.att=d;drawAtt()}).catch(function(e){if($('#att-body'))$('#att-body').innerHTML='<div class="alert">'+esc(e.message)+'</div>'})};
   ofBind('att',drawAtt);$('#att-re').onclick=function(){fxArm('att');load()};A.attLoad=load;if($('#att-fix'))$('#att-fix').onclick=function(){openFix('',A.att?A.att.date:'')};
   /* เลือกวันที่ดูเวลา (28 ต.ค. 2569 ผู้ใช้ขอ) · ดูเป็นวันปกติ ไม่ขึ้นกับรอบสรุป 23:30 */
@@ -439,3 +439,67 @@ function errDetail(g){var k=EK[g.kind]||EK.user,who=Object.keys(g.who);
     '<button class="btn pri" id="er-sv">บันทึกสถานะ</button>');
   $('#er-sv').onclick=function(){var b=this;busy(b,1);aCall('errorNote',g.k,$('#er-st').value,$('#er-note').value.trim()).then(function(){busy(b,0);closeD();toast('บันทึกสถานะแล้ว');A.erLoad&&A.erLoad()}).catch(function(e){busy(b,0);toast(e.message,1)})}}
 
+
+
+/* ───────── ลงเวลา › รายบุคคล (2 ธ.ค. 2569 ผู้ใช้ขอ · ย้ายจากระบบเดิม API Attendance "Individual") ─────────
+   เลือกพนักงาน 1 คน + ช่วงวันที่ → การ์ดพนักงาน · สรุป (กดกรองตารางได้) · ใบลาในช่วง · ประวัติลงเวลารายวัน (กดดูทุกครั้งที่ลงเวลา) · Excel / PDF */
+var IP_TYPE={'LINE-Checkin':'แอป LINE','Checkin':'สแกนนิ้ว (ระบบเดิม)','Time Adjust':'แก้เวลา (HR)'};
+var IP_TH_DAY=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
+function ipEmps(){var me=A.d.me;return (A.d.employees||[]).filter(function(e){return e.status!=='resigned'&&e.checkin_type!=='none'}).sort(function(a,b){return String(a.emp_code).localeCompare(String(b.emp_code))})}
+function vAttIp(){
+  if(!A.ipa){var tm=dpPresets(dIso(new Date())).filter(function(x){return x[0]==='tm'})[0];A.ipa=tm[2];A.ipb=tm[3]}
+  var L=ipEmps();if(!A.ipE||!L.some(function(e){return e.id===A.ipE}))A.ipE=(L.filter(function(e){return e.id===A.d.me.id})[0]||L[0]||{}).id;
+  return clockOffBar()+'<div class="ph"><div><h1>ลงเวลา</h1><div class="sub">รายบุคคล · ประวัติการลงเวลาและสรุปของพนักงานทีละคน · ขอบเขต: '+esc(scopeTxt('att'))+'</div></div><span class="sp"></span><button class="btn btn-ex rp-noprint" id="ip-xls">'+fileIc('xls')+'Export Excel</button><button class="btn btn-ex rp-noprint" id="ip-pdf">'+fileIc('pdf')+'Export PDF</button></div>'+
+   attTabs('ip')+
+   '<section class="card rp-tools" style="padding:14px 16px"><div class="rp-f"><label>พนักงาน<select id="ip-emp">'+L.map(function(e){return '<option value="'+e.id+'"'+(e.id===A.ipE?' selected':'')+'>'+esc(e.emp_code+' · '+e.first_name+' '+(e.last_name||'')+(e.nickname?' ('+e.nickname+')':''))+'</option>'}).join('')+'</select></label>'+
+    '<label>ช่วงวันที่'+dpBtn('ip-rg',A.ipa,A.ipb)+'</label><label class="ip-chk"><input type="checkbox" id="ip-all"'+(A.ipAll?' checked':'')+'> แสดงวันหยุดที่ไม่ได้ลงเวลา</label></div></section>'+
+   '<div id="ip-body">'+SK('table')+'</div>'}
+function bAttIp(){
+  var load=function(){var b=$('#ip-body');if(!b)return;if(!A.ipE){b.innerHTML='<div class="empty">ไม่มีพนักงานในขอบเขตที่คุณดูได้</div>';return}b.innerHTML=SK('table');var key=A.ipE+'|'+A.ipa+'|'+A.ipb;
+    aCall('attPerson',A.ipE,A.ipa,A.ipb).then(function(d){if(key!==A.ipE+'|'+A.ipa+'|'+A.ipb)return;A.ipD=d;A.ipF='';ipDraw()}).catch(function(e){if($('#ip-body'))$('#ip-body').innerHTML='<div class="alert">'+esc(e.message)+'</div>'})};
+  $('#ip-emp').onchange=function(){A.ipE=this.value;load()};
+  $('#ip-rg').onclick=function(){var b=this;dpRange(b,{a:A.ipa,b:A.ipb,max:dIso(new Date())},function(a,z){if(!a){var t=dIso(new Date());a=t.slice(0,8)+'01';z=t}A.ipa=a;A.ipb=z;b.querySelector('span').textContent=rngTxt(a,z);load()})};
+  $('#ip-all').onchange=function(){A.ipAll=this.checked;ipDraw()};
+  $('#ip-xls').onclick=ipXlsx;
+  $('#ip-pdf').onclick=function(){if(!A.ipD)return;document.body.classList.add('ip-printing');setTimeout(function(){window.print();setTimeout(function(){document.body.classList.remove('ip-printing')},300)},50)};
+  if(A.ipD&&A.ipD.emp&&A.ipD.emp.id===A.ipE&&A.ipD.from===A.ipa)ipDraw();else load()}
+function ipDayTxt(ds){var d=new Date(ds+'T12:00:00');return (+ds.slice(8,10))+' '+['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][+ds.slice(5,7)-1]+' '+String(+ds.slice(0,4)+543).slice(2)}
+function ipRows(){var d=A.ipD;if(!d||!d.kpi)return [];var f=A.ipF||'';
+  return d.dates.slice().reverse().map(function(ds){var x=d.days[ds]||{},rs=d.recs[ds]||[],hol=d.holidays&&d.holidays[ds];return {ds:ds,x:x,rs:rs,hol:hol}}).filter(function(r){var x=r.x;
+    if(x.s==='nodata')return false;
+    if(!A.ipAll&&!r.rs.length&&(x.s==='off'||x.s==='holiday')&&!x.lv)return false;
+    if(!f)return true;
+    return f==='in'?!!x.i:f==='out'?!!x.o:f==='late'?!!x.l:f==='absent'?x.s==='absent':f==='leave'?(/leave/.test(x.s)||!!x.lv):f==='off'?!!x.off:f==='adj'?!!x.adj:true})}
+function ipStatus(x,hol){var t=RP_ST[x.s]||x.s||'—',c={ok:'b-ok',working:'b-ok',late:'b-warn',missing_out:'b-warn',missing_in:'b-warn',absent:'b-bad',leave:'b-lv',leave_wait:'b-lv',holiday:'b-mute',off:'b-mute',not_yet:'b-mute'}[x.s]||'b-mute';
+  if(x.l&&x.s!=='late')return '<span class="badge '+c+'">'+esc(t)+'</span> <span class="badge b-warn">สาย '+x.l+' น.</span>';return '<span class="badge '+c+'">'+esc(t)+(x.s==='late'&&x.l?' '+x.l+' น.':'')+'</span>'}
+function ipWork(x){if(!x.i||!x.o)return '';var a=x.i.split(':'),b=x.o.split(':'),m=(+b[0]*60+ +b[1])-(+a[0]*60+ +a[1]);if(m<0)m+=1440;return Math.floor(m/60)+' ชม. '+(m%60?m%60+' น.':'')}
+function ipDraw(){var d=A.ipD,b=$('#ip-body');if(!b||!d)return;var e=d.emp,ee=emp(e.id)||{id:e.id,first_name:e.name,last_name:''};
+  var head='<section class="card ip-head"><div class="ip-who">'+av(ee,64)+'<div><b>'+esc(e.name)+(e.nickname?' <span class="faint">('+esc(e.nickname)+')</span>':'')+'</b><span>'+esc([e.position,e.dept,e.team].filter(Boolean).join(' · ')||'—')+'</span><small class="mono">'+esc(e.code)+' · '+esc(rngTxt(d.from,d.to))+(e.start?' · เริ่มงาน '+esc(dTxt(e.start)):'')+'</small></div></div><div class="ip-print-only ip-co">Push Media · รายงานการลงเวลารายบุคคล · พิมพ์ '+esc(dTxt(dIso(new Date())))+'</div></section>';
+  if(!d.kpi){b.innerHTML=head+'<div class="note-b">'+(d.exempt?'พนักงานคนนี้ตั้งเป็น "ไม่ต้องลงเวลา" · ไม่มีข้อมูลลงเวลา':'ไม่มีข้อมูลในช่วงนี้')+'</div>';return}
+  var k=d.kpi,f=A.ipF||'';
+  var card=function(key,lab,v,sub,col){return '<button type="button" class="ip-k'+(f===key?' on':'')+'" data-ipf="'+key+'"><b style="color:'+col+'">'+v+'</b><span>'+lab+'</span>'+(sub?'<small>'+sub+'</small>':'')+'</button>'};
+  var kp='<div class="ip-ks">'+card('in','มาทำงาน',k.present,'วัน · ลงเวลาเข้า '+k.swipe_in+' ครั้ง','#15803D')+card('out','ลงเวลาออก',k.swipe_out,'ครั้ง','#1D4ED8')+card('late','มาสาย',k.late_days,'วัน · รวม '+k.late_min+' นาที','#B45309')+card('absent','ขาดงาน',k.absent,'วัน','#B42318')+card('leave','ลา',k.leave_days,'วัน (อนุมัติแล้ว)','#6D28D9')+card('off','นอกพื้นที่',k.off_site,'วัน','#C2410C')+card('adj','แก้เวลา',k.adjust,'ครั้ง','#475569')+'</div>';
+  var lv=d.leaves.length?'<section class="card ip-sec"><div class="ch"><h3>ใบลาในช่วงนี้</h3><span class="faint">รวม '+lqNum(d.leaves.reduce(function(a,x){return a+x.days},0))+' วัน</span></div><div class="tw"><table class="ip-t"><thead><tr><th>วันที่</th><th>ประเภท</th><th class="num">วัน</th><th>สถานะ</th><th>หมายเหตุ</th></tr></thead><tbody>'+
+    d.leaves.map(function(x){var st=(typeof LQ_ST!=='undefined'&&LQ_ST[x.status])||[x.status,'b-mute'];return '<tr><td>'+esc(ipDayTxt(x.from)+(x.to!==x.from?' – '+ipDayTxt(x.to):''))+'</td><td>'+esc(x.type)+'</td><td class="num">'+lqNum(x.days)+'</td><td><span class="badge '+st[1]+'">'+esc(st[0])+'</span></td><td class="faint">'+esc(x.note||'—')+'</td></tr>'}).join('')+'</tbody></table></div></section>':'';
+  var R=ipRows();
+  var hist='<section class="card ip-sec"><div class="ch"><h3>ประวัติการลงเวลา</h3><span class="faint">'+R.length+' วัน'+(f?' · กรอง: '+esc($('[data-ipf="'+f+'"] span')?$('[data-ipf="'+f+'"] span').textContent:f)+' <button class="btn sm rp-noprint" id="ip-clr">ดูทั้งหมด</button>':' · กดแถวเพื่อดูทุกครั้งที่ลงเวลา')+'</span></div><div class="tw"><table class="ip-t ip-h"><thead><tr><th>วันที่</th><th>เข้า</th><th>ออก</th><th>เวลาทำงาน</th><th>สถานะ</th><th>ลงเวลาผ่าน</th><th>สถานที่</th><th>หมายเหตุ</th></tr></thead><tbody>'+
+    (R.length?R.map(function(r,i){var x=r.x,fi=r.rs.filter(function(z){return z.io==='IN'})[0]||r.rs[0],types={};r.rs.forEach(function(z){types[IP_TYPE[z.type]||z.type||'—']=1});var dw=new Date(r.ds+'T12:00:00').getDay(),we=dw===0||dw===6;
+      var loc=fi?(fi.off?'<span class="badge b-off">นอกพื้นที่</span> '+esc(fi.loc||''):esc(fi.loc||'สำนักงาน')):'';
+      var note=[x.lv,r.hol,x.s==='missing_out'?'ไม่ได้ลงเวลาออก':''].filter(Boolean).join(' · ');
+      return '<tr class="ip-r'+(we?' we':'')+(r.rs.length?' has':'')+'" data-ipr="'+i+'"><td><b>'+esc(ipDayTxt(r.ds))+'</b> <span class="faint">'+IP_TH_DAY[dw]+'</span></td><td class="mono ip-in">'+esc(x.i||'—')+'</td><td class="mono ip-out">'+esc(x.o||'—')+'</td><td class="faint">'+ipWork(x)+'</td><td>'+ipStatus(x,r.hol)+'</td><td>'+esc(Object.keys(types).join(' · ')||'—')+'</td><td>'+(loc||'—')+'</td><td class="faint">'+esc(note)+'</td></tr>'+
+        '<tr class="ip-det" data-ipd="'+i+'" hidden><td colspan="8">'+(r.rs.length?r.rs.map(function(z){return '<span class="ip-p '+(z.io==='OUT'?'o':'i')+'"><b>'+esc(z.io==='OUT'?'ออก':'เข้า')+' '+esc(z.t)+'</b> '+esc(IP_TYPE[z.type]||z.type)+(z.loc?' · '+esc(z.loc):'')+(z.off?' · นอกพื้นที่':'')+'</span>'}).join(''):'<span class="faint">ไม่มีรายการลงเวลา</span>')+'</td></tr>'}).join(''):'<tr><td colspan="8" class="muted" style="text-align:center;padding:24px">ไม่มีรายการ</td></tr>')+
+    '</tbody></table></div></section>';
+  b.innerHTML=head+kp+lv+hist;
+  $$('[data-ipf]').forEach(function(x){x.onclick=function(){A.ipF=A.ipF===x.dataset.ipf?'':x.dataset.ipf;ipDraw()}});
+  if($('#ip-clr'))$('#ip-clr').onclick=function(){A.ipF='';ipDraw()};
+  $$('[data-ipr]').forEach(function(tr){tr.onclick=function(){var dd=$('[data-ipd="'+tr.dataset.ipr+'"]');if(dd){dd.hidden=!dd.hidden;tr.classList.toggle('open',!dd.hidden)}}})}
+function ipXlsx(){var d=A.ipD;if(!d||!d.kpi)return toast('ยังไม่มีข้อมูล',1);var bt=$('#ip-xls');busy(bt,1);
+  pyXlsx().then(function(XLSX){busy(bt,0);var e=d.emp,k=d.kpi,wb=XLSX.utils.book_new();
+    var s1=[['รายงานการลงเวลารายบุคคล'],['พนักงาน',e.code+' · '+e.name+(e.nickname?' ('+e.nickname+')':'')],['ตำแหน่ง / แผนก',[e.position,e.dept,e.team].filter(Boolean).join(' · ')],['ช่วงวันที่',d.from+' ถึง '+d.to],[],
+      ['มาทำงาน (วัน)',k.present],['ลงเวลาเข้า (ครั้ง)',k.swipe_in],['ลงเวลาออก (ครั้ง)',k.swipe_out],['มาสาย (วัน)',k.late_days],['มาสายรวม (นาที)',k.late_min],['ขาดงาน (วัน)',k.absent],['ลา (วัน · อนุมัติแล้ว)',k.leave_days],['นอกพื้นที่ (วัน)',k.off_site],['แก้เวลา (ครั้ง)',k.adjust]];
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(s1),'สรุป');
+    var rows=d.dates.map(function(ds){var x=d.days[ds]||{},rs=d.recs[ds]||[],fi=rs.filter(function(z){return z.io==='IN'})[0]||rs[0],dw=new Date(ds+'T12:00:00').getDay();if(x.s==='nodata')return null;
+      return [ds,IP_TH_DAY[dw],x.i||'',x.o||'',RP_ST[x.s]||x.s||'',x.l||'',rs.map(function(z){return IP_TYPE[z.type]||z.type}).filter(function(v,i,a){return a.indexOf(v)===i}).join(' · '),fi?(fi.off?'นอกพื้นที่ ':'')+(fi.loc||''):'',[x.lv,d.holidays[ds]].filter(Boolean).join(' · '),rs.map(function(z){return (z.io==='OUT'?'ออก ':'เข้า ')+z.t}).join(', ')]}).filter(Boolean);
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['วันที่','วัน','เข้า','ออก','สถานะ','สาย (นาที)','ลงเวลาผ่าน','สถานที่','หมายเหตุ','ทุกครั้งที่ลงเวลา']].concat(rows)),'ประวัติลงเวลา');
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['เริ่ม','ถึง','ประเภท','วัน','สถานะ','เลขใบลา','หมายเหตุ']].concat(d.leaves.map(function(x){return [x.from,x.to,x.type,x.days,(typeof LQ_ST!=='undefined'&&LQ_ST[x.status]?LQ_ST[x.status][0]:x.status),x.no,x.note]}))),'ใบลา');
+    XLSX.writeFile(wb,'ลงเวลา-'+e.code+'-'+(e.nickname||e.name.split(' ')[0])+'-'+d.from+'_'+d.to+'.xlsx')}).catch(function(er){busy(bt,0);toast(er.message,1)})}
