@@ -463,7 +463,7 @@ function bAttIp(){
   $('#ip-xls').onclick=ipXlsx;
   $('#ip-pdf').onclick=function(){if(!A.ipD)return;document.body.classList.add('ip-printing');setTimeout(function(){window.print();setTimeout(function(){document.body.classList.remove('ip-printing')},300)},50)};
   if(A.ipD&&A.ipD.emp&&A.ipD.emp.id===A.ipE&&A.ipD.from===A.ipa)ipDraw();else load()}
-function ipDayTxt(ds){var d=new Date(ds+'T12:00:00');return (+ds.slice(8,10))+' '+['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][+ds.slice(5,7)-1]+' '+String(+ds.slice(0,4)+543).slice(2)}
+function ipDayTxt(ds){var d=new Date(ds+'T12:00:00');return (+ds.slice(8,10))+' '+['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][+ds.slice(5,7)-1]+' '+(+ds.slice(0,4)+543)}
 function ipRows(){var d=A.ipD;if(!d||!d.kpi)return [];var f=A.ipF||'';
   return d.dates.slice().reverse().map(function(ds){var x=d.days[ds]||{},rs=d.recs[ds]||[],hol=d.holidays&&d.holidays[ds];return {ds:ds,x:x,rs:rs,hol:hol}}).filter(function(r){var x=r.x;
     if(x.s==='nodata')return false;
@@ -471,8 +471,8 @@ function ipRows(){var d=A.ipD;if(!d||!d.kpi)return [];var f=A.ipF||'';
     if(!f)return true;
     return f==='in'?!!x.i:f==='out'?!!x.o:f==='late'?!!x.l:f==='absent'?x.s==='absent':f==='leave'?(/leave/.test(x.s)||!!x.lv):f==='off'?!!x.off:f==='adj'?!!x.adj:true})}
 function ipStatus(x,hol){var t=RP_ST[x.s]||x.s||'—',c={ok:'b-ok',working:'b-ok',late:'b-warn',missing_out:'b-warn',missing_in:'b-warn',absent:'b-bad',leave:'b-lv',leave_wait:'b-lv',holiday:'b-mute',off:'b-mute',not_yet:'b-mute'}[x.s]||'b-mute';
-  if(x.l&&x.s!=='late')return '<span class="badge '+c+'">'+esc(t)+'</span> <span class="badge b-warn">สาย '+x.l+' น.</span>';return '<span class="badge '+c+'">'+esc(t)+(x.s==='late'&&x.l?' '+x.l+' น.':'')+'</span>'}
-function ipWork(x){if(!x.i||!x.o)return '';var a=x.i.split(':'),b=x.o.split(':'),m=(+b[0]*60+ +b[1])-(+a[0]*60+ +a[1]);if(m<0)m+=1440;return Math.floor(m/60)+' ชม. '+(m%60?m%60+' น.':'')}
+  if(x.l&&x.s!=='late')return '<span class="badge '+c+'">'+esc(t)+'</span> <span class="badge b-warn">สาย '+x.l+' นาที</span>';return '<span class="badge '+c+'">'+esc(t)+(x.s==='late'&&x.l?' '+x.l+' นาที':'')+'</span>'}
+function ipWork(x){if(!x.i||!x.o)return '';var a=x.i.split(':'),b=x.o.split(':'),m=(+b[0]*60+ +b[1])-(+a[0]*60+ +a[1]);if(m<0)m+=1440;return Math.floor(m/60)+' ชม. '+(m%60?m%60+' นาที':'')}
 function ipDraw(){var d=A.ipD,b=$('#ip-body');if(!b||!d)return;var e=d.emp,ee=emp(e.id)||{id:e.id,first_name:e.name,last_name:''};
   var head='<section class="card ip-head"><div class="ip-who">'+av(ee,64)+'<div><b>'+esc(e.name)+(e.nickname?' <span class="faint">('+esc(e.nickname)+')</span>':'')+'</b><span>'+esc([e.position,e.dept,e.team].filter(Boolean).join(' · ')||'—')+'</span><small class="mono">'+esc(e.code)+' · '+esc(rngTxt(d.from,d.to))+(e.start?' · เริ่มงาน '+esc(dTxt(e.start)):'')+'</small></div></div><div class="ip-print-only ip-co">Push Media · รายงานการลงเวลารายบุคคล · พิมพ์ '+esc(dTxt(dIso(new Date())))+'</div></section>';
   if(!d.kpi){b.innerHTML=head+'<div class="note-b">'+(d.exempt?'พนักงานคนนี้ตั้งเป็น "ไม่ต้องลงเวลา" · ไม่มีข้อมูลลงเวลา':'ไม่มีข้อมูลในช่วงนี้')+'</div>';return}
@@ -484,7 +484,7 @@ function ipDraw(){var d=A.ipD,b=$('#ip-body');if(!b||!d)return;var e=d.emp,ee=em
   var R=ipRows();
   var hist='<section class="card ip-sec"><div class="ch"><h3>ประวัติการลงเวลา</h3><span class="faint">'+R.length+' วัน'+(f?' · กรอง: '+esc($('[data-ipf="'+f+'"] span')?$('[data-ipf="'+f+'"] span').textContent:f)+' <button class="btn sm rp-noprint" id="ip-clr">ดูทั้งหมด</button>':' · กดแถวเพื่อดูทุกครั้งที่ลงเวลา')+'</span></div><div class="tw"><table class="ip-t ip-h"><thead><tr><th>วันที่</th><th>เข้า</th><th>ออก</th><th>เวลาทำงาน</th><th>สถานะ</th><th>ลงเวลาผ่าน</th><th>สถานที่</th><th>หมายเหตุ</th></tr></thead><tbody>'+
     (R.length?R.map(function(r,i){var x=r.x,fi=r.rs.filter(function(z){return z.io==='IN'})[0]||r.rs[0],types={};r.rs.forEach(function(z){types[IP_TYPE[z.type]||z.type||'—']=1});var dw=new Date(r.ds+'T12:00:00').getDay(),we=dw===0||dw===6;
-      var loc=fi?(fi.off?'<span class="badge b-off">นอกพื้นที่</span> '+esc(fi.loc||''):esc(fi.loc||'สำนักงาน')):'';
+      var loc=fi?(fi.off?'<span class="badge b-off">นอกพื้นที่</span> '+esc(fi.loc&&fi.loc!=='นอกพื้นที่'?fi.loc:''):esc(fi.loc||'สำนักงาน')):'';
       var note=[x.lv,r.hol,x.s==='missing_out'?'ไม่ได้ลงเวลาออก':''].filter(Boolean).join(' · ');
       return '<tr class="ip-r'+(we?' we':'')+(r.rs.length?' has':'')+'" data-ipr="'+i+'"><td><b>'+esc(ipDayTxt(r.ds))+'</b> <span class="faint">'+IP_TH_DAY[dw]+'</span></td><td class="mono ip-in">'+esc(x.i||'—')+'</td><td class="mono ip-out">'+esc(x.o||'—')+'</td><td class="faint">'+ipWork(x)+'</td><td>'+ipStatus(x,r.hol)+'</td><td>'+esc(Object.keys(types).join(' · ')||'—')+'</td><td>'+(loc||'—')+'</td><td class="faint">'+esc(note)+'</td></tr>'+
         '<tr class="ip-det" data-ipd="'+i+'" hidden><td colspan="8">'+(r.rs.length?r.rs.map(function(z){return '<span class="ip-p '+(z.io==='OUT'?'o':'i')+'"><b>'+esc(z.io==='OUT'?'ออก':'เข้า')+' '+esc(z.t)+'</b> '+esc(IP_TYPE[z.type]||z.type)+(z.loc?' · '+esc(z.loc):'')+(z.off?' · นอกพื้นที่':'')+'</span>'}).join(''):'<span class="faint">ไม่มีรายการลงเวลา</span>')+'</td></tr>'}).join(''):'<tr><td colspan="8" class="muted" style="text-align:center;padding:24px">ไม่มีรายการ</td></tr>')+
