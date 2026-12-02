@@ -2706,3 +2706,21 @@ tr[data-simm2]{cursor:pointer}tr[data-simm2]:hover{background:#FAFAFB}
 .dv-who{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}.dv-who>span{display:flex;flex-direction:column}.dv-who:hover b{text-decoration:underline}
 .dv-d{padding:2px 0}.dvh-t{width:100%}.dvh-t td{vertical-align:top}
 .dvh-p{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap;margin:3px 8px 3px 0;padding:3px 10px;border-radius:99px;font-size:12.5px;background:#fff;border:1px solid var(--line)}.dvh-p.i b{color:#15803D}.dvh-p.o b{color:#1D4ED8}
+
+/* การลา › ภาพรวมทั้งปี (2 ธ.ค. 2569) */
+.ly-cs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:12px}
+.ly-c{background:var(--sf);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.ly-ch{display:flex;align-items:center;gap:8px}.ly-ic{width:28px;height:28px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center}
+.ly-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.ly-nums small{display:block;font-size:11.5px;color:var(--fnt)}.ly-nums b{font-size:20px;font-variant-numeric:tabular-nums}
+.ly-w{color:#B45309}.ly-neg{color:#B42318;font-weight:700}
+.ly-bar{display:flex;height:8px;border-radius:99px;background:#EFEFEF;overflow:hidden}.ly-bar i{display:block;height:100%}
+.ly-all{background:#FAFAFA}
+.ly-sec{margin-bottom:12px}.ly-sec .ch{gap:10px;flex-wrap:wrap}
+.ly-lg{display:flex;gap:12px;font-size:12.5px;color:var(--mut)}.ly-lg span{display:inline-flex;align-items:center;gap:5px}.ly-lg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.ly-ch-wrap{padding:8px 16px 14px;overflow-x:auto}.ly-mo{display:grid;grid-template-columns:repeat(12,minmax(44px,1fr));gap:8px;align-items:end;min-width:620px}
+.ly-m{display:flex;flex-direction:column;align-items:center;gap:4px}.ly-m b{font-size:12px;font-variant-numeric:tabular-nums;min-height:16px}.ly-m small{font-size:12px;color:var(--fnt)}
+.ly-st{display:flex;flex-direction:column-reverse;width:70%;max-width:44px;min-height:2px;border-radius:5px 5px 0 0;overflow:hidden;background:#F1F1F1}.ly-st i{display:block;width:100%}
+.ly-m.now small{color:var(--fg);font-weight:700}
+.ly-t{width:100%;min-width:720px}.ly-t td{vertical-align:middle}.ly-r{cursor:pointer}.ly-r:hover td{background:var(--sf2)}
+.ly-who{display:flex;align-items:center;gap:10px}.ly-who>span{display:flex;flex-direction:column}
+.ly-tri{display:inline-flex;gap:4px;font-variant-numeric:tabular-nums}.ly-t td small{display:block;font-size:11px}

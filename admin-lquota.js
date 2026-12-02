@@ -160,3 +160,76 @@ function lvImpView(rows,res,old,done){var S=function(k){return res.reduce(functi
   $('.drw').classList.add('wide');$('#lvix').onclick=closeD;
   document.querySelectorAll('input[name=lvimode]').forEach(function(c){c.onchange=function(){var v=this.value==='1';document.querySelectorAll('input[name=lvimode]').forEach(function(x){x.disabled=true});if($('#lviok'))$('#lviok').disabled=true;toast('กำลังตรวจใหม่…');lvImpSend(rows,false,v).then(function(r){lvImpView(rows,r,v,done)}).catch(function(e){lvImpView(rows,res,old,done);toast(e.message,1)})}});
   if($('#lviok'))$('#lviok').onclick=function(){var b=this;b.disabled=true;$('#lvix').disabled=true;lvImpSend(rows,true,old,function(i,z){b.textContent='กำลังบันทึก '+n(i)+'/'+n(z)+' แถว…'}).then(function(r){var w=r.reduce(function(a,x){return a+x.ok},0),vd=r.reduce(function(a,x){return a+(x.voided_days||0)},0);closeD();toast('นำเข้าแล้ว '+n(w)+' ใบ'+(vd?' · ยกเลิกวันลาที่ซ้ำ/ไม่มีใน Humansoft '+n(vd)+' วัน':''));done&&done()}).catch(function(e){b.disabled=false;$('#lvix').disabled=false;b.textContent='ลองอีกครั้ง';toast(e.message+' · กดอีกครั้งได้ ใบที่บันทึกแล้วจะไม่ซ้ำ',1)})}}
+
+
+/* ───────── การลา › ภาพรวมทั้งปี (2 ธ.ค. 2569 ผู้ใช้ขอ · Figma ไม่มี · ผู้ใช้เลือกแบบแท็บใหม่) ─────────
+   เลือกปี/แผนก/ทีม/ค้นหา → การ์ดต่อประเภท (ลาแล้ว · ล่วงหน้า · รออนุมัติ · คงเหลือ) · วันลารายเดือน (แท่งซ้อนตามประเภท · จาง = ล่วงหน้า) · ตารางรายคน
+   Export Excel 4 แผ่น: สรุปตามประเภท · สรุปรายคน · ใบลาทั้งปี · ลาล่วงหน้า · leaveYearOverview (อ่านอย่างเดียว) */
+var LY_COL={vac:'#2F6FED',sick:'#DC2626',biz:'#D97706',oth:'#7C3AED'};
+function lyCol(n){return LY_COL[lqTk(n).c]}
+function vLvy(){var y=lqY(),cy=+dIso(new Date()).slice(0,4),o=A.d.org,dp=A.lyDept||'all',tm=A.lyTeam||'all';
+  var deps=o.departments.filter(function(d){return d.active!=='FALSE'}),tms=o.teams.filter(function(t){return t.active!=='FALSE'&&(dp==='all'||t.department_id===dp)});
+  return '<div class="ph"><div><h1>การลา</h1><div class="sub">ภาพรวมการลา ปี '+(y+543)+' · ลาแล้ว · ลาล่วงหน้า · คงเหลือ แยกตามประเภท</div></div><span class="sp"></span>'+exBtn('xls','ly-xls','Export Excel ทั้งปี')+'</div>'+lvTabs('year')+
+   '<section class="card rp-tools" style="padding:14px 16px"><div class="rp-f"><label>ปีที่ดู<select id="ly-y">'+[cy-1,cy,cy+1].map(function(v){return '<option value="'+v+'"'+(v===y?' selected':'')+'>'+(v+543)+'</option>'}).join('')+'</select></label>'+
+   '<label>แผนก<select id="ly-dep"><option value="all">ทุกแผนก</option>'+deps.map(function(d){return '<option value="'+d.id+'"'+(dp===d.id?' selected':'')+'>'+esc(d.name)+'</option>'}).join('')+'</select></label>'+
+   '<label>ทีม<select id="ly-team"><option value="all">ทุกทีม</option>'+tms.map(function(t){return '<option value="'+t.id+'"'+(tm===t.id?' selected':'')+'>'+esc(t.name)+'</option>'}).join('')+'</select></label>'+
+   '<label>ค้นหา<input type="search" id="ly-q" placeholder="ชื่อ ชื่อเล่น รหัส" value="'+esc(A.lyQ||'')+'"></label></div></section><div id="ly-body">'+SK('rows')+'</div>'}
+function bLvy(){var load=function(){var b=$('#ly-body');if(!b)return;b.innerHTML=SK('rows');var y=lqY();aCall('leaveYearOverview',y).then(function(d){if(y!==lqY())return;A.lyD=d;lyDraw()}).catch(function(e){if($('#ly-body'))$('#ly-body').innerHTML='<div class="alert">'+esc(e.message)+'</div>'})};
+  $('#ly-y').onchange=function(){A.lqY=+this.value;A.lyD=null;render()};
+  $('#ly-dep').onchange=function(){A.lyDept=this.value;A.lyTeam='all';render()};
+  $('#ly-team').onchange=function(){A.lyTeam=this.value;lyDraw()};
+  var qt;$('#ly-q').oninput=function(){var v=this.value;clearTimeout(qt);qt=setTimeout(function(){A.lyQ=v;lyDraw()},200)};
+  $('#ly-xls').onclick=lyXlsx;
+  if(A.lyD&&A.lyD.year===lqY())lyDraw();else load()}
+function lyIn(r){var dp=A.lyDept||'all',tm=A.lyTeam||'all',e=emp(r.id||r.emp)||{};var q=(A.lyQ||'').trim().toLowerCase();
+  if(dp!=='all'&&(e.department_id||r.dept_id)!==dp)return false;if(tm!=='all'&&(e.team_id||r.team_id)!==tm)return false;
+  return !q||(String(r.code)+' '+r.name+' '+(r.nick||'')).toLowerCase().indexOf(q)>=0}
+function lySum(d,rows,reqs){var S={};d.types.forEach(function(t){S[t.id]={taken:0,ahead:0,wait:0,q:0,left:0,inf:false,ppl:0,m:[0,1,2,3,4,5,6,7,8,9,10,11].map(function(){return {taken:0,ahead:0,wait:0}})}});
+  rows.forEach(function(r){d.types.forEach(function(t){var c=r.cells[t.id]||{},s=S[t.id];s.taken+=c.taken||0;s.ahead+=c.ahead||0;s.wait+=c.wait||0;if((c.taken||0)+(c.ahead||0)>0)s.ppl++;
+    if(r.status==='resigned')return;if(c.q===null)s.inf=true;else{s.q+=c.q;s.left+=Math.max(0,c.left)}})});
+  return S}
+function lyDraw(){var d=A.lyD,b=$('#ly-body');if(!b||!d)return;var rows=d.rows.filter(lyIn),ids={};rows.forEach(function(r){ids[r.id]=1});
+  var all=(A.lyDept||'all')==='all'&&(A.lyTeam||'all')==='all'&&!(A.lyQ||'').trim();
+  var S=lySum(d,rows,[]),n=lqNum,cy=d.year===+d.today.slice(0,4);
+  // รายเดือน: ไม่กรอง = d.months (นับรายวันตรงทุกวัน) · กรองแผนก/ทีม/ค้นหา = รวมจากใบลา โดยนับทั้งใบไว้ในเดือนของวันแรกที่ลา
+  var M={};d.types.forEach(function(t){M[t.id]=all&&d.months[t.id]?d.months[t.id]:[0,1,2,3,4,5,6,7,8,9,10,11].map(function(){return {taken:0,ahead:0,wait:0}})});
+  if(!all)d.reqs.forEach(function(x){if(!ids[x.emp]||!M[x.type_id])return;var m=+x.first.slice(5,7)-1,k=x.wait?'wait':x.ahead===x.days?'ahead':'taken';M[x.type_id][m][k]+=x.days});
+  var tot={taken:0,ahead:0,wait:0};d.types.forEach(function(t){tot.taken+=S[t.id].taken;tot.ahead+=S[t.id].ahead;tot.wait+=S[t.id].wait});
+  var card=function(t){var s=S[t.id],col=lyCol(t.name),tk=lqTk(t.name),q=s.q,used=s.taken+s.ahead+s.wait,pct=function(v){return q?Math.min(100,v*100/q):0};
+    return '<div class="ly-c"><div class="ly-ch"><span class="ly-ic" style="color:'+col+';background:'+col+'1A">'+lqI(tk.i,16)+'</span><b>'+esc(t.name)+'</b><span class="sp"></span><small class="faint">'+s.ppl+' คนลา</small></div>'+
+      '<div class="ly-nums"><div><small>ลาแล้ว</small><b>'+n(s.taken)+'</b></div><div><small>ล่วงหน้า</small><b'+(s.ahead?' style="color:'+col+'"':'')+'>'+n(s.ahead)+'</b></div><div><small>รออนุมัติ</small><b class="'+(s.wait?'ly-w':'')+'">'+n(s.wait)+'</b></div><div><small>คงเหลือ</small><b>'+(s.inf&&!q?'ไม่จำกัด':n(s.left))+'</b></div></div>'+
+      (q?'<div class="ly-bar" title="ใช้ไป '+n(used)+' จากโควตารวม '+n(q)+' วัน"><i style="width:'+pct(s.taken)+'%;background:'+col+'"></i><i style="width:'+pct(s.ahead)+'%;background:'+col+';opacity:.45"></i><i style="width:'+pct(s.wait)+'%;background:repeating-linear-gradient(45deg,'+col+'55 0 4px,transparent 4px 8px)"></i></div><small class="faint">โควตารวม '+n(q)+' วัน · ใช้ไป '+Math.round(used*100/q)+'%'+(s.inf?' · บางคนไม่จำกัด':'')+'</small>':'<small class="faint">ไม่จำกัดโควตา</small>')+'</div>'};
+  var h='<div class="ly-cs">'+d.types.map(card).join('')+'<div class="ly-c ly-all"><div class="ly-ch"><b>รวมทุกประเภท</b><span class="sp"></span><small class="faint">'+rows.filter(function(r){return d.types.some(function(t){var c=r.cells[t.id]||{};return (c.taken||0)+(c.ahead||0)>0})}).length+' คนลา</small></div><div class="ly-nums"><div><small>ลาแล้ว</small><b>'+n(tot.taken)+'</b></div><div><small>ล่วงหน้า</small><b>'+n(tot.ahead)+'</b></div><div><small>รออนุมัติ</small><b class="'+(tot.wait?'ly-w':'')+'">'+n(tot.wait)+'</b></div><div><small>รวม</small><b>'+n(tot.taken+tot.ahead+tot.wait)+'</b></div></div><small class="faint">หน่วยเป็นวัน · '+(cy?'ล่วงหน้า = อนุมัติแล้วแต่ยังไม่ถึงวันลา (หลัง '+esc(lqThD(d.today))+')':'ปี '+(d.year+543))+'</small></div></div>';
+  // กราฟรายเดือน
+  var mx=0,MM=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  for(var m=0;m<12;m++){var s=0;d.types.forEach(function(t){var x=M[t.id][m];s+=x.taken+x.ahead+x.wait});if(s>mx)mx=s}
+  h+='<section class="card ly-sec"><div class="ch"><h3>วันลารายเดือน</h3><span class="faint">แท่งซ้อนตามประเภท · สีจางคือลาล่วงหน้า · ลายคือรออนุมัติ</span><span class="sp"></span><span class="ly-lg">'+d.types.map(function(t){return '<span><i style="background:'+lyCol(t.name)+'"></i>'+esc(t.name)+'</span>'}).join('')+'</span></div><div class="ly-ch-wrap"><div class="ly-mo">'+
+   MM.map(function(lab,m){var s=0,seg='';d.types.forEach(function(t){var x=M[t.id][m],col=lyCol(t.name);s+=x.taken+x.ahead+x.wait;
+      [['taken',''],['ahead','opacity:.45;'],['wait','background:repeating-linear-gradient(45deg,'+col+'66 0 4px,transparent 4px 8px)!important;']].forEach(function(k){if(x[k[0]])seg+='<i title="'+esc(t.name)+' · '+(k[0]==='taken'?'ลาแล้ว':k[0]==='ahead'?'ล่วงหน้า':'รออนุมัติ')+' '+n(x[k[0]])+' วัน" style="height:'+(mx?x[k[0]]*150/mx:0)+'px;background:'+col+';'+k[1]+'"></i>'})});
+     return '<div class="ly-m'+(cy&&m===+d.today.slice(5,7)-1?' now':'')+'"><b>'+(s?n(s):'')+'</b><div class="ly-st">'+seg+'</div><small>'+lab+'</small></div>'}).join('')+'</div></div></section>';
+  // รายคน
+  var srt=A.lyS||'code',rs=rows.slice().sort(function(a,b){if(srt==='code')return String(a.code).localeCompare(String(b.code));var f=function(r){return d.types.reduce(function(z,t){var c=r.cells[t.id]||{};return z+(c.taken||0)+(c.ahead||0)},0)};return f(b)-f(a)||String(a.code).localeCompare(String(b.code))});
+  h+='<section class="card ly-sec"><div class="ch"><h3>รายคน</h3><span class="faint">'+rows.length+' คน · ตัวเลข = ลาแล้ว / ล่วงหน้า / คงเหลือ · กดแถวเพื่อดูใบลาทั้งหมดของคนนั้น</span><span class="sp"></span><span class="segt"><button type="button" data-lys="code"'+(srt==='code'?' aria-pressed="true"':'')+'>เรียงตามรหัส</button><button type="button" data-lys="most"'+(srt==='most'?' aria-pressed="true"':'')+'>ลามากสุด</button></span></div><div class="tw"><table class="ly-t"><thead><tr><th>พนักงาน</th>'+d.types.map(function(t){return '<th class="num" style="color:'+lyCol(t.name)+'">'+esc(t.name)+'</th>'}).join('')+'<th class="num">รวมลา</th></tr></thead><tbody>'+
+   (rs.length?rs.slice(0,A.lyN||80).map(function(r){var sum=0;return '<tr class="ly-r" data-lyr="'+r.id+'"><td><div class="ly-who">'+av(emp(r.id)||lqEmp(r),30)+'<span><b>'+esc(r.nick||r.name)+'</b>'+(r.status==='resigned'?' <span class="badge b-mute">ลาออก</span>':'')+'<small class="faint">'+esc(r.code+' · '+r.name)+'</small></span></div></td>'+
+     d.types.map(function(t){var c=r.cells[t.id]||{};sum+=(c.taken||0)+(c.ahead||0);return '<td class="num"><span class="ly-tri"><b>'+n(c.taken||0)+'</b><span class="faint">/</span><span'+(c.ahead?' style="color:'+lyCol(t.name)+';font-weight:700"':' class="faint"')+'>'+n(c.ahead||0)+'</span><span class="faint">/</span><span class="'+(c.left!=null&&c.left<0?'ly-neg':'')+'">'+(c.q===null?'∞':n(c.left))+'</span></span>'+(c.wait?'<small class="ly-w">รอ '+n(c.wait)+'</small>':'')+'</td>'}).join('')+'<td class="num"><b>'+n(sum)+'</b></td></tr>'}).join(''):'<tr><td colspan="'+(d.types.length+2)+'" class="muted" style="text-align:center;padding:24px">ไม่มีข้อมูล</td></tr>')+
+   '</tbody></table></div>'+(rs.length>(A.lyN||80)?'<div style="padding:12px;text-align:center"><button class="btn" id="ly-more">แสดงเพิ่ม ('+(rs.length-(A.lyN||80))+' คน)</button></div>':'')+'</section>';
+  b.innerHTML=h;loadPhotos();
+  $$('[data-lys]').forEach(function(x){x.onclick=function(){A.lyS=x.dataset.lys;lyDraw()}});
+  if($('#ly-more'))$('#ly-more').onclick=function(){A.lyN=(A.lyN||80)+80;lyDraw()};
+  $$('[data-lyr]').forEach(function(tr){tr.onclick=function(){lqHist(tr.dataset.lyr)}})}
+function lyXlsx(){var d=A.lyD;if(!d)return toast('ยังไม่มีข้อมูล',1);var bt=$('#ly-xls');busy(bt,1);
+  var rows=d.rows.filter(lyIn),ids={};rows.forEach(function(r){ids[r.id]=1});var reqs=d.reqs.filter(function(x){return ids[x.emp]}),S=lySum(d,rows,reqs),all=(A.lyDept||'all')==='all'&&(A.lyTeam||'all')==='all'&&!(A.lyQ||'').trim();
+  var ST=function(s){return (LQ_ST[s]||[s])[0]},SRC={hs:'Humansoft',aa:'API Attendance',new:'ระบบใหม่'},MM=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  pyXlsx().then(function(X){busy(bt,0);var wb=X.utils.book_new(),YY=d.year+543;
+    var s1=[['ภาพรวมการลาปี '+YY+(all?'':' (ตามตัวกรองบนหน้า)')],['ข้อมูล ณ '+lqThD(d.today)+' · หน่วย = วัน · ล่วงหน้า = อนุมัติแล้วแต่ยังไม่ถึงวันลา'],[],['ประเภท','โควตารวม','ลาแล้ว','ล่วงหน้า','รออนุมัติ','คงเหลือ','จำนวนคนที่ลา']];
+    d.types.forEach(function(t){var s=S[t.id];s1.push([t.name,s.q||(s.inf?'ไม่จำกัด':0),s.taken,s.ahead,s.wait,s.inf&&!s.q?'ไม่จำกัด':s.left,s.ppl])});
+    s1.push([]);s1.push(['วันลารายเดือน (ลาแล้ว + ล่วงหน้า + รออนุมัติ)'].concat(MM));
+    d.types.forEach(function(t){var M=all&&d.months[t.id]?d.months[t.id]:null;s1.push([t.name].concat(MM.map(function(_,m){if(M)return M[m].taken+M[m].ahead+M[m].wait;return reqs.filter(function(x){return x.type_id===t.id&&+x.first.slice(5,7)-1===m}).reduce(function(a,x){return a+x.days},0)})))});
+    X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(s1),'สรุปตามประเภท');
+    var h2=['รหัส','ชื่อ','ชื่อเล่น','แผนก','ทีม','สถานะพนักงาน'];d.types.forEach(function(t){h2.push(t.name+' โควตา',t.name+' ลาแล้ว',t.name+' ล่วงหน้า',t.name+' รออนุมัติ',t.name+' คงเหลือ')});h2.push('รวมลา (แล้ว+ล่วงหน้า)');
+    var s2=[h2];rows.forEach(function(r){var a=[r.code,r.name,r.nick,r.dept,r.team,r.status==='resigned'?'ลาออก':'ทำงาน'],sum=0;d.types.forEach(function(t){var c=r.cells[t.id]||{};sum+=(c.taken||0)+(c.ahead||0);a.push(c.q===null?'ไม่จำกัด':c.q,c.taken||0,c.ahead||0,c.wait||0,c.left===null?'ไม่จำกัด':c.left)});a.push(sum);s2.push(a)});
+    X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(s2),'สรุปรายคน');
+    var h3=['เลขใบลา','รหัส','ชื่อ','ชื่อเล่น','แผนก','ทีม','ประเภท','วันเริ่ม','วันสิ้นสุด','วันลา (ในปีนี้)','ล่วงหน้า (วัน)','รออนุมัติ (วัน)','สถานะ','ที่มา','เหตุผล','ยื่นเมื่อ'],row3=function(x){return [x.no,x.code,x.name,x.nick,x.dept,x.team,x.type,x.from,x.to,x.days,x.ahead,x.wait,ST(x.status),SRC[x.src]||x.src,x.reason,x.at?String(x.at).slice(0,16).replace('T',' '):'']};
+    X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([h3].concat(reqs.map(row3))),'ใบลาทั้งปี');
+    X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([h3].concat(reqs.filter(function(x){return x.last>d.today}).map(row3))),'ลาล่วงหน้า');
+    X.writeFile(wb,'ภาพรวมการลา-'+YY+'.xlsx')}).catch(function(e){busy(bt,0);toast(e.message,1)})}
