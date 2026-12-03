@@ -95,7 +95,7 @@ function taOpen(id,justMade){drawer('คำขอแก้เวลา',''+SK('g
    /* 3 ธ.ค. 2569 ผู้ใช้: "ออกแบบให้สวยกว่านี้ · ช่องกรอกเหตุผลไม่เหมือนเพื่อน" → การ์ดเป็นหมวด · วันละการ์ด · ขั้นตอนแบบเส้นเวลา · ช่องเหตุผลแบบ .dfg (เหมือน drawer อื่น) · id เดิมทุกตัว */
    var e0=v.employee||{},pct=Math.min(100,Math.round((v.month_total||0)*100/Math.max(1,v.limit||1))),ovr=(v.month_total||0)>(v.limit||0);
    var UP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>';
-   var tm=function(o,n){return n?'<span class="ta2-old">'+(o&&o!=='—'?esc(o):'—')+'</span><span class="ta2-ar">→</span><b>'+esc(n)+'</b>':'<b class="ta2-keep">'+esc(o||'—')+'</b><small>เดิม</small>'};
+   var tm=function(o,n){return n?'<span class="ta2-old">'+(o&&o!=='—'?esc(o):'—')+'</span><span class="ta2-ar">→</span><b>'+esc(n)+'</b>':'<b class="ta2-keep">'+esc(o||'—')+'</b><small>ค่าเดิม</small>'};
    var body='<div class="ta2">'+
     '<div class="ta2-hd"><div class="ta2-who">'+av({id:e0.id,first_name:String(e0.name||'?').split(' ')[0],last_name:String(e0.name||'').split(' ').slice(1).join(' ')},44)+'<div><b>'+esc(e0.name||'')+'</b><small>'+esc([e0.code,e0.position,e0.dept].filter(Boolean).join(' · '))+'</small>'+(v.lead?'<small>หัวหน้า '+esc(v.lead)+'</small>':'')+'</div></div><div class="ta2-st">'+taBadge(v.status)+(v.over?'<span class="badge b-warn">เกินเกณฑ์</span>':'')+'</div></div>'+
     (justMade?'<div class="ta2-ok"><b>บันทึกแล้ว · เวลาลงระบบแล้ว</b><span>ถ้าต้องการ กด "พิมพ์ใบ (PDF)" ให้พนักงานเซ็นรับทราบ แล้วถ่ายรูปอัปโหลดเก็บไว้ในหน้านี้</span></div>':'')+
