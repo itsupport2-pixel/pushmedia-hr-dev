@@ -15,6 +15,10 @@ function devModel(c){var m;c=String(c||'').trim();if(m=/^SM-([A-Z]\d{3})/i.exec(
   if(/^I\d{4}$/i.test(c))return 'vivo iQOO '+c;if(/^(\d{4,5}[A-Z0-9]{3,6}|M\d{4}[A-Z0-9]+|Mi .+|Redmi .+|POCO .+)$/i.test(c))return 'Xiaomi '+c;
   if(/^[A-Z]{3}-[A-Z]{1,3}\d{1,2}[A-Z]?$/i.test(c))return 'HONOR/Huawei '+c;if(/^(NE|LE|KB|IN|HD|GM|PJ[A-Z])\d{3,4}$/i.test(c))return 'OnePlus '+c;if(/^(X\d{3,4}[A-Z]?|Infinix .+)$/i.test(c))return 'Infinix '+c;return c}   /* 3 ธ.ค. 2569: + vivo iQOO · Xiaomi · HONOR/Huawei · OnePlus · Infinix */
 /* สั้น (28 ต.ค. 2569 ผู้ใช้ขอ): ชื่อรุ่นอย่างเดียว ไม่มียี่ห้อ Samsung/เวอร์ชันระบบ · os = เวอร์ชันระบบไว้ใส่ป้ายชี้เมาส์ */
+/* ป้ายช่องทางของรหัสแอป (3 ธ.ค. 2569 · Attendance.js _devAnnotate_) · x.channel line/home/pc/'' · x.retired = ถูกแทนที่แล้ว */
+var DEV_CH={line:['LINE','dvc-line'],home:['หน้าจอโฮม','dvc-home'],pc:['LINE บนคอม','dvc-pc'],'':['ไม่ทราบช่องทาง','dvc-na']};
+function devChan(x){var c=DEV_CH[(x&&x.channel)||'']||DEV_CH[''];return '<span class="dvc '+c[1]+'">'+c[0]+'</span>'+(x&&x.retired?'<span class="dvc dvc-old">เลิกใช้แล้ว</span>':'')}
+function devNameC(label){return devName(label).replace(/ \(หน้าจอโฮม\)$/,'')}
 function devName(label,os){var m,hm=/ · หน้าจอโฮม/.test(label||''),l=String(label||'').replace(/ · เครื่องใหม่$/,'').replace(/ · หน้าจอโฮม/,'');if(hm&&!os)return devName(l)+' (หน้าจอโฮม)';
   if(m=/^(iPhone|iPad) · (iOS|iPadOS) ([\d.]+)(?: · (.+))?$/.exec(l))return os?m[2]+' '+m[3]:m[1]+(m[4]?' '+m[4]:'');
   if(m=/^Android · (.+)$/.exec(l))return os?'Android':devModel(m[1]).replace(/^Samsung (Galaxy )?/,'Galaxy ');
