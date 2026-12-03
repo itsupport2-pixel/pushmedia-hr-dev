@@ -11,7 +11,9 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 var SAM={S938:'S25 Ultra',S936:'S25+',S931:'S25',S928:'S24 Ultra',S926:'S24+',S921:'S24',S721:'S24 FE',S918:'S23 Ultra',S916:'S23+',S911:'S23',S711:'S23 FE',S908:'S22 Ultra',S906:'S22+',S901:'S22',N986:'Note20 Ultra',N981:'Note20',
   F956:'Z Fold6',F946:'Z Fold5',F936:'Z Fold4',F741:'Z Flip6',F731:'Z Flip5',F721:'Z Flip4',A566:'A56',A556:'A55',A546:'A54',A536:'A53',A366:'A36',A356:'A35',A346:'A34',A336:'A33',A266:'A26',A256:'A25',A245:'A24',A166:'A16 5G',A165:'A16',A156:'A15 5G',A155:'A15',A146:'A14 5G',A145:'A14',A057:'A05s',A055:'A05'};
 function devModel(c){var m;c=String(c||'').trim();if(m=/^SM-([A-Z]\d{3})/i.exec(c))return SAM[m[1].toUpperCase()]?'Samsung Galaxy '+SAM[m[1].toUpperCase()]:'Samsung '+c;
-  if(/^RMX\d/i.test(c))return 'realme '+c;if(/^CPH\d/i.test(c))return 'OPPO '+c;if(/^V\d{4}/i.test(c))return 'vivo '+c;return c}
+  if(/^RMX\d/i.test(c))return 'realme '+c;if(/^CPH\d/i.test(c))return 'OPPO '+c;if(/^V\d{4}/i.test(c))return 'vivo '+c;
+  if(/^I\d{4}$/i.test(c))return 'vivo iQOO '+c;if(/^(\d{4,5}[A-Z0-9]{3,6}|M\d{4}[A-Z0-9]+|Mi .+|Redmi .+|POCO .+)$/i.test(c))return 'Xiaomi '+c;
+  if(/^[A-Z]{3}-[A-Z]{1,3}\d{1,2}[A-Z]?$/i.test(c))return 'HONOR/Huawei '+c;if(/^(NE|LE|KB|IN|HD|GM|PJ[A-Z])\d{3,4}$/i.test(c))return 'OnePlus '+c;if(/^(X\d{3,4}[A-Z]?|Infinix .+)$/i.test(c))return 'Infinix '+c;return c}   /* 3 ธ.ค. 2569: + vivo iQOO · Xiaomi · HONOR/Huawei · OnePlus · Infinix */
 /* สั้น (28 ต.ค. 2569 ผู้ใช้ขอ): ชื่อรุ่นอย่างเดียว ไม่มียี่ห้อ Samsung/เวอร์ชันระบบ · os = เวอร์ชันระบบไว้ใส่ป้ายชี้เมาส์ */
 function devName(label,os){var m,hm=/ · หน้าจอโฮม/.test(label||''),l=String(label||'').replace(/ · เครื่องใหม่$/,'').replace(/ · หน้าจอโฮม/,'');if(hm&&!os)return devName(l)+' (หน้าจอโฮม)';
   if(m=/^(iPhone|iPad) · (iOS|iPadOS) ([\d.]+)(?: · (.+))?$/.exec(l))return os?m[2]+' '+m[3]:m[1]+(m[4]?' '+m[4]:'');

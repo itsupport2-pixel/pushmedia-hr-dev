@@ -2786,3 +2786,24 @@ tr[data-simm2]{cursor:pointer}tr[data-simm2]:hover{background:#FAFAFB}
 .ta2-ev .ta-th{width:72px;height:72px;flex:none;display:block}.ta2-ev .ta-th:hover{border-color:#141414}
 .ta2-pdf{display:inline-flex;align-items:center;gap:8px}.ta2-pdf svg{width:18px;height:18px;fill:none;stroke:#DC2626;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .dva .dv-ks{margin:0 0 6px}.dva-h{margin:18px 0 8px;font-size:14px}.dva-h small{font-weight:400;font-size:12px;margin-left:6px}.dva-h2{margin:22px 0 10px;font-size:15px}
+
+/* ตรวจจากการลงเวลาจริง · จัดใหม่ (3 ธ.ค. 2569) */
+.dva{padding:0;overflow:hidden;margin-bottom:14px}.dva-hd{padding:16px 20px;border-bottom:1px solid var(--line)}.dva-hd h3{margin:0 0 2px;font-size:16px}
+.dva-ks{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--line)}.dva-k{padding:14px 20px}.dva-k+.dva-k{border-left:1px solid var(--line)}
+.dva-k small{display:block;font-size:12px;color:#6B6B73}.dva-k b{display:block;font-size:26px;line-height:1.25;margin-top:2px}.dva-k b i{font-style:normal;font-size:13px;font-weight:500;color:#8C8C93;margin-left:4px}
+.dva-k.bad b{color:var(--bad)}.dva-k.warn b{color:#B45309}
+.dva-blk{padding:16px 20px;border-bottom:1px solid var(--line)}.dva-blk h4{margin:0 0 12px;font-size:14px}.dva-blk h4 small{font-weight:400;font-size:12px;margin-left:6px}
+.dva-list{display:flex;flex-direction:column;gap:8px}
+.dva-row{display:grid;grid-template-columns:minmax(200px,1.1fr) minmax(200px,1fr) minmax(280px,1.6fr);gap:14px;align-items:start;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.dva-row.dva-multi{border-color:#FCA5A5;background:#FFFBFB}.dva-cls{display:flex;flex-direction:column;gap:4px;align-items:flex-start}.dva-cls small{font-size:12px}
+.dva-devs{display:flex;flex-direction:column;gap:6px}.dva-dev{display:flex;gap:10px;align-items:flex-start}.dva-dev b{display:block;font-size:13.5px}.dva-dev small{display:block;font-size:12px;color:#8C8C93}
+.dva-n{flex:none;width:20px;height:20px;border-radius:6px;background:#F2F2F5;color:#52525B;font-size:11px;font-weight:700;display:grid;place-items:center;margin-top:1px}
+.dva-pr{display:grid;grid-template-columns:minmax(260px,1.3fr) minmax(170px,.8fr) minmax(320px,1.9fr);gap:14px;align-items:start;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.dva-pr.dva-same{border-color:#FCA5A5;background:#FFFBFB}.dva-pr.dva-maybe{border-color:#FCD34D;background:#FFFDF5}
+.dva-ps{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.dva-amp{color:#A1A1AA;font-weight:700;padding:0 2px}
+.dva-pm{display:flex;flex-direction:column;gap:3px;align-items:flex-start}.dva-pm b{font-size:13px}.dva-pm small{font-size:12px}
+.dva-hits{display:flex;flex-direction:column;gap:4px}.dva-hit{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:12.5px;padding:5px 8px;background:#F7F7F8;border-radius:8px}
+.dva-d{color:#6B6B73;min-width:72px}.dva-t{font-weight:700}.dva-t i,.dva-m i{font-style:normal;color:#A1A1AA;margin:0 4px}.dva-m{color:#3F3F46}
+.dva-more{margin-top:12px}.dva-more summary{cursor:pointer;font-size:13px;font-weight:600;color:#52525B;padding:6px 0}.dva-more summary small{font-weight:400;margin-left:6px}.dva-more .dva-list{margin-top:8px}
+.dva-note{margin:0;padding:12px 20px;font-size:12px;color:#8C8C93;background:#FAFAFB}
+@media(max-width:1100px){.dva-ks{grid-template-columns:repeat(3,1fr)}.dva-row,.dva-pr{grid-template-columns:1fr}}
