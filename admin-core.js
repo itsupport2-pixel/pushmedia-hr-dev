@@ -14,8 +14,9 @@ function devModel(c){var m;c=String(c||'').trim();if(m=/^SM-([A-Z]\d{3})/i.exec(
   if(/^RMX\d/i.test(c))return 'realme '+c;if(/^CPH\d/i.test(c))return 'OPPO '+c;if(/^V\d{4}/i.test(c))return 'vivo '+c;return c}
 /* สั้น (28 ต.ค. 2569 ผู้ใช้ขอ): ชื่อรุ่นอย่างเดียว ไม่มียี่ห้อ Samsung/เวอร์ชันระบบ · os = เวอร์ชันระบบไว้ใส่ป้ายชี้เมาส์ */
 function devName(label,os){var m,hm=/ · หน้าจอโฮม/.test(label||''),l=String(label||'').replace(/ · เครื่องใหม่$/,'').replace(/ · หน้าจอโฮม/,'');if(hm&&!os)return devName(l)+' (หน้าจอโฮม)';
-  if(m=/^(iPhone|iPad) · (iOS|iPadOS) ([\d.]+)/.exec(l))return os?m[2]+' '+m[3]:m[1];
-  if(m=/^Android ([\d.]+) · (.+)$/.exec(l))return os?'Android '+m[1]:devModel(m[2]).replace(/^Samsung (Galaxy )?/,'Galaxy ');return os?'':l}
+  if(m=/^(iPhone|iPad) · (iOS|iPadOS) ([\d.]+)(?: · (.+))?$/.exec(l))return os?m[2]+' '+m[3]:m[1]+(m[4]?' '+m[4]:'');
+  if(m=/^Android · (.+)$/.exec(l))return os?'Android':devModel(m[1]).replace(/^Samsung (Galaxy )?/,'Galaxy ');
+  if(m=/^Android ([\d.]+) · (.+)$/.exec(l))return os?'Android '+m[1]:m[2].trim()==='K'?'Android (ไม่ทราบรุ่น)':devModel(m[2]).replace(/^Samsung (Galaxy )?/,'Galaxy ');return os?'':l}
 /* "ป้าย · รหัสเครื่อง 8 หลัก" → ชื่อที่อ่านง่าย + รหัสในป้ายชี้เมาส์ */
 function devHtml(s){var p=String(s||'').replace(/ · เครื่องใหม่/,'').split(' · '),id=/^[0-9a-f]{6,12}$/i.test(p[p.length-1])?p.pop():'',os=devName(p.join(' · '),1),tip=[os,id?'รหัสเครื่อง '+id:''].filter(String).join(' · ');return '<span'+(tip?' data-tip="'+esc(tip)+'"':'')+'>'+(/^(Mac|Windows)/.test(p[0])?'💻 ':'📱 ')+esc(devName(p.join(' · ')))+'</span>'}
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
@@ -621,7 +622,7 @@ var USQ={n:10e6,rr:25e9,rw:50e6};
 function usPct(v,q){var p=v/q*100;return p<0.01?'< 0.01%':p<1?p.toFixed(2)+'%':p.toFixed(1)+'%'}
 var USG=[['ลงเวลา (แอปพนักงาน)',/^(clock|todayInfo|myAttendance|clockBackup)$/],['แอปพนักงาน (เข้าระบบ · โปรไฟล์ · การลา)',/^(loginLine|refreshLine|my|updateMy|setMy|leaveInfo|previewLeave|submitLeave|leaveDetail|cancelLeave|redeemInvite|requestLink|publicInfo|backupInfo)/],
   ['หลังบ้าน: เปิดหน้า · Dashboard · พนักงาน',/^(adminBootstrap|hrDashboard|listEmployees|getEmployee|empOverview|login|logout|getOrg|getAccess|saveEmployee|saveEmp|deleteEmp|revealBank|createInvites|unlinkLine|saveOrg|setOrg|firstHrSetup)/],
-  ['ลงเวลา (หลังบ้าน) · รายงาน Matrix',/^(attendanceToday|attMatrix|attPerson|deviceUsage|deviceReport|attRawImport|dayRecords|adjustTime|voidRecord|syncNow)$/],['ศูนย์อนุมัติ · การลา',/^(approvalsList|decideLeave|ackLeave|leaveAdminList|approvalCenter|photosFor|decideLink|listLinkRequests|decideDevice|decideLoginHelp)$/],
+  ['ลงเวลา (หลังบ้าน) · รายงาน Matrix',/^(attendanceToday|attMatrix|attPerson|deviceUsage|deviceReport|deviceAudit|attRawImport|dayRecords|adjustTime|voidRecord|syncNow)$/],['ศูนย์อนุมัติ · การลา',/^(approvalsList|decideLeave|ackLeave|leaveAdminList|approvalCenter|photosFor|decideLink|listLinkRequests|decideDevice|decideLoginHelp)$/],
   ['ตารางงาน · Confirmed',/^(wtm|schedule|sched|saveJob|deleteJob|saveVehicle|listVehicles|saveSched)/],['เงินเดือน',/^pay/],['ตั้งค่า · Audit Log',/^(getSettings|saveSettings|saveLeaveType|auditList|saveCompanyLogo|perfStats|usage|saveShift|saveEmployeeShifts|saveHoliday|deleteHoliday|saveAccess)/],
   ['รูปและไฟล์ใน R2',/^_r2_/],['สำเนา Google Sheets (อัตโนมัติทุก 15 นาที)',/^_mirror/],['สรุปลงเวลาประจำวัน (อัตโนมัติ 23:30)',/^_cron$/]];
 function usGroup(fn){for(var i=0;i<USG.length;i++)if(USG[i][1].test(fn))return USG[i][0];return 'อื่น ๆ'}

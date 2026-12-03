@@ -2785,3 +2785,4 @@ tr[data-simm2]{cursor:pointer}tr[data-simm2]:hover{background:#FAFAFB}
 @media(max-width:640px){.ta2-kp,.ta2-io{grid-template-columns:1fr}.ta2-kp>div+div{border-left:0;border-top:1px solid var(--line)}}
 .ta2-ev .ta-th{width:72px;height:72px;flex:none;display:block}.ta2-ev .ta-th:hover{border-color:#141414}
 .ta2-pdf{display:inline-flex;align-items:center;gap:8px}.ta2-pdf svg{width:18px;height:18px;fill:none;stroke:#DC2626;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dva .dv-ks{margin:0 0 6px}.dva-h{margin:18px 0 8px;font-size:14px}.dva-h small{font-weight:400;font-size:12px;margin-left:6px}.dva-h2{margin:22px 0 10px;font-size:15px}
