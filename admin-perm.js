@@ -182,11 +182,11 @@ function prmUDraw(x){var el=$('#prm-ub');if(!el)return;A.prmU={x:x,ch:{}};var e=
     '<table class="prm-ut"><thead><tr><th>สิทธิ์</th><th>ตามบทบาท</th><th>ตั้งเฉพาะคนนี้</th><th>ผลจริง</th></tr></thead><tbody>'+keys.map(function(k){var p=P[k],g=grp(p.n),h='';if(g!==last){last=g;h='<tr class="prm-sec"><td colspan="4">'+esc(g)+'</td></tr>'}
       var sel=p.lock?'<span class="faint">ล็อก</span>':'<span class="prm-seg3" data-prmuk="'+k+'">'+[['','ตามบทบาท'],['1','ได้'],['0','ไม่ได้']].map(function(o){var on=(p.own===null&&o[0]==='')||(p.own===true&&o[0]==='1')||(p.own===false&&o[0]==='0');return '<button data-v="'+o[0]+'" class="'+(on?'on':'')+'">'+o[1]+'</button>'}).join('')+'</span>';
       return h+'<tr class="'+(p.own!==null?'prm-own':'')+'"><td>'+esc(String(p.n).split(/ · | › /).slice(1).join(' · ')||p.n)+'</td><td>'+(p.role?'<span class="prm-yes">ได้</span>':'<span class="prm-no">ไม่ได้</span>')+'</td><td>'+sel+'</td><td data-prmeff="'+k+'">'+(p.eff?'<span class="prm-yes">ได้</span>':'<span class="prm-no">ไม่ได้</span>')+'</td></tr>'}).join('')+'</tbody></table>'+
-    '<div class="prm-usv"><input id="prm-ur" placeholder="เหตุผล · บันทึกใน Audit Log · เช่น ช่วยจัดผังแผนกชั่วคราว"><button class="btn pri" id="prm-uok" disabled>บันทึกสิทธิ์ของคนนี้</button></div></section>';
+    '<div class="prm-usv"><input id="prm-ur" placeholder="เหตุผล (ไม่บังคับ) · เช่น ช่วยจัดผังแผนกชั่วคราว"><button class="btn pri" id="prm-uok" disabled>บันทึกสิทธิ์ของคนนี้</button></div></section>';
   $$('[data-prmuk]').forEach(function(w){var k=w.dataset.prmuk;w.querySelectorAll('button').forEach(function(bt){bt.onclick=function(){w.querySelectorAll('button').forEach(function(z){z.classList.toggle('on',z===bt)});var v=bt.dataset.v,nv=v===''?null:v==='1';
     if(nv===P[k].own)delete A.prmU.ch[k];else A.prmU.ch[k]=nv;var eff=nv===null?P[k].role:nv;$('[data-prmeff="'+k+'"]').innerHTML=eff?'<span class="prm-yes">ได้</span>':'<span class="prm-no">ไม่ได้</span>';
     w.closest('tr').classList.toggle('prm-chg',k in A.prmU.ch);$('#prm-uok').disabled=!Object.keys(A.prmU.ch).length}})});
-  $('#prm-uok').onclick=function(){var btn=this,r=$('#prm-ur').value.trim(),ch=A.prmU.ch;if(!r){toast('ใส่เหตุผล',1);$('#prm-ur').focus();return}
+  $('#prm-uok').onclick=function(){var btn=this,r=$('#prm-ur').value.trim(),ch=A.prmU.ch;
     busy(btn,1);aCall('permUserSave',e.id,ch,r).then(function(y){toast('บันทึกสิทธิ์ของ '+e.name+' แล้ว · มีผลเมื่อคนนั้นโหลดหน้าใหม่');return aCall('permOverview').then(function(d){A.prmX.users=d.users;prmDraw()})}).catch(function(er){busy(btn,0);toast(er.message,1)})}}
 
 /* ── ตารางเดียว ไม่เห็น / ดูได้ / แก้ไขได้ + ขอบเขต (3 ธ.ค. 2569 ผู้ใช้: "อยากเลือกตำแหน่ง แล้วปรับสิทธิ์ตำแหน่งนั้น · ดูได้ แก้ไขได้" · Figma หน้า 77)
@@ -226,11 +226,11 @@ function prmUT(el){var T=A.prmT;if(!el||!T)return;var rows=prmUrows(),own=T.ly==
       (own?'<td>'+prmMini(T,r,'role')+'</td><td>'+(T.usePos?prmMini(T,r,'pos'):'<span class="faint">—</span>')+'</td>':'')+'<td>'+seg+'</td><td>'+sc+'</td><td>'+prmEf(em,es)+'</td></tr>'}).join('');
   el.innerHTML='<div class="prm-tw"><table class="prm-ut prm-u2">'+head+'<tbody>'+body+'</tbody></table></div>'+
     '<div class="prm-u2lg"><span>'+prmEf('view','')+' เห็นเมนูและดูข้อมูลตามขอบเขต</span><span>'+prmEf('edit','')+' ดู + เพิ่ม แก้ อนุมัติ ลบ ตามคำอธิบายใต้ชื่อเมนู</span><span><em class="prm-set">ตั้งเอง</em> ต่างจาก'+inhL+'</span></div>'+
-    '<div class="prm-usv"><input id="prm-ur" placeholder="เหตุผล · บันทึกใน Audit Log · เช่น ให้ช่วยจัดตารางงานทั้งแผนก"><button class="btn" id="prm-ux"'+(ch.n?'':' disabled')+'>ยกเลิก</button><button class="btn pri" id="prm-uok"'+(ch.n?'':' disabled')+'>'+(ch.n?'บันทึก ('+ch.n+')':'ยังไม่มีการเปลี่ยน')+'</button></div>';
+    '<div class="prm-usv"><input id="prm-ur" placeholder="เหตุผล (ไม่บังคับ) · เช่น ให้ช่วยจัดตารางงานทั้งแผนก"><button class="btn" id="prm-ux"'+(ch.n?'':' disabled')+'>ยกเลิก</button><button class="btn pri" id="prm-uok"'+(ch.n?'':' disabled')+'>'+(ch.n?'บันทึก ('+ch.n+')':'ยังไม่มีการเปลี่ยน')+'</button></div>';
   el.querySelectorAll('[data-pum]').forEach(function(w){var r=rows[+w.dataset.pum];w.querySelectorAll('button').forEach(function(b){b.onclick=function(){prmSetMode(T,r,b.dataset.v);prmUT(el)}})});
   el.querySelectorAll('[data-pus]').forEach(function(s){s.onchange=function(){prmSetSc(T,rows[+s.dataset.pus],s.value);prmUT(el)}});
   $('#prm-ux').onclick=function(){T.Q={perm:{},scope:{}};prmUT(el)};
-  $('#prm-uok').onclick=function(){var btn=this,why=$('#prm-ur').value.trim(),c=prmQCh(T);if(!c.n)return;if(!why){toast('ใส่เหตุผล',1);$('#prm-ur').focus();return}
+  $('#prm-uok').onclick=function(){var btn=this,why=$('#prm-ur').value.trim(),c=prmQCh(T);if(!c.n)return;
     busy(btn,1);var call=T.ly==='pos'?aCall('permPosSave',T.id,c.perm,c.scope,why):aCall('permUserLayersSave',T.id,c.perm,c.scope,why);
     call.then(function(X){toast('บันทึกสิทธิ์แล้ว · มีผลเมื่อคนนั้นโหลดหน้าใหม่');if(T.ly==='pos'){prmTOpen(X,'pos');aCall('permPosList').then(function(L){A.prmPL=L;prmPLDraw()})}else{prmTOpen(X,'own');aCall('permOverview').then(function(d){A.prmX.users=d.users})}}).catch(function(e){busy(btn,0);toast(e.message,1)})}}
 function prmTOpen(X,ly){var own=ly==='own',el=$(own?'#prm-ub':'#prm-pb');if(!el)return;
