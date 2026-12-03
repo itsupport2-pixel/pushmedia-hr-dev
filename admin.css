@@ -2807,3 +2807,7 @@ tr[data-simm2]{cursor:pointer}tr[data-simm2]:hover{background:#FAFAFB}
 .dva-more{margin-top:12px}.dva-more summary{cursor:pointer;font-size:13px;font-weight:600;color:#52525B;padding:6px 0}.dva-more summary small{font-weight:400;margin-left:6px}.dva-more .dva-list{margin-top:8px}
 .dva-note{margin:0;padding:12px 20px;font-size:12px;color:#8C8C93;background:#FAFAFB}
 @media(max-width:1100px){.dva-ks{grid-template-columns:repeat(3,1fr)}.dva-row,.dva-pr{grid-template-columns:1fr}}
+.dva-ph{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}.dva-ph+.dva-ph{margin-top:6px}.dva-phh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px}.dva-phh small{margin-left:auto;font-size:12px}
+.dva-app{display:flex;align-items:center;gap:10px;font-size:12px;color:#52525B;margin-top:6px;padding-left:2px}.dva-s{font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.dva-s-line{background:#E8F7EE;color:#06873E}.dva-s-home{background:#EFF6FF;color:#1D4ED8}.dva-s-na{background:#F2F2F5;color:#8C8C93}
+.dva-row.dva-same,.dva-row.dva-switch{background:#fff;border-color:var(--line)}
