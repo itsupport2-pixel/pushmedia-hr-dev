@@ -13,7 +13,7 @@ var SAM={S938:'S25 Ultra',S936:'S25+',S931:'S25',S928:'S24 Ultra',S926:'S24+',S9
 function devModel(c){var m;c=String(c||'').trim();if(m=/^SM-([A-Z]\d{3})/i.exec(c))return SAM[m[1].toUpperCase()]?'Samsung Galaxy '+SAM[m[1].toUpperCase()]:'Samsung '+c;
   if(/^RMX\d/i.test(c))return 'realme '+c;if(/^CPH\d/i.test(c))return 'OPPO '+c;if(/^V\d{4}/i.test(c))return 'vivo '+c;return c}
 /* สั้น (28 ต.ค. 2569 ผู้ใช้ขอ): ชื่อรุ่นอย่างเดียว ไม่มียี่ห้อ Samsung/เวอร์ชันระบบ · os = เวอร์ชันระบบไว้ใส่ป้ายชี้เมาส์ */
-function devName(label,os){var m,l=String(label||'').replace(/ · เครื่องใหม่$/,'');
+function devName(label,os){var m,hm=/ · หน้าจอโฮม/.test(label||''),l=String(label||'').replace(/ · เครื่องใหม่$/,'').replace(/ · หน้าจอโฮม/,'');if(hm&&!os)return devName(l)+' (หน้าจอโฮม)';
   if(m=/^(iPhone|iPad) · (iOS|iPadOS) ([\d.]+)/.exec(l))return os?m[2]+' '+m[3]:m[1];
   if(m=/^Android ([\d.]+) · (.+)$/.exec(l))return os?'Android '+m[1]:devModel(m[2]).replace(/^Samsung (Galaxy )?/,'Galaxy ');return os?'':l}
 /* "ป้าย · รหัสเครื่อง 8 หลัก" → ชื่อที่อ่านง่าย + รหัสในป้ายชี้เมาส์ */
