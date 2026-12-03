@@ -80,10 +80,10 @@ function prmChanges(){var d=A.prmX,out=[];Object.keys(d.matrix).forEach(function
 var PRM_AN={emp:'พนักงาน › ดู',edit:'พนักงาน › แก้',att:'ลงเวลา › ดู',leave:'การลา › ดู',approve:'ศูนย์อนุมัติ › อนุมัติ',sched:'ตารางงาน › แก้',asset:'ทรัพย์สิน › ดู'};
 function prmRoleN(r){return (A.prmX.roles||{})[r]||0}
 function prmDraw(){var el=$('#prm-root');if(!el||!A.prmX)return;var S=prmS(),d=A.prmX;
-  var tabs='<div class="prm-tabs" role="tablist">'+[['role','check','ตามบทบาท',''],['menu','dash','ตามเมนู',String(d.lists.length)],['user','emp','ตามคน',String((d.users||[]).length||'')]].map(function(t){return '<button role="tab" class="'+(S.tab===t[0]?'on':'')+'" data-prmt="'+t[0]+'" aria-selected="'+(S.tab===t[0])+'">'+ic(t[1])+t[2]+(t[3]?'<span class="prm-tn">'+t[3]+'</span>':'')+'</button>'}).join('')+'</div>';
+  var tabs='<div class="prm-tabs" role="tablist">'+[['role','check','ตามบทบาท',''],['pos','org','ตามตำแหน่ง',''],['menu','dash','ตามเมนู',String(d.lists.length)],['user','emp','ตามคน',String((d.users||[]).length||'')]].map(function(t){return '<button role="tab" class="'+(S.tab===t[0]?'on':'')+'" data-prmt="'+t[0]+'" aria-selected="'+(S.tab===t[0])+'">'+ic(t[1])+t[2]+(t[3]?'<span class="prm-tn">'+t[3]+'</span>':'')+'</button>'}).join('')+'</div>';
   el.innerHTML='<div class="prm-top">'+tabs+'<span class="faint">ติ๊กว่าแต่ละบทบาท ดู หรือ แก้ เมนูไหนได้ · ขอบเขตข้อมูลตามบทบาท · เซิร์ฟเวอร์ตรวจซ้ำทุกคำสั่ง</span></div><div id="prm-body"></div>';
   $$('[data-prmt]').forEach(function(b){b.onclick=function(){S.tab=b.dataset.prmt;prmDraw()}});
-  if(S.tab==='menu')prmMenu();else if(S.tab==='user')prmUser();else prmRole()}
+  if(S.tab==='menu')prmMenu();else if(S.tab==='user')prmUser();else if(S.tab==='pos')prmPos();else prmRole()}
 function prmCount(ri){var v=0,e=0,n=0;PRM_ROWS.forEach(function(x){if(Array.isArray(x))return;n++;var cv=prmCell(x.v.split(' ')[ri],ri),ce=prmCell(x.e.split(' ')[ri],ri);if(cv.t==='L'||((cv.t==='m'||cv.t==='p')&&cv.on))v++;if(ce.t==='L'||((ce.t==='m'||ce.t==='p')&&ce.on))e++});return {v:v,e:e,n:n}}
 function prmRole(){var S=prmS(),b=$('#prm-body'),ch=prmChanges(),pc=prmPChanges();
   var sum='<section class="card prm-sum"><div class="prm-sh"><b>สรุปสิทธิ์ตามบทบาท</b><span class="sp"></span><span class="prm-lg"><i class="prm-bv"></i>ดูได้</span><span class="prm-lg"><i class="prm-be"></i>แก้ได้</span><span class="faint">นับเฉพาะที่ได้ทั้งบทบาท ไม่นับตามรายชื่อ</span></div><div class="prm-sr">'+
@@ -158,14 +158,22 @@ function prmEdit(k){var L=PRM_L[k],x=prmList(k);if(!prmCan(k)){toast('ราย�
 
 /* แท็บ ตามคน (28 พ.ย. 2569 ผู้ใช้: "ตั้งค่าการเข้าถึงของแต่ละคน ในแต่ละเมนูได้") · permUserGet / permUserSave (Perm.js)
  * ทุกข้อเลือก ตามบทบาท / ได้ / ไม่ได้ · ทับค่าของบทบาทเฉพาะคนนี้ · ต้องใส่เหตุผล · Audit Log */
-function prmUser(){var b=$('#prm-body'),d=A.prmX,S=prmS(),txt=function(e){return e.n+' · '+e.c+(e.p?' · '+e.p:'')};
-  b.innerHTML='<div class="prm-note">'+ic('help')+'<span>ตั้งสิทธิ์เฉพาะคน ทับค่าของบทบาท · เช่น พนักงานคนหนึ่งช่วยจัดผังแผนก หรือไม่ให้ HR บางคนเห็นเงินเดือน · ผู้ดูแลระบบได้ทุกข้อเสมอ</span></div>'+
-   '<div class="prm-tool"><label class="prm-q prm-uq">'+ic('search')+'<input id="prm-uin" list="prm-uemps" placeholder="ค้นชื่อ ชื่อเล่น รหัส แล้วเลือก"></label><datalist id="prm-uemps">'+d.emps.map(function(e){return '<option value="'+esc(txt(e))+'">'}).join('')+'</datalist>'+
-   ((d.users||[]).length?'<span class="faint">มีสิทธิ์รายคน:</span>'+d.users.map(function(u){return '<button class="prm-fc'+(S.uid===u.i?' on':'')+'" data-prmu="'+esc(u.i)+'">'+esc(u.n)+'<span>'+u.keys.length+'</span></button>'}).join(''):'<span class="faint">ยังไม่มีใครมีสิทธิ์รายคน</span>')+'</div><div id="prm-ub"></div>';
-  var pick=function(id){S.uid=id;$('#prm-ub').innerHTML=SK('rows','กำลังโหลด…');aCall('permUserGet',id).then(prmUDraw).catch(function(e){$('#prm-ub').innerHTML='<div class="alert">'+esc(e.message)+'</div>'})};
-  var inp=$('#prm-uin');inp.onchange=function(){var v=inp.value.trim(),e=d.emps.filter(function(x){return txt(x)===v})[0];if(e)pick(e.i)};
-  $$('[data-prmu]').forEach(function(x){x.onclick=function(){pick(x.dataset.prmu)}});
-  if(S.uid)pick(S.uid)}
+function prmUser(){var b=$('#prm-body'),d=A.prmX,S=prmS(),ps={};d.emps.forEach(function(e){if(e.p)ps[e.p]=(ps[e.p]||0)+1});
+  b.innerHTML='<div class="prm-note">'+ic('help')+'<span>ตั้งสิทธิ์เฉพาะคน ทับค่าของตำแหน่งและบทบาท · เช่น ให้คนหนึ่งลงตารางงานทั้งแผนก · ผู้ดูแลระบบได้ทุกข้อเสมอ</span></div>'+
+   '<section class="card prm-upk"><div class="prm-tool"><label class="prm-q prm-uq">'+ic('search')+'<input id="prm-uin" autocomplete="off" placeholder="พิมพ์ชื่อ ชื่อเล่น รหัส หรือตำแหน่ง" value="'+esc(S.uq||'')+'"></label>'+
+   '<select id="prm-upos" class="prm-sc2" aria-label="ตำแหน่ง"><option value="">ทุกตำแหน่ง</option>'+Object.keys(ps).sort().map(function(p){return '<option value="'+esc(p)+'"'+(S.upos===p?' selected':'')+'>'+esc(p)+' ('+ps[p]+')</option>'}).join('')+'</select>'+
+   ((d.users||[]).length?'<span class="faint">มีสิทธิ์รายคน:</span>'+d.users.map(function(u){return '<button class="prm-fc'+(S.uid===u.i?' on':'')+'" data-prmu="'+esc(u.i)+'">'+esc(u.n)+'<span>'+u.keys.length+'</span></button>'}).join(''):'')+'</div><div id="prm-ures"></div></section><div id="prm-ub"></div>';
+  var pick=function(id){S.uid=id;S.uq='';$('#prm-uin').value='';res();$('#prm-ub').innerHTML=SK('rows','กำลังโหลด…');aCall('permUserLayers',id).then(function(X){prmTOpen(X,'own')}).catch(function(e){if($('#prm-ub'))$('#prm-ub').innerHTML='<div class="alert">'+esc(e.message)+'</div>'})};
+  var go=function(id){if(A.prmT&&A.prmT.ly==='own'&&prmQCh(A.prmT).n){ask({tone:'warn',title:'ยังไม่บันทึกสิทธิ์ของคนเดิม',desc:'เปลี่ยนคนแล้วค่าที่แก้ไว้จะหายไป',buttons:[{k:'no',label:'กลับไปบันทึก'},{k:'ok',label:'เปลี่ยนคน',cls:'pri'}]}).then(function(k){if(k==='ok')pick(id)});return}pick(id)};
+  var res=function(){var el=$('#prm-ures');if(!el)return;var q=String(S.uq||'').trim().toLowerCase(),L=d.emps.filter(function(e){if(S.upos&&e.p!==S.upos)return false;if(!q)return !!S.upos;return [e.n,e.k,e.c,e.p,e.d].join(' ').toLowerCase().indexOf(q)>=0});
+    if(!q&&!S.upos){el.innerHTML='';return}
+    el.innerHTML='<div class="prm-ures"><small class="faint">'+(L.length?'ผลค้นหา '+L.length+' คน'+(L.length>30?' · แสดงไม่เกิน 30 คน':'')+' · กดชื่อเพื่อเลือก':'ไม่พบ')+'</small>'+L.slice(0,30).map(function(e){return '<button class="prm-ur'+(S.uid===e.i?' on':'')+'" data-prmu="'+esc(e.i)+'">'+prmAv(e,30)+'<span><b>'+esc(e.n)+(e.k?' <i>'+esc(e.k)+'</i>':'')+'</b><small>'+esc([e.c,e.p,e.d].filter(Boolean).join(' · '))+'</small></span></button>'}).join('')+'</div>';
+    el.querySelectorAll('[data-prmu]').forEach(function(x){x.onclick=function(){go(x.dataset.prmu)}})};
+  $('#prm-uin').oninput=function(){S.uq=this.value;res()};
+  $('#prm-uin').onkeydown=function(ev){if(ev.key==='Enter'){var f=$('#prm-ures [data-prmu]');if(f){ev.preventDefault();go(f.dataset.prmu)}}};
+  $('#prm-upos').onchange=function(){S.upos=this.value;res()};
+  $$('.prm-tool [data-prmu]').forEach(function(x){x.onclick=function(){go(x.dataset.prmu)}});
+  res();if(S.uid)pick(S.uid)}
 var PRM_RN={employee:'พนักงาน',lead:'หัวหน้าทีม',manager:'หัวหน้าแผนก',exec:'ผู้บริหาร',hr:'HR',admin:'ผู้ดูแลระบบ'};
 function prmUDraw(x){var el=$('#prm-ub');if(!el)return;A.prmU={x:x,ch:{}};var e=x.emp,P=x.perm,keys=Object.keys(P);
   var grp=function(n){return String(n).split(/ · | › /)[0]},last='';
@@ -180,3 +188,66 @@ function prmUDraw(x){var el=$('#prm-ub');if(!el)return;A.prmU={x:x,ch:{}};var e=
     w.closest('tr').classList.toggle('prm-chg',k in A.prmU.ch);$('#prm-uok').disabled=!Object.keys(A.prmU.ch).length}})});
   $('#prm-uok').onclick=function(){var btn=this,r=$('#prm-ur').value.trim(),ch=A.prmU.ch;if(!r){toast('ใส่เหตุผล',1);$('#prm-ur').focus();return}
     busy(btn,1);aCall('permUserSave',e.id,ch,r).then(function(y){toast('บันทึกสิทธิ์ของ '+e.name+' แล้ว · มีผลเมื่อคนนั้นโหลดหน้าใหม่');return aCall('permOverview').then(function(d){A.prmX.users=d.users;prmDraw()})}).catch(function(er){busy(btn,0);toast(er.message,1)})}}
+
+/* ── ตารางเดียว ไม่เห็น / ดูได้ / แก้ไขได้ + ขอบเขต (3 ธ.ค. 2569 ผู้ใช้: "อยากเลือกตำแหน่ง แล้วปรับสิทธิ์ตำแหน่งนั้น · ดูได้ แก้ไขได้" · Figma หน้า 77)
+ * ใช้ทั้งแท็บ ตามตำแหน่ง (ly='pos' · permPosGet/permPosSave) และ ตามคน (ly='own' · permUserLayers/permUserLayersSave) · Perm.js
+ * แถว = PRM_ROWS ช่องของบทบาทพนักงาน · p:key = สิทธิ์ · m:area = ขอบเขต · L = ได้เสมอ · - = ไม่มีข้อนี้
+ * X = {perm:{k:{role,pos,own,lock}}, scope:{a:{role,pos,own,lock}}} · Q = ค่าที่แก้ยังไม่บันทึก {perm:{}, scope:{}} (null = ไม่ตั้ง ใช้ชั้นก่อนหน้า) */
+var PRM_MN={none:'ไม่เห็น',view:'ดูได้',edit:'แก้ไขได้'};
+function prmUrows(){return PRM_ROWS.map(function(x){return Array.isArray(x)?x:{x:x,v:x.v.split(' ')[0],e:x.e.split(' ')[0]}})}
+function prmLv(T,k,id,upto){var P=T.X[k][id];if(!P)return k==='perm'?false:'none';if(k==='perm'&&P.lock)return true;
+  var has=T.Q[k]&&Object.prototype.hasOwnProperty.call(T.Q[k],id),q=has?T.Q[k][id]:undefined,nn=function(v){return v!==null&&v!==undefined};
+  var pos=T.ly==='pos'?(has?q:P.pos):P.pos,own=T.ly==='own'?(has?q:P.own):null;
+  if(upto==='role')return P.role;if(upto==='pos')return nn(pos)?pos:P.role;return nn(own)?own:nn(pos)?pos:P.role}
+function prmSOn(T,s,upto){if(s==='L')return true;if(s==='-')return false;var id=s.slice(2);return s.indexOf('p:')===0?!!prmLv(T,'perm',id,upto):prmLv(T,'scope',id,upto)!=='none'}
+function prmMode(T,r,upto){return prmSOn(T,r.e,upto)?'edit':prmSOn(T,r.v,upto)?'view':'none'}
+function prmRSc(T,r,upto){var m=prmMode(T,r,upto),a='';if(m==='none')return '';if(m==='edit'&&r.e.indexOf('m:')===0)a=r.e.slice(2);else if(r.v.indexOf('m:')===0)a=r.v.slice(2);else if(r.e.indexOf('m:')===0)a=r.e.slice(2);return a?prmLv(T,'scope',a,upto):''}
+function prmIds(r){var o=[];[r.v,r.e].forEach(function(s){if(s.indexOf('p:')===0)o.push(['perm',s.slice(2)]);else if(s.indexOf('m:')===0)o.push(['scope',s.slice(2)])});return o}
+function prmIsSet(T,r){return prmIds(r).some(function(t){var P=T.X[t[0]][t[1]];if(!P)return false;var q=T.Q[t[0]]&&Object.prototype.hasOwnProperty.call(T.Q[t[0]],t[1])?T.Q[t[0]][t[1]]:(T.ly==='pos'?P.pos:P.own);return q!==null&&q!==undefined})}
+function prmIsLk(T,r){var ids=prmIds(r);return !ids.length||ids.some(function(t){var P=T.X[t[0]][t[1]];return !P||P.lock})}
+function prmOpts(r){var o=['inh'];if(r.v!=='L'&&r.v!=='m:emp')o.push('none');if(r.v!=='-')o.push('view');if(r.e!=='-')o.push('edit');return o}
+function prmFit(a,s){var o=PRM_OPT[a]||['self','team','dept','all'],ord=['self','team','dept','all'],i=Math.max(ord.indexOf(s),0);if(o.indexOf(s)>=0&&s!=='none')return s;for(var j=i;j<ord.length;j++)if(o.indexOf(ord[j])>=0)return ord[j];return 'all'}
+function prmSetMode(T,r,m){var ids=prmIds(r);if(m==='inh'){ids.forEach(function(t){T.Q[t[0]][t[1]]=null});return}
+  var cur=prmRSc(T,r,'all')||PRM_DEF[T.role]||'dept',put=function(s,on){if(s.indexOf('p:')===0)T.Q.perm[s.slice(2)]=on;else if(s.indexOf('m:')===0){var a=s.slice(2);T.Q.scope[a]=on?prmFit(a,cur):'none'}};
+  put(r.v,m!=='none');put(r.e,m==='edit')}
+function prmSetSc(T,r,s){prmIds(r).forEach(function(t){if(t[0]!=='scope')return;if(prmLv(T,'scope',t[1],'all')!=='none')T.Q.scope[t[1]]=prmFit(t[1],s)})}
+function prmQCh(T){var out={perm:{},scope:{}},n=0;['perm','scope'].forEach(function(k){Object.keys(T.Q[k]).forEach(function(id){var P=T.X[k][id];if(!P)return;var o=T.ly==='pos'?P.pos:P.own;o=o===undefined?null:o;if(o!==T.Q[k][id]){out[k][id]=T.Q[k][id];n++}})});out.n=n;return out}
+function prmEf(m,s){return '<span class="prm-ef m-'+m+'"><i></i>'+PRM_MN[m]+(s&&m!=='none'?' · '+PRM_SC[s]:'')+'</span>'}
+function prmMini(T,r,upto){var m=prmMode(T,r,upto),s=prmRSc(T,r,upto);return '<span class="prm-mini m-'+m+'">'+PRM_MN[m]+(s&&m!=='none'?' · '+PRM_SC[s]:'')+'</span>'}
+/* วาดตาราง · el = กล่องที่ใส่ · T = A.prmT */
+function prmUT(el){var T=A.prmT;if(!el||!T)return;var rows=prmUrows(),own=T.ly==='own',inhL=own?(T.usePos?'ตามตำแหน่ง':'ตามบทบาท'):'ตามบทบาท',cols=own?6:4,ch=prmQCh(T);
+  var head='<thead><tr><th>เมนู</th>'+(own?'<th>บทบาท<small>'+esc(PRM_RN[T.role]||T.role)+'</small></th><th>ตำแหน่ง<small>'+esc(T.posName||'—')+'</small></th><th>ตั้งเฉพาะคนนี้</th>':'<th>สิทธิ์ของตำแหน่งนี้</th>')+'<th>ขอบเขตข้อมูล</th><th>ผลจริง</th></tr></thead>';
+  var body=rows.map(function(r,i){if(Array.isArray(r))return '<tr class="prm-sec"><td colspan="'+cols+'">'+esc(r[0])+'</td></tr>';
+    var x=r.x,set=prmIsSet(T,r),lk=prmIsLk(T,r),m=set?prmMode(T,r,'all'):'inh',em=prmMode(T,r,'all'),es=prmRSc(T,r,'all'),areas=prmIds(r).filter(function(t){return t[0]==='scope'});
+    var chg=prmIds(r).some(function(t){return Object.prototype.hasOwnProperty.call(ch[t[0]],t[1])});
+    var seg=lk?'<span class="faint">ปรับไม่ได้</span>':'<span class="prm-seg3 prm-seg4" data-pum="'+i+'">'+prmOpts(r).map(function(o){return '<button data-v="'+o+'" class="'+(o===m?'on m-'+o:'')+'">'+(o==='inh'?inhL:PRM_MN[o])+'</button>'}).join('')+'</span>';
+    var sc=!areas.length||em==='none'||!es?'<span class="faint">—</span>':lk?esc(PRM_SC[es]):'<select class="prm-sc2'+(set?' own':'')+'" data-pus="'+i+'" aria-label="ขอบเขต">'+(PRM_OPT[areas[0][1]]||[]).filter(function(o){return o!=='none'}).map(function(o){return '<option value="'+o+'"'+(o===es?' selected':'')+'>'+PRM_SC[o]+'</option>'}).join('')+'</select>';
+    return '<tr class="'+(chg?'prm-chg':set?'prm-own':'')+(x.sub?' prm-subr':'')+'"><td><span class="prm-m"><span class="prm-ic">'+ic(x.ic)+'</span><span><b>'+esc(x.n)+(set?' <em class="prm-set">ตั้งเอง</em>':'')+'</b>'+(x.d?'<small>'+esc(x.d)+'</small>':'')+'</span></span></td>'+
+      (own?'<td>'+prmMini(T,r,'role')+'</td><td>'+(T.usePos?prmMini(T,r,'pos'):'<span class="faint">—</span>')+'</td>':'')+'<td>'+seg+'</td><td>'+sc+'</td><td>'+prmEf(em,es)+'</td></tr>'}).join('');
+  el.innerHTML='<div class="prm-tw"><table class="prm-ut prm-u2">'+head+'<tbody>'+body+'</tbody></table></div>'+
+    '<div class="prm-u2lg"><span>'+prmEf('view','')+' เห็นเมนูและดูข้อมูลตามขอบเขต</span><span>'+prmEf('edit','')+' ดู + เพิ่ม แก้ อนุมัติ ลบ ตามคำอธิบายใต้ชื่อเมนู</span><span><em class="prm-set">ตั้งเอง</em> ต่างจาก'+inhL+'</span></div>'+
+    '<div class="prm-usv"><input id="prm-ur" placeholder="เหตุผล · บันทึกใน Audit Log · เช่น ให้ช่วยจัดตารางงานทั้งแผนก"><button class="btn" id="prm-ux"'+(ch.n?'':' disabled')+'>ยกเลิก</button><button class="btn pri" id="prm-uok"'+(ch.n?'':' disabled')+'>'+(ch.n?'บันทึก ('+ch.n+')':'ยังไม่มีการเปลี่ยน')+'</button></div>';
+  el.querySelectorAll('[data-pum]').forEach(function(w){var r=rows[+w.dataset.pum];w.querySelectorAll('button').forEach(function(b){b.onclick=function(){prmSetMode(T,r,b.dataset.v);prmUT(el)}})});
+  el.querySelectorAll('[data-pus]').forEach(function(s){s.onchange=function(){prmSetSc(T,rows[+s.dataset.pus],s.value);prmUT(el)}});
+  $('#prm-ux').onclick=function(){T.Q={perm:{},scope:{}};prmUT(el)};
+  $('#prm-uok').onclick=function(){var btn=this,why=$('#prm-ur').value.trim(),c=prmQCh(T);if(!c.n)return;if(!why){toast('ใส่เหตุผล',1);$('#prm-ur').focus();return}
+    busy(btn,1);var call=T.ly==='pos'?aCall('permPosSave',T.id,c.perm,c.scope,why):aCall('permUserLayersSave',T.id,c.perm,c.scope,why);
+    call.then(function(X){toast('บันทึกสิทธิ์แล้ว · มีผลเมื่อคนนั้นโหลดหน้าใหม่');if(T.ly==='pos'){prmTOpen(X,'pos');aCall('permPosList').then(function(L){A.prmPL=L;prmPLDraw()})}else{prmTOpen(X,'own');aCall('permOverview').then(function(d){A.prmX.users=d.users})}}).catch(function(e){busy(btn,0);toast(e.message,1)})}}
+function prmTOpen(X,ly){var own=ly==='own',el=$(own?'#prm-ub':'#prm-pb');if(!el)return;
+  A.prmT={X:X,ly:ly,Q:{perm:{},scope:{}},id:own?X.emp.id:X.pos.id,role:own?X.emp.role:X.pos.base,usePos:own&&X.emp.use_pos&&!!X.emp.pos_id,posName:own?X.emp.pos:X.pos.name};
+  var hd;if(own){var e=X.emp;hd='<div class="prm-uh">'+prmAv({i:e.id,n:e.name},44)+'<span><b>'+esc(e.name)+(e.nick?' ('+esc(e.nick)+')':'')+'</b><small>รหัส '+esc(e.code||'')+(e.pos?' · '+esc(e.pos):'')+'</small></span><span class="sp"></span><span class="prm-chain"><em>บทบาท '+esc(PRM_RN[e.role]||e.role)+'</em>›<em class="p">'+(A.prmT.usePos?'ตำแหน่ง '+esc(e.pos):'ไม่ใช้ตำแหน่ง')+'</em>›<em class="o">ตั้งรายคน</em>=<em class="r">ผลจริง</em></span></div>'+
+    (e.role==='admin'?'<div class="prm-tip"><b>ผู้ดูแลระบบได้ทุกข้อเสมอ</b><span>ตั้งรายคนไม่มีผล</span></div>':(e.role==='hr'||e.role==='exec')?'<div class="prm-tip"><b>'+esc(PRM_RN[e.role])+' ใช้ขอบเขตตามบทบาท</b><span>เมนูที่มีขอบเขตข้อมูลปรับรายคนไม่ได้ · ตำแหน่งไม่มีผล</span></div>':'')}
+  else{var p=X.pos,pe=X.people||[];hd='<div class="prm-uh"><span><b>'+esc(p.name)+'</b><small>'+p.n+' คน · ค่าเริ่มต้นมาจากบทบาท '+esc(PRM_RN[p.base]||p.base)+'</small></span><span class="sp"></span><span class="prm-avs">'+pe.slice(0,8).map(function(q){return prmAv(q,28)}).join('')+(pe.length>8?'<span class="prm-more">+'+(pe.length-8)+'</span>':'')+'</span></div>'+
+    '<div class="prm-tip"><b>มีผลกับทุกคนในตำแหน่งนี้ที่เป็น พนักงาน หัวหน้าทีม หัวหน้าแผนก</b><span>'+(pe.filter(function(q){return !q.on}).length?'HR และผู้บริหารในตำแหน่งนี้ใช้ค่าบทบาท ('+pe.filter(function(q){return !q.on}).length+' คน) · ':'')+(pe.filter(function(q){return q.own}).length?'คนที่ตั้งรายคนไว้ใช้ค่ารายคนก่อน ('+pe.filter(function(q){return q.own}).length+' คน)':'ตั้งรายคนได้ที่แท็บ ตามคน')+'</span></div>'}
+  el.innerHTML='<section class="card prm-up">'+hd+'<div id="prm-ut"></div></section>';prmUT($('#prm-ut'))}
+/* แท็บ ตามตำแหน่ง */
+function prmPos(){var b=$('#prm-body'),S=prmS();
+  b.innerHTML='<div class="prm-note">'+ic('help')+'<span>ตั้งสิทธิ์ให้ทุกคนในตำแหน่งเดียวกัน · ลำดับที่ระบบใช้ ตามคน › ตามตำแหน่ง › ตามบทบาท · ตำแหน่งที่ไม่ตั้ง ใช้ค่าตามบทบาทเหมือนเดิม</span></div>'+
+    '<div class="prm-pg"><aside class="card prm-pl"><label class="prm-q">'+ic('search')+'<input id="prm-pq" placeholder="ค้นตำแหน่ง เช่น manager" value="'+esc(S.pq||'')+'"></label><div id="prm-pls">'+SK('rows','กำลังโหลด…')+'</div></aside><div id="prm-pb"><section class="card prm-pe faint">เลือกตำแหน่งทางซ้าย</section></div></div>';
+  $('#prm-pq').oninput=function(){S.pq=this.value;prmPLDraw()};
+  aCall('permPosList').then(function(L){A.prmPL=L;prmPLDraw();if(S.pid)prmPosPick(S.pid)}).catch(function(e){if($('#prm-pls'))$('#prm-pls').innerHTML='<div class="alert">'+esc(e.message)+'</div>'})}
+function prmPLDraw(){var el=$('#prm-pls');if(!el)return;var S=prmS(),q=String(S.pq||'').trim().toLowerCase(),L=(A.prmPL||[]).filter(function(p){return !q||String(p.name).toLowerCase().indexOf(q)>=0});
+  el.innerHTML=L.length?L.map(function(p){return '<button class="prm-pi'+(S.pid===p.id?' on':'')+'" data-prmpi="'+esc(p.id)+'"><span><b>'+esc(p.name)+'</b><small>'+p.n+' คน · ค่าเริ่มต้น '+esc(PRM_RN[p.base]||p.base)+'</small></span>'+(p.set?'<em>ตั้งเอง '+p.set+'</em>':'')+'</button>'}).join(''):'<div class="faint prm-pe">ไม่พบตำแหน่ง</div>';
+  el.querySelectorAll('[data-prmpi]').forEach(function(x){x.onclick=function(){var id=x.dataset.prmpi;if(A.prmT&&A.prmT.ly==='pos'&&prmQCh(A.prmT).n){ask({tone:'warn',title:'ยังไม่บันทึกสิทธิ์ของตำแหน่งเดิม',desc:'เปลี่ยนตำแหน่งแล้วค่าที่แก้ไว้จะหายไป',buttons:[{k:'no',label:'กลับไปบันทึก'},{k:'ok',label:'เปลี่ยนตำแหน่ง',cls:'pri'}]}).then(function(k){if(k==='ok')prmPosPick(id)});return}prmPosPick(id)}})}
+function prmPosPick(id){var S=prmS();S.pid=id;prmPLDraw();var el=$('#prm-pb');if(!el)return;el.innerHTML=SK('rows','กำลังโหลด…');
+  aCall('permPosGet',id).then(function(X){prmTOpen(X,'pos')}).catch(function(e){if($('#prm-pb'))$('#prm-pb').innerHTML='<div class="alert">'+esc(e.message)+'</div>'})}
