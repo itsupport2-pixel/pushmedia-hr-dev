@@ -5,7 +5,7 @@ var BX={boot:null,rid:'',r:null,tab:'',q:'',grp:'main',sel:{}};
 var BX_ST={wait:['ยังไม่ประเมิน','b-mute'],draft:['ร่าง','b-warn'],sent:['รอหัวหน้าแผนก','b-info'],ok:['ผ่านแล้ว','b-ok'],back:['ส่งกลับแก้','b-bad']};
 var BX_RST={draft:['เตรียมรายชื่อ','b-mute'],open:['กำลังประเมิน','b-info'],exec:['รอผู้บริหารอนุมัติ','b-warn'],approved:['อนุมัติแล้ว','b-ok'],announced:['ประกาศผลแล้ว','b-ok']};
 var BX_SCALE=['','ต้องปรับปรุง','พอใช้','ดี','ดีมาก','ดีเยี่ยม'];
-var BX_LINE={sent:'ส่งแล้ว',no_line:'ไม่ได้เชื่อม LINE',skipped_dev:'dev ไม่ส่งจริง',skipped:'ยังไม่ตั้งค่า LINE',error:'ส่งไม่สำเร็จ'};
+var BX_LINE={test:'รอบทดสอบ ไม่ส่งจริง',sent:'ส่งแล้ว',no_line:'ไม่ได้เชื่อม LINE',skipped_dev:'dev ไม่ส่งจริง',skipped:'ยังไม่ตั้งค่า LINE',error:'ส่งไม่สำเร็จ'};
 if(typeof ICON!=='undefined'&&!ICON.gift)ICON.gift='<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>';
 (function(){if(document.getElementById('bx-css'))return;var s=document.createElement('style');s.id='bx-css';s.textContent=
  '.bx-rc{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}.bx-r{background:var(--sf);border:1px solid var(--line);border-radius:var(--r);padding:16px;cursor:pointer;display:grid;gap:8px}.bx-r:hover{border-color:#1B3A6B}'+
@@ -23,7 +23,7 @@ if(typeof ICON!=='undefined'&&!ICON.gift)ICON.gift='<rect x="3" y="8" width="18"
 
 function bxNm(e){return e?(e.first_name||'')+' '+(e.last_name||''):''}
 function bxBadge(m){var s=BX_ST[m.status]||[m.status,'b-mute'];return '<span class="badge '+s[1]+'">'+s[0]+'</span>'}
-function bxRBadge(r){var s=BX_RST[r.status]||[r.status,'b-mute'];return '<span class="badge '+s[1]+'">'+s[0]+'</span>'}
+function bxRBadge(r){var s=BX_RST[r.status]||[r.status,'b-mute'];return '<span class="badge '+s[1]+'">'+s[0]+'</span>'+(r.test?' <span class="badge b-warn">รอบทดสอบ</span>':'')}
 function bxErr(e){var b=$('#bx-body');if(b)b.innerHTML='<div class="er">'+esc(e.message||e)+'</div>'}
 function vBonus(){return '<div class="ph"><div><h1>โบนัสประจำปี</h1><div class="sub">ประเมินผลการทำงานประจำปีเพื่อพิจารณาโบนัส · หัวหน้าประเมินลูกทีม → หัวหน้าแผนกอนุมัติ → ผู้บริหารอนุมัติ → แจ้งผลทาง LINE</div></div><span class="sp"></span><div id="bx-act" style="display:flex;gap:8px;flex-wrap:wrap"></div></div><div id="bx-body">'+SK('rows','กำลังโหลด…')+'</div>'}
 function bBonus(){aCall('bonusBoot').then(function(d){BX.boot=d;if(A.view!=='bonus')return;if(BX.rid&&d.rounds.some(function(r){return r.id===BX.rid}))bxOpen(BX.rid);else{BX.rid='';bxList()}}).catch(bxErr)}
@@ -47,12 +47,13 @@ function bxRoundForm(r){r=r||{};var y=new Date().getFullYear(),g=r.grades||BX.bo
    '<div class="bx-note">ผู้มีสิทธิ์ = ผ่านทดลองงานมาแล้วอย่างน้อย '+BX.boot.days+' วัน นับถึงวันตัดสิทธิ์ (ขาดวันเดียวก็ไม่ได้ · ไม่คิดตามสัดส่วน)</div>'+
    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px"><label class="f"><span>ช่วงผลงานตั้งแต่ *</span><input id="bxf-f" type="date" value="'+esc(r.period_from||y+'-01-01')+'"></label><label class="f"><span>ถึง *</span><input id="bxf-t" type="date" value="'+esc(r.period_to||y+'-12-31')+'"></label></div><div class="er" id="bxe-period_to"></div>'+
    '<div class="bx-note">ใช้ดึงข้อมูลขาด ลา มาสาย และขอแก้เวลา ประกอบการประเมิน</div>'+
+   '<label style="display:flex;gap:8px;align-items:center;margin-top:14px;font-size:14px"><input type="checkbox" id="bxf-test"'+(r.id?(r.test?' checked':''):' checked')+'><b>รอบทดสอบ</b> · กดประกาศผลแล้วไม่ส่ง LINE ถึงพนักงานจริง</label><div class="bx-note">รอบใช้จริงให้เอาติ๊กออก</div>'+
    '<h4 style="margin:16px 0 6px">ช่วงคะแนนของแต่ละเกรด</h4><div class="bx-note" style="margin:0 0 8px">ค่าเริ่มต้นเป็นตัวอย่าง ยังรอผู้บริหารกำหนด</div><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">'+
    g.map(function(x,i){return '<label class="f"><span>เกรด '+esc(x.g)+' ตั้งแต่</span><input data-bxg="'+i+'" inputmode="decimal" value="'+x.min+'"></label>'}).join('')+'</div><div class="er" id="bxe-grades"></div>';
   drawer(r.id?'แก้รอบประเมิน':'สร้างรอบประเมิน',body,'<button class="btn" id="bxf-x">ยกเลิก</button><button class="btn pri" id="bxf-ok">'+(r.id?'บันทึก':'สร้างรอบและคัดรายชื่อ')+'</button>');
   $('#bxf-x').onclick=closeD;
   $('#bxf-ok').onclick=function(){var btn=this;busy(btn,1);$$('[id^=bxe-]').forEach(function(x){x.textContent=''});
-    var d={id:r.id||'',name:$('#bxf-n').value,cutoff:$('#bxf-c').value,period_from:$('#bxf-f').value,period_to:$('#bxf-t').value,grades:g.map(function(x,i){return {g:x.g,min:Number($('[data-bxg="'+i+'"]').value)}})};
+    var d={id:r.id||'',test:$('#bxf-test').checked,name:$('#bxf-n').value,cutoff:$('#bxf-c').value,period_from:$('#bxf-f').value,period_to:$('#bxf-t').value,grades:g.map(function(x,i){return {g:x.g,min:Number($('[data-bxg="'+i+'"]').value)}})};
     aCall('bonusRoundSave',d).then(function(x){busy(btn,0);if(!x.ok){Object.keys(x.errors||{}).forEach(function(k){var el=$('#bxe-'+(k==='period_from'?'period_to':k));if(el)el.textContent=x.errors[k]});return}
       closeD();toast(r.id?'บันทึกแล้ว':'สร้างรอบแล้ว · เพิ่มรายชื่อ '+(x.build?x.build.added:0)+' คน');BX.rid=x.id;BX.tab='';bxReload()}).catch(function(e){busy(btn,0);toast(e.message,1)})}}
 
@@ -97,7 +98,7 @@ function bxBind(){var d=BX.r,r=d.round;
   go('bx-open','bonusOpen',{title:'เปิดรอบประเมิน?',desc:'ผู้ประเมินเริ่มให้คะแนนได้ทันที · หลังเปิดรอบ เพิ่ม/ตัดรายชื่อไม่ได้',done:function(x){return 'เปิดรอบแล้ว · '+x.n+' คน'}});
   go('bx-exec','bonusToExec',{title:'ส่งผลให้ผู้บริหาร?',desc:'ผู้บริหารจะเห็นผลทุกคน พร้อมข้อมูลการทำงาน และอนุมัติหรือส่งกลับรายคนได้',done:function(x){return 'ส่งผู้บริหารแล้ว · '+x.n+' คน'}});
   go('bx-apv','bonusApprove',{title:'อนุมัติผลทั้งรอบ?',desc:'หลังอนุมัติ HR ประกาศผลทาง LINE ได้ · แก้คะแนนไม่ได้อีก',done:function(){return 'อนุมัติแล้ว'}});
-  go('bx-ann','bonusAnnounce',{title:'ประกาศผลทาง LINE?',desc:'ส่งการ์ดผลประเมินถึงพนักงานรายคนทันที (ระบบทดสอบ dev ไม่ส่งจริง)',done:function(x){return 'ประกาศผลแล้ว · '+Object.keys(x.by||{}).map(function(k){return (BX_LINE[k]||k)+' '+x.by[k]}).join(' · ')}});
+  go('bx-ann','bonusAnnounce',{title:r.test?'ประกาศผล (รอบทดสอบ)?':'ประกาศผลทาง LINE?',desc:r.test?'รอบทดสอบ: ไม่ส่ง LINE ถึงพนักงานจริง · บันทึกว่าประกาศแล้ว':'ส่งการ์ดผลประเมินถึงพนักงานรายคนทันที · ดึงกลับไม่ได้',tone:r.test?'':'warn',done:function(x){return 'ประกาศผลแล้ว · '+Object.keys(x.by||{}).map(function(k){return (BX_LINE[k]||k)+' '+x.by[k]}).join(' · ')}});
   go('bx-del','bonusRoundDelete',{title:'ลบรอบนี้?',desc:'รายชื่อและคะแนนทั้งหมดในรอบนี้จะถูกลบ (บันทึกใน Audit Log)',tone:'bad',icon:'del',done:function(){BX.rid='';return 'ลบรอบแล้ว'}});
   $$('[data-bxsc]').forEach(function(x){x.onclick=function(){bxScore(x.dataset.bxsc)}});
   $$('[data-bxsel]').forEach(function(x){x.onchange=function(){if(x.checked)BX.sel[x.dataset.bxsel]=1;else delete BX.sel[x.dataset.bxsel];var n=Object.keys(BX.sel).length,el=$('#bx-dok');if(el){el.disabled=!n;el.textContent='อนุมัติที่เลือก ('+n+')'}}});
