@@ -31,7 +31,7 @@ function bxReload(){aCall('bonusBoot').then(function(d){BX.boot=d;if(BX.rid)bxOp
 
 /* ── รายการรอบ ── */
 function bxList(){var D=BX.boot,b=$('#bx-body'),act=$('#bx-act');if(!b)return;BX.r=null;
-  act.innerHTML=D.me.hr?'<button class="btn pri" id="bx-new">+ สร้างรอบประเมิน</button>':'';if($('#bx-new'))$('#bx-new').onclick=function(){bxRoundForm()};
+  act.innerHTML=D.me.hr?'<button class="btn" id="bx-ppd">นำเข้าวันผ่านทดลองงาน</button><button class="btn pri" id="bx-new">+ สร้างรอบประเมิน</button>':'';if($('#bx-new'))$('#bx-new').onclick=function(){bxRoundForm()};if($('#bx-ppd'))$('#bx-ppd').onclick=bxPpdImport;
   if(!D.rounds.length){b.innerHTML='<section class="card state"><b>'+(D.me.hr?'ยังไม่มีรอบประเมิน':'ยังไม่มีรายการที่ต้องประเมิน')+'</b><span>'+(D.me.hr?'กด "สร้างรอบประเมิน" แล้วกำหนดวันตัดสิทธิ์ ระบบจะคัดรายชื่อพนักงานที่ผ่านทดลองงานครบ '+D.days+' วันให้':'ถ้าคุณเป็นผู้ประเมิน รายชื่อคนที่ต้องประเมินจะแสดงที่นี่เมื่อ HR เปิดรอบ · ผลการประเมินของคุณจะแสดงที่นี่หลังประกาศผล')+'</span></section>';return}
   b.innerHTML='<div class="bx-rc">'+D.rounds.map(function(r){var pc=r.n?Math.round(r.ok/r.n*100):0;
     return '<div class="bx-r" data-bxr="'+r.id+'" role="button" tabindex="0"><div style="display:flex;gap:8px;align-items:center"><h3>'+esc(r.name)+'</h3><span class="sp" style="flex:1"></span>'+bxRBadge(r)+'</div>'+
@@ -75,7 +75,7 @@ function bxTabs(){var d=BX.r,me=d.me,st=d.round.status,t=[],all=me.hr||me.exec||
 function bxDraw(){var d=BX.r,r=d.round,me=d.me,b=$('#bx-body'),act=$('#bx-act');if(!b)return;
   var tabs=bxTabs();if(!tabs.some(function(t){return t[0]===BX.tab}))BX.tab=tabs.length?tabs[0][0]:'';
   var inc=d.members.filter(function(m){return m.included}),okN=inc.filter(function(m){return m.status==='ok'}).length;
-  var a='';if(me.hr){if(r.status==='draft'||r.status==='open')a+='<button class="btn" id="bx-edit">แก้รอบ</button>';if(r.status==='draft')a+='<button class="btn" id="bx-reb">คัดรายชื่อใหม่</button><button class="btn pri" id="bx-open">เปิดรอบประเมิน</button>';
+  var a='';if(me.hr){if(r.status==='draft'||r.status==='open')a+='<button class="btn" id="bx-edit">แก้รอบ</button>';if(r.status==='draft')a+='<button class="btn" id="bx-ppd2">นำเข้าวันผ่านทดลองงาน</button><button class="btn" id="bx-reb">คัดรายชื่อใหม่</button><button class="btn pri" id="bx-open">เปิดรอบประเมิน</button>';
     if(r.status==='open')a+='<button class="btn pri" id="bx-exec"'+(okN<inc.length?' disabled title="ยังประเมินไม่ครบ"':'')+'>ส่งผู้บริหาร ('+okN+'/'+inc.length+')</button>';if(r.status!=='announced')a+='<button class="btn" id="bx-del" style="color:var(--bad)">ลบรอบ</button>'}
   if(me.exec&&r.status==='exec')a+='<button class="btn pri" id="bx-apv">อนุมัติผลทั้งรอบ</button>';
   if((me.hr||me.exec)&&r.status==='approved')a+='<button class="btn pri" id="bx-ann">ประกาศผลทาง LINE</button>';
@@ -94,6 +94,7 @@ function bxBind(){var d=BX.r,r=d.round;
   if($('#bx-q')){var q=$('#bx-q');q.oninput=function(){BX.q=q.value;var p=q.selectionStart;bxDraw();var n=$('#bx-q');if(n){n.focus();n.setSelectionRange(p,p)}}}
   var go=function(id,fn,o){var el=$('#'+id);if(el)el.onclick=function(){var btn=this;ask(o).then(function(k){if(k!=='yes')return;busy(btn,1);aCall(fn,r.id).then(function(x){busy(btn,0);if(x&&x.ok===false){toast(x.error||'ทำรายการไม่สำเร็จ',1);return}toast(o.done(x));bxReload()}).catch(function(e){busy(btn,0);toast(e.message,1)})})}};
   if($('#bx-edit'))$('#bx-edit').onclick=function(){bxRoundForm(r)};
+  if($('#bx-ppd2'))$('#bx-ppd2').onclick=bxPpdImport;
   go('bx-reb','bonusRebuild',{title:'คัดรายชื่อใหม่?',desc:'ระบบตรวจเกณฑ์ '+BX.boot.days+' วันใหม่ตามข้อมูลล่าสุด · ค่าที่ HR แก้เองไม่ถูกทับ',done:function(x){return 'คัดใหม่แล้ว · เพิ่ม '+x.build.added+' · อัปเดต '+x.build.updated+' คน'}});
   go('bx-open','bonusOpen',{title:'เปิดรอบประเมิน?',desc:'ผู้ประเมินเริ่มให้คะแนนได้ทันที · หลังเปิดรอบ เพิ่ม/ตัดรายชื่อไม่ได้',done:function(x){return 'เปิดรอบแล้ว · '+x.n+' คน'}});
   go('bx-exec','bonusToExec',{title:'ส่งผลให้ผู้บริหาร?',desc:'ผู้บริหารจะเห็นผลทุกคน พร้อมข้อมูลการทำงาน และอนุมัติหรือส่งกลับรายคนได้',done:function(x){return 'ส่งผู้บริหารแล้ว · '+x.n+' คน'}});
@@ -241,3 +242,32 @@ function bxCardPreview(fx,alt){var tx=function(n){if(!n)return '';if(n.type==='t
     if(n.type==='separator')return '<hr style="border:0;border-top:1px solid #EAECF0;margin:10px 0">';if(n.type==='box')return '<div style="display:flex;flex-direction:'+(n.layout==='horizontal'?'row':'column')+';gap:6px'+(n.flex?';flex:'+n.flex:'')+';margin-top:'+(n.margin?6:0)+'px">'+(n.contents||[]).map(tx).join('')+'</div>';return ''};
   var sec=function(s){return s?'<div style="padding:'+(s.paddingAll||'12px')+';background:'+(s.backgroundColor||'#fff')+'">'+(s.contents||[]).map(tx).join('')+'</div>':''};
   drawer('ตัวอย่างการ์ด LINE','<div class="bx-note" style="margin:0 0 10px">ข้อความแจ้งเตือนบนหน้าจอล็อก: "'+esc('Push Media Center · '+alt)+'" (ไม่มีคะแนน)</div><div style="background:#8CABD9;padding:18px;border-radius:12px"><div style="max-width:320px;margin:auto;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15)">'+sec(fx.header)+sec(fx.body)+sec(fx.footer)+'</div></div>','<button class="btn" id="bxc-x">ปิด</button>');$('#bxc-x').onclick=closeD}
+
+/* ── นำเข้าวันผ่านทดลองงาน (HR · 4 ธ.ค. 2569) · ไฟล์ CSV/Excel · หาแถวหัวตาราง "รหัสพนักงาน" + คอลัมน์ "วันที่ผ่านทดลองงาน" ให้เอง · ตรวจก่อนบันทึก ── */
+function bxColL(i){var s='';i++;while(i>0){var m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s}
+function bxPpdImport(){var A2=null,hr=-1,cc=-1,dc=-1,res=null;
+  var body='<div class="bx-note" style="margin:0 0 10px">ใช้ไฟล์ CSV หรือ Excel ที่มีรหัสพนักงานกับวันที่ผ่านทดลองงาน (เช่น Employee Master คอลัมน์ W) · วันที่แบบ วัน/เดือน/ปี (ค.ศ. หรือ พ.ศ.) · ระบบแสดงผลตรวจก่อน ยังไม่บันทึกจนกว่าจะกดยืนยัน</div>'+
+   '<label class="f"><span>เลือกไฟล์</span><input type="file" id="bxp-f" accept=".csv,.xlsx,.xls"></label><div id="bxp-cols"></div><div id="bxp-res"></div><div class="er" id="bxp-e"></div>';
+  drawer('นำเข้าวันผ่านทดลองงาน',body,'<button class="btn" id="bxp-x2">ปิด</button><button class="btn pri" id="bxp-go" disabled>บันทึก</button>');$('.drw').classList.add('wide');
+  $('#bxp-x2').onclick=closeD;
+  var rows=function(){return A2.slice(hr+1).map(function(r,i){return {row:hr+2+i,code:String(r[cc]==null?'':r[cc]).trim(),date:String(r[dc]==null?'':r[dc]).trim()}}).filter(function(x){return x.code})};
+  var check=function(){$('#bxp-e').textContent='';$('#bxp-res').innerHTML=SKi('200px','กำลังตรวจ…');$('#bxp-go').disabled=true;
+    aCall('bonusPpdImport',rows(),false,false).then(function(r){res=r;var b=r.by,L=[['new','เพิ่มใหม่','b-ok'],['same','ตรงกับในระบบแล้ว','b-mute'],['conflict','มีค่าเดิมไม่ตรง','b-warn'],['empty','ในไฟล์ว่าง','b-mute'],['unmatched','ไม่พบรหัสในระบบ','b-bad'],['invalid','วันที่อ่านไม่ได้','b-bad'],['resigned','ลาออกแล้ว (ข้าม)','b-mute'],['dup','รหัสซ้ำในไฟล์','b-bad']];
+      var att=r.items.filter(function(x){return /conflict|unmatched|invalid|dup/.test(x.st)||x.warn});
+      $('#bxp-res').innerHTML='<div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0">'+L.filter(function(x){return b[x[0]]}).map(function(x){return '<span class="badge '+x[2]+'">'+x[1]+' '+b[x[0]]+'</span>'}).join('')+'</div>'+
+       (b.conflict?'<label style="display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0"><input type="checkbox" id="bxp-ow"> ทับค่าเดิม '+b.conflict+' คน ด้วยวันที่ในไฟล์</label>':'')+
+       (r.missingInFile?'<div class="bx-warn">พนักงานที่ยังทำงาน '+r.missingInFile+' คน ไม่มีในไฟล์และยังไม่มีวันผ่านทดลองงาน · กรอกเองที่หน้าพนักงาน › ข้อมูลการจ้าง</div>':'')+
+       (r.leaveTypes.length?'<div class="bx-note">วันนี้ใช้คิดสิทธิ์ลาด้วย: '+r.leaveTypes.map(esc).join(', ')+' (ลาได้หลังผ่านทดลองงาน)</div>':'')+
+       (att.length?'<div class="tw" style="margin-top:10px;max-height:320px;overflow:auto"><table class="xd-t" style="min-width:560px"><thead><tr><th>แถว</th><th>รหัส</th><th>ชื่อ</th><th>ในไฟล์</th><th>ในระบบ</th><th>หมายเหตุ</th></tr></thead><tbody>'+att.slice(0,200).map(function(x){return '<tr><td>'+x.row+'</td><td>'+esc(x.code)+'</td><td>'+esc(x.name||'—')+'</td><td>'+esc(x.date?dTxt(x.date):x.raw)+'</td><td>'+esc(x.cur?dTxt(x.cur):'—')+'</td><td>'+esc({conflict:'ค่าเดิมไม่ตรง',unmatched:'ไม่พบรหัส',invalid:'วันที่ผิด / เป็นวันอนาคต',dup:'รหัสซ้ำ'}[x.st]||'')+(x.warn?' '+esc(x.warn):'')+'</td></tr>'}).join('')+'</tbody></table></div>':'');
+      var n=function(){return (b.new||0)+($('#bxp-ow')&&$('#bxp-ow').checked?b.conflict||0:0)};
+      var upd=function(){var k=n();$('#bxp-go').disabled=!k;$('#bxp-go').textContent='บันทึก '+k+' คน'};upd();if($('#bxp-ow'))$('#bxp-ow').onchange=upd;
+    }).catch(function(e){$('#bxp-res').innerHTML='';$('#bxp-e').textContent=e.message})};
+  var cols=function(){var H=A2[hr]||[],opt=function(sel){return H.map(function(h,i){return '<option value="'+i+'"'+(i===sel?' selected':'')+'>'+bxColL(i)+' · '+esc(String(h||'').slice(0,30))+'</option>'}).join('')};
+    $('#bxp-cols').innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px"><label class="f"><span>คอลัมน์รหัสพนักงาน</span><select class="fsel" id="bxp-cc">'+opt(cc)+'</select></label><label class="f"><span>คอลัมน์วันที่ผ่านทดลองงาน</span><select class="fsel" id="bxp-dc">'+opt(dc)+'</select></label></div><div class="bx-note">หัวตารางแถวที่ '+(hr+1)+' · ข้อมูล '+(A2.length-hr-1)+' แถว</div>';
+    $('#bxp-cc').onchange=function(){cc=+this.value;check()};$('#bxp-dc').onchange=function(){dc=+this.value;check()}};
+  $('#bxp-f').onchange=function(){var f=this.files[0];if(!f)return;var fr=new FileReader();fr.onload=function(){pyXlsx().then(function(X){
+    var wb=X.read(new Uint8Array(fr.result),{type:'array',raw:true,codepage:65001});A2=X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false});
+    hr=-1;for(var i=0;i<Math.min(15,A2.length);i++){var r=A2[i].map(function(x){return String(x||'').trim()});var c=r.indexOf('รหัสพนักงาน');if(c<0)c=r.findIndex(function(x){return /รหัสพนักงาน|emp.?code/i.test(x)});if(c>=0){hr=i;cc=c;dc=r.findIndex(function(x){return /^วันที่ผ่านทดลองงาน$/.test(x)});if(dc<0)dc=r.findIndex(function(x){return /ผ่าน.*ทดลองงาน/.test(x)&&!/อายุงาน/.test(x)});break}}
+    if(hr<0){hr=0;cc=1;dc=22}if(dc<0)dc=22;cols();check()}).catch(function(e){$('#bxp-e').textContent=e.message})};fr.readAsArrayBuffer(f);this.value=''};
+  $('#bxp-go').onclick=function(){var btn=this,ow=!!($('#bxp-ow')&&$('#bxp-ow').checked);ask({title:'บันทึกวันผ่านทดลองงาน?',desc:btn.textContent.replace('บันทึก ','')+' · บันทึกใน Audit Log รายคน · ใช้คิดสิทธิ์ลาประเภทผ่านทดลองงานด้วย'}).then(function(k){if(k!=='yes')return;busy(btn,1);
+    aCall('bonusPpdImport',rows(),true,ow).then(function(x){busy(btn,0);closeD();toast('บันทึกวันผ่านทดลองงานแล้ว '+x.written+' คน');if(BX.rid&&BX.r&&BX.r.round.status==='draft')aCall('bonusRebuild',BX.rid).then(function(){bxOpen(BX.rid)});}).catch(function(e){busy(btn,0);$('#bxp-e').textContent=e.message})})}}
