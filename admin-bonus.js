@@ -119,7 +119,8 @@ function bxBind(){var d=BX.r,r=d.round;
   $$('[data-bxinc]').forEach(function(x){x.onchange=function(){bxSetInc(x.dataset.bxinc,x.checked,x)}});
   $$('[data-bxgrp]').forEach(function(x){x.onchange=function(){bxSet(x.dataset.bxgrp,{grp:x.checked?'contract':'main'})}});
   $$('[data-bxform]').forEach(function(x){x.onchange=function(){bxSet(x.dataset.bxform,{form_key:x.value})}});
-  $$('[data-bxev]').forEach(function(x){x.onchange=function(){bxSet(x.dataset.bxev,{evaluator_id:x.value})}});
+  $$('[data-bxev]').forEach(function(x){x.onclick=function(){var m=BX.r.members.filter(function(z){return z.id===x.dataset.bxev})[0];bxPick(x,m&&m.e,x.dataset.v,function(v){bxSet(x.dataset.bxev,{evaluator_id:v})})}});
+  $$('[data-bxevp]').forEach(function(x){x.onclick=function(){var k=x.dataset.bxevp,m=BX.r.members.filter(function(z){return z.included&&(z.e.department_id||'-')===k})[0];bxPick(x,m&&m.e,x.dataset.v,function(v,o){var h=$('[data-bxevd="'+k+'"]');h.value=v;x.dataset.v=v;x.outerHTML=bxPickBtn('data-bxevp="'+esc(k)+'"',v,o.name);bxBindPick()})}});
   $$('[data-bxevgo]').forEach(function(b){b.onclick=function(){var k=b.dataset.bxevgo,ev=$('[data-bxevd="'+k+'"]').value,ids=$$('[data-bxevm][data-d="'+k+'"]').filter(function(x){return x.checked}).map(function(x){return x.dataset.bxevm});
     if(!ev){toast('เลือกผู้ประเมินก่อน',1);return}if(!ids.length){toast('ติ๊กเลือกพนักงานก่อน',1);return}busy(b,1);
     aCall('bonusEvalSet',r.id,ids,ev).then(function(x){busy(b,0);toast('กำหนดผู้ประเมินแล้ว '+x.n+' คน'+(x.skipped.length?' · ข้าม '+x.skipped.join(', '):''),x.skipped.length?1:0);bxOpen(BX.rid)}).catch(function(e){busy(b,0);toast(e.message,1)})}});
@@ -151,7 +152,7 @@ function bxAll(){var d=BX.r,me=d.me,st=d.round.status,edit=me.hr&&st==='draft',L
   var h='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px">'+bxGrpSeg(d.members)+pySearch('bx-q',BX.q,'ค้นหาชื่อ รหัส แผนก ตำแหน่ง')+'</div>';
   if(edit){var noF=inc.filter(function(m){return !m.form_key}).length;if(noF)h+='<div class="bx-warn">ยังไม่มีแบบฟอร์ม '+noF+' คน · เลือกรายคนในตาราง หรือใช้แท็บ "จับคู่ตำแหน่ง"</div>'}
   var fsel=function(m){return '<select class="fsel" data-bxform="'+m.id+'" style="max-width:220px;height:34px"><option value="">— เลือกแบบฟอร์ม —</option>'+forms.map(function(f){return '<option value="'+esc(f.k)+'"'+(f.k===m.form_key?' selected':'')+'>'+esc(bxFN(f.k))+'</option>'}).join('')+'</select>'};
-  var esel=function(m){return '<select class="fsel" data-bxev="'+m.id+'" style="max-width:200px;height:34px"><option value="exec"'+(m.evaluator_id==='exec'?' selected':'')+'>ผู้บริหาร</option>'+d.evaluators.filter(function(x){return x.id!==m.e.id&&x.department_id===m.e.department_id}).map(function(x){return '<option value="'+x.id+'"'+(x.id===m.evaluator_id?' selected':'')+'>'+esc(x.name)+' · '+esc(ROLE[x.role]||x.role)+'</option>'}).join('')+'</select>'};
+  var esel=function(m){return bxPickBtn('data-bxev="'+m.id+'"',m.evaluator_id,m.evaluator)};
   var canEv=me.hr&&(st==='draft'||st==='open');
   h+='<h3 style="font-size:15px;margin:6px 0 8px">อยู่ในรอบ '+inc.length+' คน</h3>'+bxTable(bxFilter(inc),(edit?'<th>อยู่ในรอบ</th>':'')+'<th>ผ่านทดลองงาน</th><th>แบบฟอร์ม</th><th>ผู้ประเมิน</th><th>สถานะ</th><th class="num">คะแนน</th>'+(st==='announced'?'<th>LINE</th>':''),function(m){
     var fresh=(m.status==='wait'||m.status==='draft')&&!m.scored_at;
@@ -188,10 +189,10 @@ function bxMe(){var m=BX.r.members.filter(function(x){return x.can.self})[0];if(
 /* ── กำหนดผู้ประเมิน (HR · รายแผนก · เลือกหลายคนแล้วกำหนดครั้งเดียว · จำไว้ใช้รอบถัดไป) ── */
 function bxEvs(){var d=BX.r,L=d.members.filter(function(m){return m.included}),dep={};
   L.forEach(function(m){var k=m.e.department_id||'-';(dep[k]=dep[k]||{name:m.e.dept||'ไม่ระบุแผนก',L:[]}).L.push(m)});
-  return '<div class="bx-note" style="margin:0 0 10px">บางคนไม่มีหัวหน้าทีม · เลือกคนในแผนกแล้วกำหนดผู้ประเมิน (ต้องอยู่แผนกเดียวกัน หรือผู้บริหาร) · ระบบจำไว้ใช้รอบถัดไป · เปลี่ยนได้เฉพาะคนที่ยังไม่ถูกให้คะแนน</div>'+
+  return '<div class="bx-note" style="margin:0 0 10px">บางคนไม่มีหัวหน้าทีม · เลือกคนในแผนกแล้วกำหนดผู้ประเมิน · พิมพ์ค้นหาได้ทั้งบริษัท · ระบบจำไว้ใช้รอบถัดไป · เปลี่ยนได้เฉพาะคนที่ยังไม่ถูกให้คะแนน</div>'+
    Object.keys(dep).sort(function(a,b){return dep[a].name<dep[b].name?-1:1}).map(function(k){var g=dep[k],ev=d.evaluators.filter(function(x){return x.department_id===k});
     return '<section class="card" style="margin-bottom:12px"><div class="ch" style="flex-wrap:wrap;gap:8px"><h3>'+esc(g.name)+' <span class="faint" style="font-weight:400">'+g.L.length+' คน</span></h3><span class="sp"></span>'+
-     '<select class="fsel" data-bxevd="'+esc(k)+'" style="height:34px;max-width:240px"><option value="">— เลือกผู้ประเมิน —</option><option value="exec">ผู้บริหาร</option>'+ev.map(function(x){return '<option value="'+x.id+'">'+esc(x.name)+' · '+esc(ROLE[x.role]||x.role)+'</option>'}).join('')+'</select>'+
+     '<input type="hidden" data-bxevd="'+esc(k)+'" value="">'+bxPickBtn('data-bxevp="'+esc(k)+'"','','')+
      '<button class="btn sm pri" data-bxevgo="'+esc(k)+'">กำหนดให้คนที่เลือก</button></div><div class="cb" style="display:grid;gap:2px">'+
      g.L.map(function(m){var fresh=(m.status==='wait'||m.status==='draft')&&!m.scored_at;return '<label style="display:flex;gap:10px;align-items:center;padding:5px 0'+(fresh?'':';opacity:.55')+'"><input type="checkbox" data-bxevm="'+m.id+'" data-d="'+esc(k)+'"'+(fresh?'':' disabled')+'>'+av(m.e,28)+'<span style="flex:1"><b style="font-size:13.5px">'+esc(bxNm(m.e))+'</b> <span class="faint" style="font-size:12px">'+esc(m.e.position||'')+(m.e.team?' · '+esc(m.e.team):'')+'</span></span><span style="font-size:13px">ผู้ประเมิน: <b>'+esc(m.evaluator||'—')+'</b>'+(m.ov&&m.ov.ev?' <span class="badge b-info">กำหนดเอง</span>':'')+'</span></label>'}).join('')+'</div></section>'}).join('')}
 /* ── ภาพรวมผู้บริหาร ── */
@@ -376,3 +377,38 @@ function bxFrmEdit(k,el){var B=BX.boot,D=B.depts||[],F=BX.fx,f=F.filter(function
       f.n=r.n;f.d=r.d;f.renamed=!!n;B.forms.forEach(function(z){if(z.k===k){z.n=r.n;z.d=r.d}});closeD();toast('บันทึกแล้ว');bxFrmDraw(el)}).catch(function(e){busy(b,0);$('#bxfe-e').textContent=e.message})}}
 function bxFrmPage(){var b=$('#bx-body'),act=$('#bx-act');if(!b)return;BX.r=null;act.innerHTML='<button class="btn" id="bx-back">‹ รอบทั้งหมด</button>';$('#bx-back').onclick=function(){BX.rid='';bxReload()};
   b.innerHTML='<div id="bxf-w"></div>';bxFrmLoad($('#bxf-w'))}
+
+/* ── ช่องเลือกผู้ประเมินแบบพิมพ์ค้นหา (4 ธ.ค. 2569 · Figma หน้า 80 D1/D2 · ค้นหาได้ทั้งบริษัท) ──
+ * กลุ่ม: แนะนำ (หัวหน้าทีม/หัวหน้าแผนกของคนนี้) · ผู้บริหาร · แผนกเดียวกัน · แผนกอื่น · ตัวที่ตรงตัวหนาสีน้ำเงิน · ลูกศร/Enter/Esc */
+function bxPickBtn(attr,v,name){return '<button type="button" class="bxk" '+attr+' data-v="'+esc(v||'')+'">'+(v?'<i class="bxk-a'+(v==='exec'?' x':'')+'">'+esc(v==='exec'?'ผบ':String(name||'').replace(/\s+/g,'').slice(0,2))+'</i><span>'+esc(v==='exec'?'ผู้บริหาร':name||'—')+'</span>':'<span class="faint">เลือกผู้ประเมิน</span>')+'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>'}
+function bxBindPick(){$$('[data-bxevp]').forEach(function(x){if(x.onclick)return;x.onclick=function(){var k=x.dataset.bxevp,m=BX.r.members.filter(function(z){return z.included&&(z.e.department_id||'-')===k})[0];bxPick(x,m&&m.e,x.dataset.v,function(v,o){var h=$('[data-bxevd="'+k+'"]');h.value=v;x.outerHTML=bxPickBtn('data-bxevp="'+esc(k)+'"',v,o.name);bxBindPick()})}})}
+function bxPickCss(){if($('#bxk-css'))return;var st=document.createElement('style');st.id='bxk-css';st.textContent=
+  '.bxk{display:inline-flex;align-items:center;gap:8px;height:34px;min-width:180px;max-width:240px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--sf);font:inherit;font-size:13.5px;color:var(--fg);cursor:pointer;text-align:left}.bxk:hover{border-color:#B8C4D6}.bxk span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bxk svg{color:var(--mut);flex:none}'+
+  '.bxk-a{width:22px;height:22px;border-radius:50%;background:#475569;color:#fff;font-style:normal;font-size:10px;font-weight:700;display:grid;place-items:center;flex:none}.bxk-a.x{background:#1B3A6B}'+
+  '.bxk-pop{position:fixed;z-index:9999;width:380px;max-height:430px;display:flex;flex-direction:column;background:var(--sf);border:1px solid #D9DEE7;border-radius:12px;box-shadow:0 12px 28px rgba(15,23,42,.18)}'+
+  '.bxk-in{display:flex;align-items:center;gap:8px;margin:8px;padding:0 10px;height:38px;border:2px solid #2F6FED;border-radius:9px;color:#2F6FED}.bxk-in input{flex:1;border:0;outline:0;font:inherit;font-size:14px;background:none;color:var(--fg)}'+
+  '.bxk-l{overflow:auto;padding:0 0 6px}.bxk-g{display:flex;gap:6px;align-items:center;padding:8px 12px 3px;font-size:11.5px;font-weight:600;color:var(--mut)}.bxk-g em{margin-left:auto;font-style:normal;font-weight:400}'+
+  '.bxk-o{display:flex;gap:10px;align-items:center;width:100%;padding:7px 12px;border:0;background:none;font:inherit;text-align:left;cursor:pointer;color:var(--fg)}.bxk-o:hover,.bxk-o.on{background:#EEF3FD}.bxk-o .bxk-a{width:28px;height:28px;font-size:11px;background:#111}.bxk-o .bxk-a.x{background:#1B3A6B}'+
+  '.bxk-o b{display:block;font-size:13.5px;font-weight:500}.bxk-o b mark{background:none;color:#2F6FED;font-weight:700}.bxk-o small{display:block;font-size:11.5px;color:var(--mut)}.bxk-o .bx-tg{margin-left:auto;font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;white-space:nowrap}'+
+  '.bxk-f{display:flex;gap:6px;align-items:center;padding:8px 12px;border-top:1px solid #EEF1F5;font-size:11.5px;color:var(--mut)}.bxk-e{padding:18px;text-align:center;color:var(--mut);font-size:13px}';document.head.appendChild(st)}
+function bxPick(anchor,emp,cur,onPick){bxPickCss();var old=$('#bxk-pop');if(old){old.remove();if(old.dataset.for===anchor.outerHTML)return}
+  var E=(BX.r&&BX.r.evaluators)||[],dep=emp?emp.department_id:'',team=emp?emp.team_id:'',me=emp?emp.id:'';
+  var pop=document.createElement('div');pop.className='bxk-pop';pop.id='bxk-pop';pop.dataset.for=anchor.outerHTML;
+  pop.innerHTML='<label class="bxk-in"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="bxk-q" placeholder="พิมพ์ชื่อ ชื่อเล่น รหัส หรือตำแหน่ง" aria-label="ค้นหาผู้ประเมิน"></label><div class="bxk-l" id="bxk-l" role="listbox"></div><div class="bxk-f">ลูกศรขึ้นลง เลือก · Enter ยืนยัน · Esc ปิด</div>';
+  document.body.appendChild(pop);var r=anchor.getBoundingClientRect(),place=function(){var h=pop.offsetHeight,top=r.bottom+6;if(top+h>innerHeight-8)top=Math.max(8,r.top-h-6);pop.style.top=top+'px'};pop.style.left=Math.max(8,Math.min(innerWidth-388,r.left))+'px';
+  var hl=function(t,q){t=String(t||'');if(!q)return esc(t);var i=t.toLowerCase().indexOf(q);return i<0?esc(t):esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length))};
+  var tag=function(x){var K={lead:['หัวหน้าทีม','#E7F6EC','#12703A'],manager:['หัวหน้าแผนก','#EAF1FE','#1B3A6B'],hr:['HR','#FFF4E0','#B26A00'],exec:['ผู้บริหาร','#EAF1FE','#1B3A6B'],admin:['ผู้ดูแล','#F1F4F8','#475569']}[x.role];return K?'<span class="bx-tg" style="background:'+K[1]+';color:'+K[2]+'">'+K[0]+'</span>':''};
+  var items=[],sel=0;
+  var draw=function(){var q=($('#bxk-q').value||'').trim().toLowerCase(),ok=function(x){return x.id!==me&&(!q||[x.name,x.nick,x.code,x.position,x.dept,x.team].join(' ').toLowerCase().indexOf(q)>=0)};
+    var rec=E.filter(function(x){return ok(x)&&x.department_id===dep&&((x.role==='lead'&&x.team_id===team)||x.role==='manager')}),rid={};rec.forEach(function(x){rid[x.id]=1});
+    var same=E.filter(function(x){return ok(x)&&!rid[x.id]&&x.department_id===dep}),oth=E.filter(function(x){return ok(x)&&x.department_id!==dep});
+    var showEx=!q||'ผู้บริหาร exec'.indexOf(q)>=0,G=[['แนะนำ',rec],['ผู้บริหาร',showEx?[{id:'exec',name:'ผู้บริหาร',x:1}]:[]],['แผนกเดียวกัน',same],['แผนกอื่น',oth]];items=[];
+    var h=G.filter(function(g){return g[1].length}).map(function(g){return '<div class="bxk-g">'+g[0]+(q&&g[0]!=='ผู้บริหาร'?'<em>ตรง '+g[1].length+' คน</em>':'')+'</div>'+g[1].slice(0,q?40:30).map(function(x){var i=items.length;items.push(x);
+      return '<button type="button" class="bxk-o'+(i===sel?' on':'')+'" data-bxko="'+i+'" role="option"><i class="bxk-a'+(x.x?' x':'')+'">'+esc(x.x?'ผบ':String(x.name).replace(/\s+/g,'').slice(0,2))+'</i><span style="flex:1;min-width:0"><b>'+hl(x.name,q)+(x.nick?' · '+hl(x.nick,q):'')+'</b><small>'+(x.x?'ประเมินโดยผู้บริหาร':hl([x.code,x.position,x.team||x.dept].filter(Boolean).join(' · '),q))+'</small></span>'+(x.x?'':tag(x))+(x.id===cur?'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#1B3A6B" stroke-width="2.4" stroke-linecap="round"><path d="m5 12 5 5L20 7"/></svg>':'')+'</button>'}).join('')}).join('');
+    $('#bxk-l').innerHTML=h||'<div class="bxk-e">ไม่พบชื่อที่ค้นหา</div>';
+    $$('[data-bxko]').forEach(function(b){b.onmousedown=function(e){e.preventDefault();pick(+b.dataset.bxko)}});place()};
+  var close=function(){pop.remove();document.removeEventListener('mousedown',out,true)},out=function(e){if(!pop.contains(e.target)&&e.target!==anchor&&!anchor.contains(e.target))close()};
+  var pick=function(i){var x=items[i];if(!x)return;close();onPick(x.id,x)};
+  document.addEventListener('mousedown',out,true);var q=$('#bxk-q');q.oninput=function(){sel=0;draw()};
+  q.onkeydown=function(e){if(e.key==='ArrowDown'){sel=Math.min(items.length-1,sel+1);draw();e.preventDefault()}else if(e.key==='ArrowUp'){sel=Math.max(0,sel-1);draw();e.preventDefault()}else if(e.key==='Enter'){pick(sel);e.preventDefault()}else if(e.key==='Escape')close();var on=$('#bxk-l .on');if(on)on.scrollIntoView({block:'nearest'})};
+  draw();q.focus()}
