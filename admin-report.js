@@ -185,7 +185,7 @@ function repCell(x,ds,d){if(x.s==='nodata'){var w=dObj(ds).getDay();return d.hol
     return {c:c,h:'<span class="'+(x.l?'late':'')+'">'+t+'</span><small>'+esc(sub)+'</small>',t:t+(x.lv?' '+x.lv:'')+(x.off?' นอกพื้นที่':'')+(x.adj?' แก้เวลา':'')+(x.l?' สาย '+x.l+' นาที':'')}}
   if(/leave/.test(x.s))return {c:'lv',h:esc(x.lv||'ลา')+(x.s==='leave_wait'?'<small>รออนุมัติ</small>':''),t:'ลา '+(x.lv||'')};
   if(ho)return {c:'ho',h:'วันหยุด',t:'วันหยุด'};if(we)return {c:'we',h:'',t:''};
-  if(x.s==='absent')return {c:'ab',h:'ขาดงาน',t:'ขาดงาน'};return {c:'ny',h:'—',t:''}}
+  if(x.s==='absent')return dObj(ds).getDay()===6?{c:'ab',h:'ขาดวันเสาร์',t:'ขาดวันเสาร์'}:{c:'ab',h:'ขาดงาน',t:'ขาดงาน'};return {c:'ny',h:'—',t:''}}
 /* ตัวกรองแผนก/ทีม: แสดงเฉพาะที่มีพนักงานในรายงานนี้ (ตามขอบเขตสิทธิ์) + จำนวนคน · แผนก/ทีมว่างไม่ขึ้น */
 function repOpts(){var d=A.rpm;if(!d)return;var cd={},ct={};d.people.forEach(function(p){cd[p.department_id]=(cd[p.department_id]||0)+1;if(A.rpd==='all'||p.department_id===A.rpd)ct[p.team_id]=(ct[p.team_id]||0)+1});
   var o=function(v,l,n,cur){return '<option value="'+esc(v)+'"'+(cur===v?' selected':'')+'>'+esc(l)+(n?' ('+n+')':'')+'</option>'};
@@ -194,9 +194,9 @@ function repOpts(){var d=A.rpm;if(!d)return;var cd={},ct={};d.people.forEach(fun
   if($('#rp-dep'))$('#rp-dep').innerHTML=o('all','ทุกแผนก',d.people.length,A.rpd)+ds.map(function(x){return o(x.id,x.name,cd[x.id],A.rpd)}).join('');
   if($('#rp-team'))$('#rp-team').innerHTML=o('all','ทุกทีม',0,A.rpt)+ts.map(function(x){return o(x.id,x.name,ct[x.id],A.rpt)}).join('')}
 function drawRep(){var d=A.rpm;if(!d||!$('#rp-body'))return;repOpts();var rows=repRows(),TD=['อา','จ','อ','พ','พฤ','ศ','ส'];
-  var tot={present:0,absent:0,off:0,adj:0,leave:0},we=0,nd=0;rows.forEach(function(p){['present','absent','off','adj','leave'].forEach(function(k){tot[k]+=p.sum[k]});d.dates.forEach(function(ds){var st=p.days[ds].s,c=repCell(p.days[ds],ds,d).c;if(c==='we')we++;if(c==='nd')nd++})});
+  var tot={present:0,absent:0,absent_sat:0,off:0,adj:0,leave:0},we=0,nd=0;rows.forEach(function(p){['present','absent','absent_sat','off','adj','leave'].forEach(function(k){tot[k]+=p.sum[k]||0});d.dates.forEach(function(ds){var st=p.days[ds].s,c=repCell(p.days[ds],ds,d).c;if(c==='we')we++;if(c==='nd')nd++})});
   var hol=Object.keys(d.holidays).length;
-  $('#rp-lg').innerHTML='<span class="rp-ok">มาทำงาน · '+tot.present+'</span><span class="rp-ab">ขาดงาน · '+tot.absent+'</span><span class="rp-of">นอกพื้นที่ · '+tot.off+'</span><span class="rp-aj">ขอแก้เวลา · '+tot.adj+'</span><span class="rp-ho">วันหยุดบริษัท · '+hol+' วัน</span><span class="rp-lv">ลา · '+tot.leave+'</span><span class="rp-we">เสาร์–อาทิตย์ / วันไม่ทำงาน · '+we+'</span>'+(nd?'<span class="rp-nd">– ไม่มีข้อมูล (ก่อนเริ่มใช้ระบบ/ก่อนวันเริ่มงาน) · '+nd+'</span>':'');
+  $('#rp-lg').innerHTML='<span class="rp-ok">มาทำงาน · '+tot.present+'</span><span class="rp-ab">ขาดงาน · '+tot.absent+'</span>'+(tot.absent_sat?'<span class="rp-ab">ขาดวันเสาร์ · '+tot.absent_sat+'</span>':'')+'<span class="rp-of">นอกพื้นที่ · '+tot.off+'</span><span class="rp-aj">ขอแก้เวลา · '+tot.adj+'</span><span class="rp-ho">วันหยุดบริษัท · '+hol+' วัน</span><span class="rp-lv">ลา · '+tot.leave+'</span><span class="rp-we">เสาร์–อาทิตย์ / วันไม่ทำงาน · '+we+'</span>'+(nd?'<span class="rp-nd">– ไม่มีข้อมูล (ก่อนเริ่มใช้ระบบ/ก่อนวันเริ่มงาน) · '+nd+'</span>':'');
   if(!rows.length){$('#rp-body').innerHTML='<div class="rp-empty">ไม่พบพนักงานตามเงื่อนไขนี้</div>';return}
   var h='<div class="faint" style="padding:10px 16px;font-size:12.5px">'+rows.length+' คน · '+d.dates.length+' วัน ('+esc(rngTxt(d.from,d.to))+') · เลื่อนซ้าย–ขวาเพื่อดูวันอื่น (ชื่อและสรุปค้างไว้)'+(d.exempt?' · <span title="ตั้งที่ ข้อมูลพนักงาน › ประเภทการลงเวลา">ไม่รวม '+d.exempt+' คนที่ไม่ต้องลงเวลา</span>':'')+'</div><div class="rp-tw"><table class="rp-t"><thead><tr><th class="fx c0">#</th>'+repTh('name','fx c1','พนักงาน')+repTh('pos','fx c2','ตำแหน่ง')+repTh('present','sm s-p','มา<small>วัน</small>')+repTh('absent','sm s-a','ขาด<small>วัน</small>')+repTh('off','sm s-o','นอกฯ<small>วัน</small>')+repTh('adj','sm s-j','แก้เวลา<small>ครั้ง</small>')+repTh('leave','sm s-l last','ลา<small>วัน</small>')+''+
    d.dates.map(function(ds){var dt=dObj(ds),wd=dt.getDay(),cl=d.holidays[ds]?'ho':(wd===0||wd===6?'we':'');return '<th class="dy '+cl+'"'+(d.holidays[ds]?' title="'+esc(d.holidays[ds])+'"':'')+'>'+dt.getDate()+' '+DPS[dt.getMonth()]+'<small>'+TD[wd]+'</small></th>'}).join('')+'</tr></thead><tbody>';
@@ -206,8 +206,8 @@ function drawRep(){var d=A.rpm;if(!d||!$('#rp-body'))return;repOpts();var rows=r
      d.dates.map(function(ds){var c=repCell(p.days[ds],ds,d);return '<td class="dy '+c.c+'" title="'+esc(c.t)+'">'+c.h+'</td>'}).join('')+'</tr>'});
   $('#rp-body').innerHTML=h+'</tbody></table></div>';$$('#rp-body [data-sk]').forEach(function(t){t.onclick=function(){repSort(t.dataset.sk)}})}
 function repCsv(){var d=A.rpm;if(!d)return;var rows=repRows(),q=function(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  var out=[['รหัส','ชื่อ','ชื่อเล่น','ตำแหน่ง','มา','ขาด','นอกพื้นที่','แก้เวลา','ลา'].concat(d.dates)];
-  rows.forEach(function(p){out.push([p.code,p.name,p.nickname||'',p.position||'',p.sum.present,p.sum.absent,p.sum.off,p.sum.adj,p.sum.leave].concat(d.dates.map(function(ds){var c=repCell(p.days[ds],ds,d);return c.t||''})))});
+  var out=[['รหัส','ชื่อ','ชื่อเล่น','ตำแหน่ง','มา','ขาด','ขาดวันเสาร์','นอกพื้นที่','แก้เวลา','ลา'].concat(d.dates)];
+  rows.forEach(function(p){out.push([p.code,p.name,p.nickname||'',p.position||'',p.sum.present,p.sum.absent,p.sum.absent_sat||0,p.sum.off,p.sum.adj,p.sum.leave].concat(d.dates.map(function(ds){var c=repCell(p.days[ds],ds,d);return c.t||''})))});
   var blob=new Blob(['﻿'+out.map(function(r){return r.map(q).join(',')}).join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
   a.href=URL.createObjectURL(blob);a.download='matrix_'+d.from+'_'+d.to+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
 
@@ -232,7 +232,7 @@ function bXd(){var load=function(){$('#xd-body').innerHTML=''+SK('kpi','กำ�
   $$('[data-xdc]').forEach(function(b){b.onclick=function(){A.xdCmp=b.dataset.xdc;$$('[data-xdc]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});drawXd()}});
   $('#xd-rl').onclick=function(){fxArm('rep');load()};if(A.xd&&A.xd.ym===A.xdYm)drawXd();else load()}
 /* รวมสถิติของคนกลุ่มหนึ่งในเดือน ym */
-function xdAgg(ps,ym){var t={exp:0,pres:0,abs:0,lv:0,late:0,off:0,adj:0,n:0};ps.forEach(function(p){var m=p.mo[ym];if(!m)return;if(m.exp||m.lv)t.n++;['exp','pres','abs','lv','late','off','adj'].forEach(function(k){t[k]+=m[k]})});
+function xdAgg(ps,ym){var t={exp:0,pres:0,abs:0,absSat:0,lv:0,late:0,off:0,adj:0,n:0};ps.forEach(function(p){var m=p.mo[ym];if(!m)return;if(m.exp||m.lv)t.n++;['exp','pres','abs','absSat','lv','late','off','adj'].forEach(function(k){t[k]+=m[k]||0})});
   t.rate=t.exp?t.pres/t.exp*100:null;t.lateP=t.pres?t.late/t.pres*100:null;t.offP=t.pres?t.off/t.pres*100:null;t.absPP=t.n?t.abs/t.n:0;t.lvPP=t.n?t.lv/t.n:0;return t}
 function xdCmpOf(ps,f){var d=A.xd,i=d.months.indexOf(d.ym);if(A.xdCmp==='prev')return i>0?f(xdAgg(ps,d.months[i-1])):null;
   var v=d.months.slice(Math.max(0,i-3),i).map(function(m){return f(xdAgg(ps,m))}).filter(function(x){return x!=null});return v.length?v.reduce(function(a,b){return a+b},0)/v.length:null}
@@ -254,7 +254,7 @@ function drawXd(){var d=A.xd;if(!d||!$('#xd-body'))return;var all=d.people,dep=A
   if(!a.exp&&!a.lv){$('#xd-body').innerHTML=h+'<section class="card"><div class="rp-empty">ยังไม่มีข้อมูลลงเวลาของเดือนนี้ (ระบบสรุปวันที่จบแล้วเท่านั้น)</div></section>';bindXd();return}
   h+='<div class="xd-g6">'+
    card('อัตรามาทำงาน',f1(a.rate)+'%',xdSt(a.rate),xdDelta(a.rate,xdCmpOf(ps,rate),' จุด')+' <span class="faint">'+cmpTxt+'</span>',xdSpark(ser(rate)))+
-   card('ขาดงาน',a.abs,f1(a.absPP)+' วัน/คน','<span class="faint">วัน-คน</span> · '+xdDelta(a.abs,xdCmpOf(ps,function(x){return x.abs}),' วัน',1,0),xdSpark(ser(function(x){return x.abs})))+
+   card('ขาดงาน',a.abs,f1(a.absPP)+' วัน/คน'+(a.absSat?' · ขาดวันเสาร์ '+a.absSat:''),'<span class="faint">วัน-คน</span> · '+xdDelta(a.abs,xdCmpOf(ps,function(x){return x.abs}),' วัน',1,0),xdSpark(ser(function(x){return x.abs})))+
    card('ลา',a.lv%1?a.lv.toFixed(1):a.lv,f1(a.lvPP)+' วัน/คน','<span class="faint">วัน-คน</span> · '+xdDelta(a.lv,xdCmpOf(ps,function(x){return x.lv}),' วัน',1,0),xdSpark(ser(function(x){return x.lv})))+
    card('มาสายเกิน 15 นาที',f1(a.lateP)+'%',a.late+' ครั้ง',xdDelta(a.lateP,xdCmpOf(ps,function(x){return x.lateP}),' จุด',1),xdSpark(ser(function(x){return x.lateP})))+
    card('ทำงานนอกพื้นที่',f1(a.offP)+'%','ของวันที่มา',xdDelta(a.offP,xdCmpOf(ps,function(x){return x.offP}),' จุด'),xdSpark(ser(function(x){return x.offP})))+
@@ -478,7 +478,7 @@ function ipDraw(){var d=A.ipD,b=$('#ip-body');if(!b||!d)return;var e=d.emp,ee=em
   if(!d.kpi){b.innerHTML=head+'<div class="note-b">'+(d.exempt?'พนักงานคนนี้ตั้งเป็น "ไม่ต้องลงเวลา" · ไม่มีข้อมูลลงเวลา':'ไม่มีข้อมูลในช่วงนี้')+'</div>';return}
   var k=d.kpi,f=A.ipF||'';
   var card=function(key,lab,v,sub,col){return '<button type="button" class="ip-k'+(f===key?' on':'')+'" data-ipf="'+key+'"><b style="color:'+col+'">'+v+'</b><span>'+lab+'</span>'+(sub?'<small>'+sub+'</small>':'')+'</button>'};
-  var kp='<div class="ip-ks">'+card('in','มาทำงาน',k.present,'วัน · ลงเวลาเข้า '+k.swipe_in+' ครั้ง','#15803D')+card('out','ลงเวลาออก',k.swipe_out,'ครั้ง','#1D4ED8')+card('late','มาสาย',k.late_days,'วัน · รวม '+k.late_min+' นาที','#B45309')+card('absent','ขาดงาน',k.absent,'วัน','#B42318')+card('leave','ลา',k.leave_days,'วัน (อนุมัติแล้ว)','#6D28D9')+card('off','นอกพื้นที่',k.off_site,'วัน','#C2410C')+card('adj','แก้เวลา',k.adjust,'ครั้ง','#475569')+'</div>';
+  var kp='<div class="ip-ks">'+card('in','มาทำงาน',k.present,'วัน · ลงเวลาเข้า '+k.swipe_in+' ครั้ง','#15803D')+card('out','ลงเวลาออก',k.swipe_out,'ครั้ง','#1D4ED8')+card('late','มาสาย',k.late_days,'วัน · รวม '+k.late_min+' นาที','#B45309')+card('absent','ขาดงาน',k.absent,'วัน'+(k.absent_sat?' · ขาดวันเสาร์ '+k.absent_sat:''),'#B42318')+card('leave','ลา',k.leave_days,'วัน (อนุมัติแล้ว)','#6D28D9')+card('off','นอกพื้นที่',k.off_site,'วัน','#C2410C')+card('adj','แก้เวลา',k.adjust,'ครั้ง','#475569')+'</div>';
   var lv=d.leaves.length?'<section class="card ip-sec"><div class="ch"><h3>ใบลาในช่วงนี้</h3><span class="faint">รวม '+lqNum(d.leaves.reduce(function(a,x){return a+x.days},0))+' วัน</span></div><div class="tw"><table class="ip-t"><thead><tr><th>วันที่</th><th>ประเภท</th><th class="num">วัน</th><th>สถานะ</th><th>หมายเหตุ</th></tr></thead><tbody>'+
     d.leaves.map(function(x){var st=(typeof LQ_ST!=='undefined'&&LQ_ST[x.status])||[x.status,'b-mute'];return '<tr><td>'+esc(ipDayTxt(x.from)+(x.to!==x.from?' – '+ipDayTxt(x.to):''))+'</td><td>'+esc(x.type)+'</td><td class="num">'+lqNum(x.days)+'</td><td><span class="badge '+st[1]+'">'+esc(st[0])+'</span></td><td class="faint">'+esc(x.note||'—')+'</td></tr>'}).join('')+'</tbody></table></div></section>':'';
   var R=ipRows();
@@ -496,7 +496,7 @@ function ipDraw(){var d=A.ipD,b=$('#ip-body');if(!b||!d)return;var e=d.emp,ee=em
 function ipXlsx(){var d=A.ipD;if(!d||!d.kpi)return toast('ยังไม่มีข้อมูล',1);var bt=$('#ip-xls');busy(bt,1);
   pyXlsx().then(function(XLSX){busy(bt,0);var e=d.emp,k=d.kpi,wb=XLSX.utils.book_new();
     var s1=[['รายงานการลงเวลารายบุคคล'],['พนักงาน',e.code+' · '+e.name+(e.nickname?' ('+e.nickname+')':'')],['ตำแหน่ง / แผนก',[e.position,e.dept,e.team].filter(Boolean).join(' · ')],['ช่วงวันที่',d.from+' ถึง '+d.to],[],
-      ['มาทำงาน (วัน)',k.present],['ลงเวลาเข้า (ครั้ง)',k.swipe_in],['ลงเวลาออก (ครั้ง)',k.swipe_out],['มาสาย (วัน)',k.late_days],['มาสายรวม (นาที)',k.late_min],['ขาดงาน (วัน)',k.absent],['ลา (วัน · อนุมัติแล้ว)',k.leave_days],['นอกพื้นที่ (วัน)',k.off_site],['แก้เวลา (ครั้ง)',k.adjust]];
+      ['มาทำงาน (วัน)',k.present],['ลงเวลาเข้า (ครั้ง)',k.swipe_in],['ลงเวลาออก (ครั้ง)',k.swipe_out],['มาสาย (วัน)',k.late_days],['มาสายรวม (นาที)',k.late_min],['ขาดงาน (วัน)',k.absent],['ขาดวันเสาร์ (วัน)',k.absent_sat||0],['ลา (วัน · อนุมัติแล้ว)',k.leave_days],['นอกพื้นที่ (วัน)',k.off_site],['แก้เวลา (ครั้ง)',k.adjust]];
     XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(s1),'สรุป');
     var rows=d.dates.map(function(ds){var x=d.days[ds]||{},rs=d.recs[ds]||[],fi=rs.filter(function(z){return z.io==='IN'})[0]||rs[0],dw=new Date(ds+'T12:00:00').getDay();if(x.s==='nodata')return null;
       return [ds,IP_TH_DAY[dw],x.i||'',x.o||'',RP_ST[x.s]||x.s||'',x.l||'',rs.map(function(z){return IP_TYPE[z.type]||z.type}).filter(function(v,i,a){return a.indexOf(v)===i}).join(' · '),fi?(fi.off?'นอกพื้นที่ ':'')+(fi.loc||''):'',[x.lv,d.holidays[ds]].filter(Boolean).join(' · '),rs.map(function(z){return (z.io==='OUT'?'ออก ':'เข้า ')+z.t}).join(', ')]}).filter(Boolean);
