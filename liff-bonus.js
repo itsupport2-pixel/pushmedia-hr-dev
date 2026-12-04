@@ -90,7 +90,7 @@ V.bxp=id=>{const m=bxM(id);if(!m)return bxLoadV("ประเมินโบน�
   h+=bxHead(m)+`<div class="bx-card"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:16px">ข้อมูลการทำงาน</b><span class="cap">${S.bx.w[id]?bxDt(S.bx.w[id].from)+" – "+bxDt(S.bx.w[id].to):""}</span></div>${bxWorkHtml(S.bx.w[id])}</div>`;
   if(["sent","ok"].includes(m.status)&&f&&m.total!=null)h+=bxSumHtml(m,f,m.scores);
   h+=`<div class="cap" style="text-align:center">แบบฟอร์ม ${esc(f?f.n||f.g+" · "+f.t:"ยังไม่ได้เลือก · แจ้ง HR")}</div></div>`;
-  const foot=can&&f?`<div class="foot">${x.s.some(Boolean)?`<span class="bx-saved">${ic("ok","width:15px;height:15px")}<span>ให้คะแนนแล้ว ${x.s.filter(Boolean).length} จาก 25 ข้อ</span></span>`:""}<button class="btn pri" data-act="go:bxs:${id}|${k<0?0:k}">${x.s.some(Boolean)?"ให้คะแนนต่อ หมวด "+((k<0?0:k)+1):"เริ่มให้คะแนน"}</button></div>`:"";
+  const foot=can&&f?`<div class="foot">${x.s.some(Boolean)?`<span class="bx-saved">${ic("ok","width:15px;height:15px")}<span>ให้คะแนนแล้ว ${x.s.filter(Boolean).length} จาก 25 ข้อ</span></span>`:""}${k<0?`<button class="btn pri" data-act="go:bxr:${id}">ตรวจก่อนส่ง</button>`:`<button class="btn pri" data-act="go:bxs:${id}|${k}">${x.s.some(Boolean)?"ให้คะแนนต่อ หมวด "+(k+1):"เริ่มให้คะแนน"}</button>`}</div>`:"";
   return band(esc(bxNm(m.e)))+h+foot};
 /* ---------- ให้คะแนนทีละหมวด (M6 · M7) ---------- */
 V.bxs=a=>{const [id,ks]=String(a).split("|"),m=bxM(id),f=bxForm(m);if(!m||!f)return bxLoadV("ให้คะแนน");const k=Math.max(0,Math.min(4,+ks||0)),c=f.c[k],x=bxDraft(m);
