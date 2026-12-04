@@ -15,7 +15,7 @@ Object.assign(P,{
   barcode:'<path d="M4 6v12M7 6v12M10.5 6v12M13 6v12M16.5 6v12M20 6v12"/>'
 });
 /* ลาวันเสาร์ (12 พ.ย. 2569 ออกแบบ · 4 ธ.ค. 2569 ผู้ใช้สั่งเปิดใช้: ทุกคนลาวันเสาร์ได้ · ไม่หักโควตาหลัก · นับแยก) */
-const SAT_SOON=()=>{const s=(L.info&&L.info.sat)||{used:0,wait:0};return `<div class="qv2"><div class="t"><span class="ti" style="background:#EEF2F8;color:#1B3A6B">${ic("cal")}</span><span class="nm"><b>ลาวันเสาร์</b><span>ไม่หักโควตาลาหลัก · นับแยก</span></span><span class="n">${nd(s.used).replace(/\s*วัน$/,"")}<small>วัน</small></span></div>${s.wait?`<span class="rs">รออนุมัติ ${nd(s.wait)}</span>`:""}</div>`};
+const SAT_SOON=()=>{const s=(L.info&&L.info.sat)||{used:0,wait:0};return `<div class="qv2"><div class="t"><span class="ti" style="background:#EEF2F8;color:#1B3A6B">${ic("cal")}</span><span class="nm"><b>ลาวันเสาร์</b><span>วันลาที่ตรงวันเสาร์</span></span><span class="n">${nd(s.used).replace(/\s*วัน$/,"")}<small>วัน</small></span></div>${s.wait?`<span class="rs">รออนุมัติ ${nd(s.wait)}</span>`:""}</div>`};
 /* โควตาการลา: ไอคอนตามประเภท · ตัวเลขคงเหลือใหญ่ · แถบสีดำ = วันคงเหลือ (ตาม Figma) · ส้ม = รออนุมัติ (จองไว้) */
 const QIC=q=>{const n=String(q.name||"");return /พักร้อน|พักผ่อน/.test(n)?["beach","#FFF5E3","#D9921F"]:/ป่วย/.test(n)?["plus","#FDECEC","#D64545"]:/กิจ/.test(n)?["bag","#EEEFFC","#5A5FD6"]:["cal","#F2F2F2","#3A3A3A"]};
 V.quota=()=>{const i=L.info;if(!i)return band("โควตาการลา")+loadingV();
