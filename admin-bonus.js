@@ -32,7 +32,7 @@ function bxReload(){aCall('bonusBoot').then(function(d){BX.boot=d;if(BX.rid)bxOp
 /* ── รายการรอบ ── */
 function bxList(){var D=BX.boot,b=$('#bx-body'),act=$('#bx-act');if(!b)return;BX.r=null;
   act.innerHTML=D.me.hr?'<button class="btn pri" id="bx-new">+ สร้างรอบประเมิน</button>':'';if($('#bx-new'))$('#bx-new').onclick=function(){bxRoundForm()};
-  if(!D.rounds.length){b.innerHTML='<section class="card state"><b>'+(D.me.hr?'ยังไม่มีรอบประเมิน':'ยังไม่มีรายการที่ต้องประเมิน')+'</b><span>'+(D.me.hr?'กด "สร้างรอบประเมิน" แล้วกำหนดวันตัดสิทธิ์ ระบบจะคัดรายชื่อพนักงานที่ผ่านทดลองงานครบ '+D.days+' วันให้':'เมื่อ HR เปิดรอบประเมิน รายชื่อลูกทีมที่คุณต้องประเมินจะแสดงที่นี่')+'</span></section>';return}
+  if(!D.rounds.length){b.innerHTML='<section class="card state"><b>'+(D.me.hr?'ยังไม่มีรอบประเมิน':'ยังไม่มีรายการที่ต้องประเมิน')+'</b><span>'+(D.me.hr?'กด "สร้างรอบประเมิน" แล้วกำหนดวันตัดสิทธิ์ ระบบจะคัดรายชื่อพนักงานที่ผ่านทดลองงานครบ '+D.days+' วันให้':'ถ้าคุณเป็นผู้ประเมิน รายชื่อคนที่ต้องประเมินจะแสดงที่นี่เมื่อ HR เปิดรอบ · ผลการประเมินของคุณจะแสดงที่นี่หลังประกาศผล')+'</span></section>';return}
   b.innerHTML='<div class="bx-rc">'+D.rounds.map(function(r){var pc=r.n?Math.round(r.ok/r.n*100):0;
     return '<div class="bx-r" data-bxr="'+r.id+'" role="button" tabindex="0"><div style="display:flex;gap:8px;align-items:center"><h3>'+esc(r.name)+'</h3><span class="sp" style="flex:1"></span>'+bxRBadge(r)+'</div>'+
      '<div class="faint" style="font-size:12.5px">ตัดสิทธิ์ '+esc(dTxt(r.cutoff))+' · ผลงาน '+esc(dTxt(r.period_from))+' – '+esc(dTxt(r.period_to))+'</div>'+
@@ -59,12 +59,15 @@ function bxRoundForm(r){r=r||{};var y=new Date().getFullYear(),g=r.grades||BX.bo
 /* ── หน้ารอบ ── */
 function bxOpen(id){BX.rid=id;var b=$('#bx-body');if(b&&(!BX.r||BX.r.round.id!==id))b.innerHTML=SK('rows','กำลังโหลด…');
   aCall('bonusRound',id).then(function(d){BX.r=d;if(A.view==='bonus'&&BX.rid===id)bxDraw()}).catch(bxErr)}
-function bxTabs(){var d=BX.r,me=d.me,st=d.round.status,t=[];
-  var mine=d.members.filter(function(m){return m.can.isEv}),dept=d.members.filter(function(m){return m.can.isDept});
-  if(me.exec&&['exec','approved','announced'].indexOf(st)>=0)t.push(['ov','ภาพรวม']);
+/* แท็บตามสิทธิ์ (4 ธ.ค. 2569 ผู้ใช้): พนักงาน = ผลของฉัน (หลังประกาศ) · หัวหน้าทีม = ทีมของฉัน · หัวหน้าแผนก = แผนกของฉัน · ผู้บริหาร/HR/ผู้ดูแลระบบ = ทั้งหมด */
+function bxTabs(){var d=BX.r,me=d.me,st=d.round.status,t=[],all=me.hr||me.exec||me.admin;
+  var mine=d.members.filter(function(m){return m.can.isEv}),dept=d.members.filter(function(m){return m.can.isDept}),self=d.members.filter(function(m){return m.can.self}),others=d.members.filter(function(m){return !m.can.self});
+  if(self.length)t.push(['me','ผลของฉัน']);
+  if(all&&st!=='draft'&&d.members.some(function(m){return m.total!=null}))t.push(['ov','ภาพรวม']);
   if(mine.length)t.push(['ev','ต้องประเมิน',mine.filter(function(m){return m.can.score}).length]);
   if(dept.length)t.push(['dp','รออนุมัติ',dept.filter(function(m){return m.can.decide}).length]);
-  if(me.hr||(me.exec&&['exec','approved','announced'].indexOf(st)>=0))t.push(['all','รายชื่อทั้งหมด']);
+  if(all)t.push(['all','รายชื่อทั้งหมด']);else if(others.length>mine.length)t.push(['all',BX.boot.me.role==='manager'?'แผนกของฉัน':'ทีมของฉัน']);
+  if(me.hr&&(st==='draft'||st==='open'))t.push(['evs','กำหนดผู้ประเมิน']);
   if(me.hr&&st==='draft')t.push(['map','จับคู่ตำแหน่ง']);
   if(me.admin&&st==='open')t.push(['adm','ทำแทน (ทดสอบ)']);
   return t}
@@ -80,7 +83,7 @@ function bxDraw(){var d=BX.r,r=d.round,me=d.me,b=$('#bx-body'),act=$('#bx-act');
   var h='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="margin:0;font-size:19px">'+esc(r.name)+'</h2>'+bxRBadge(r)+'</div><div class="faint" style="font-size:12.5px;margin-top:4px">ตัดสิทธิ์ '+esc(dTxt(r.cutoff))+' · ช่วงผลงาน '+esc(dTxt(r.period_from))+' – '+esc(dTxt(r.period_to))+' · เกรด '+r.grades.map(function(g){return g.g+' ≥ '+g.min}).join(' · ')+'</div>'+
    '<div class="bx-steps">'+steps.map(function(s,i){return '<span class="bx-step'+(i===ix?' on':i<ix?' done':'')+'">'+s[1]+'</span>'}).join('')+'</div>';
   if(tabs.length>1)h+='<div class="segt" role="tablist" style="margin-bottom:12px">'+tabs.map(function(t){return '<button type="button" data-bxt="'+t[0]+'" aria-pressed="'+(BX.tab===t[0])+'">'+t[1]+(t[2]?'<span class="trc hot">'+t[2]+'</span>':'')+'</button>'}).join('')+'</div>';
-  h+=BX.tab==='ov'?bxOv():BX.tab==='ev'?bxEvList():BX.tab==='dp'?bxDpList():BX.tab==='all'?bxAll():BX.tab==='map'?bxMap():BX.tab==='adm'?bxAdm():'<section class="card state"><b>ไม่มีรายการของคุณในรอบนี้</b></section>';
+  h+=BX.tab==='me'?bxMe():BX.tab==='evs'?bxEvs():BX.tab==='ov'?bxOv():BX.tab==='ev'?bxEvList():BX.tab==='dp'?bxDpList():BX.tab==='all'?bxAll():BX.tab==='map'?bxMap():BX.tab==='adm'?bxAdm():'<section class="card state"><b>ไม่มีรายการของคุณในรอบนี้</b></section>';
   b.innerHTML=h;bxBind()}
 function bxBind(){var d=BX.r,r=d.round;
   $('#bx-back').onclick=function(){BX.rid='';BX.r=null;bxReload()};
@@ -104,6 +107,9 @@ function bxBind(){var d=BX.r,r=d.round;
   $$('[data-bxgrp]').forEach(function(x){x.onchange=function(){bxSet(x.dataset.bxgrp,{grp:x.checked?'contract':'main'})}});
   $$('[data-bxform]').forEach(function(x){x.onchange=function(){bxSet(x.dataset.bxform,{form_key:x.value})}});
   $$('[data-bxev]').forEach(function(x){x.onchange=function(){bxSet(x.dataset.bxev,{evaluator_id:x.value})}});
+  $$('[data-bxevgo]').forEach(function(b){b.onclick=function(){var k=b.dataset.bxevgo,ev=$('[data-bxevd="'+k+'"]').value,ids=$$('[data-bxevm][data-d="'+k+'"]').filter(function(x){return x.checked}).map(function(x){return x.dataset.bxevm});
+    if(!ev){toast('เลือกผู้ประเมินก่อน',1);return}if(!ids.length){toast('ติ๊กเลือกพนักงานก่อน',1);return}busy(b,1);
+    aCall('bonusEvalSet',r.id,ids,ev).then(function(x){busy(b,0);toast('กำหนดผู้ประเมินแล้ว '+x.n+' คน'+(x.skipped.length?' · ข้าม '+x.skipped.join(', '):''),x.skipped.length?1:0);bxOpen(BX.rid)}).catch(function(e){busy(b,0);toast(e.message,1)})}});
   if($('#bx-mapsave'))$('#bx-mapsave').onclick=function(){var btn=this,o={};$$('[data-bxpm]').forEach(function(x){if(x.value)o[x.dataset.bxpm]=x.value});busy(btn,1);
     aCall('bonusPosMap',o).then(function(x){return aCall('bonusRebuild',r.id).then(function(y){busy(btn,0);toast('บันทึกการจับคู่ '+x.n+' ตำแหน่ง · ปรับรายชื่อ '+y.build.updated+' คน');bxReload()})}).catch(function(e){busy(btn,0);toast(e.message,1)})}}
 function bxSet(id,p){return aCall('bonusMemberSet',id,p).then(function(x){if(!x.ok){toast(Object.keys(x.errors).map(function(k){return x.errors[k]}).join(' · '),1);bxOpen(BX.rid);return}toast('บันทึกแล้ว');bxOpen(BX.rid)}).catch(function(e){toast(e.message,1)})}
@@ -131,7 +137,7 @@ function bxAll(){var d=BX.r,me=d.me,st=d.round.status,edit=me.hr&&st==='draft',L
   var h='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px">'+bxGrpSeg(d.members)+pySearch('bx-q',BX.q,'ค้นหาชื่อ รหัส แผนก ตำแหน่ง')+'</div>';
   if(edit){var noF=inc.filter(function(m){return !m.form_key}).length;if(noF)h+='<div class="bx-warn">ยังไม่มีแบบฟอร์ม '+noF+' คน · เลือกรายคนในตาราง หรือใช้แท็บ "จับคู่ตำแหน่ง"</div>'}
   var fsel=function(m){return '<select class="fsel" data-bxform="'+m.id+'" style="max-width:220px;height:34px"><option value="">— เลือกแบบฟอร์ม —</option>'+forms.map(function(f){return '<option value="'+esc(f.k)+'"'+(f.k===m.form_key?' selected':'')+'>'+esc(f.g+' · '+f.t)+'</option>'}).join('')+'</select>'};
-  var esel=function(m){return '<select class="fsel" data-bxev="'+m.id+'" style="max-width:200px;height:34px"><option value="exec"'+(m.evaluator_id==='exec'?' selected':'')+'>ผู้บริหาร</option>'+d.evaluators.filter(function(x){return x.id!==m.e.id}).map(function(x){return '<option value="'+x.id+'"'+(x.id===m.evaluator_id?' selected':'')+'>'+esc(x.name)+' · '+esc(ROLE[x.role]||x.role)+'</option>'}).join('')+'</select>'};
+  var esel=function(m){return '<select class="fsel" data-bxev="'+m.id+'" style="max-width:200px;height:34px"><option value="exec"'+(m.evaluator_id==='exec'?' selected':'')+'>ผู้บริหาร</option>'+d.evaluators.filter(function(x){return x.id!==m.e.id&&x.department_id===m.e.department_id}).map(function(x){return '<option value="'+x.id+'"'+(x.id===m.evaluator_id?' selected':'')+'>'+esc(x.name)+' · '+esc(ROLE[x.role]||x.role)+'</option>'}).join('')+'</select>'};
   var canEv=me.hr&&(st==='draft'||st==='open');
   h+='<h3 style="font-size:15px;margin:6px 0 8px">อยู่ในรอบ '+inc.length+' คน</h3>'+bxTable(bxFilter(inc),(edit?'<th>อยู่ในรอบ</th>':'')+'<th>ผ่านทดลองงาน</th><th>แบบฟอร์ม</th><th>ผู้ประเมิน</th><th>สถานะ</th><th class="num">คะแนน</th>'+(st==='announced'?'<th>LINE</th>':''),function(m){
     var fresh=(m.status==='wait'||m.status==='draft')&&!m.scored_at;
@@ -151,6 +157,22 @@ function bxAdm(){var L=BX.r.members.filter(function(m){return m.included&&(m.can
   return '<div class="bx-warn">สำหรับทดสอบ flow: ผู้ดูแลระบบให้คะแนน/อนุมัติแทนผู้ประเมินและหัวหน้าแผนกได้ · ทุกครั้งบันทึกใน Audit Log ว่า "ทำแทน"</div>'+
    bxTable(L,'<th>ผู้ประเมิน</th><th>หัวหน้าแผนก</th><th>สถานะ</th><th class="num">คะแนน</th><th></th>',function(m){return '<td>'+esc(m.evaluator)+'</td><td>'+esc(m.dstep.join(', ')||'— (ข้าม)')+'</td><td>'+bxBadge(m)+'</td><td class="num">'+bxScoreCell(m)+'</td><td class="num">'+(m.can.score?'<button class="btn sm pri" data-bxsc="'+m.id+'">ประเมินแทน</button>':'')+'</td>'},'ไม่มีรายการที่ต้องทำ')}
 
+/* ── ผลของฉัน (หลังประกาศผล) ── */
+function bxMe(){var m=BX.r.members.filter(function(x){return x.can.self})[0];if(!m)return '';var f=BX.r.forms[m.form_key],S=m.scores||[];
+  var cats=f&&S.length===25?f.c.map(function(c,ci){var v=S.slice(ci*5,ci*5+5);return Math.round(v.reduce(function(a,b){return a+b},0)/5/5*c.w*10)/10}):[];
+  return '<div class="bx-hl"><div><span class="faint" style="font-size:12.5px">คะแนนรวมของคุณ</span><br><b class="big">'+(m.total!=null?m.total:'—')+'</b> <span class="faint">/ 100</span></div><div><span class="faint" style="font-size:12.5px">เกรด</span><br><b class="big">'+esc(m.grade||'—')+'</b></div>'+
+   '<div style="flex:1;min-width:220px;grid-template-columns:1fr auto" class="bx-mini">'+(f?f.c.map(function(c,i){return '<span>'+(i+1)+'. '+esc(c.n)+'</span><b class="num">'+(cats[i]!=null?cats[i]:'—')+' / '+c.w+'</b>'}).join(''):'')+'</div></div>'+
+   (m.comment?'<div class="bx-cat"><h4>ความเห็นจากผู้ประเมิน</h4><div style="font-size:13.5px">'+esc(m.comment)+'</div></div>':'')+
+   '<button class="btn" data-bxm="'+m.id+'" style="margin-top:4px">ดูคะแนนรายข้อและข้อมูลการทำงาน</button><div class="bx-note">ผลนี้เห็นเฉพาะคุณ · สอบถามได้ที่ HR</div>'}
+/* ── กำหนดผู้ประเมิน (HR · รายแผนก · เลือกหลายคนแล้วกำหนดครั้งเดียว · จำไว้ใช้รอบถัดไป) ── */
+function bxEvs(){var d=BX.r,L=d.members.filter(function(m){return m.included}),dep={};
+  L.forEach(function(m){var k=m.e.department_id||'-';(dep[k]=dep[k]||{name:m.e.dept||'ไม่ระบุแผนก',L:[]}).L.push(m)});
+  return '<div class="bx-note" style="margin:0 0 10px">บางคนไม่มีหัวหน้าทีม · เลือกคนในแผนกแล้วกำหนดผู้ประเมิน (ต้องอยู่แผนกเดียวกัน หรือผู้บริหาร) · ระบบจำไว้ใช้รอบถัดไป · เปลี่ยนได้เฉพาะคนที่ยังไม่ถูกให้คะแนน</div>'+
+   Object.keys(dep).sort(function(a,b){return dep[a].name<dep[b].name?-1:1}).map(function(k){var g=dep[k],ev=d.evaluators.filter(function(x){return x.department_id===k});
+    return '<section class="card" style="margin-bottom:12px"><div class="ch" style="flex-wrap:wrap;gap:8px"><h3>'+esc(g.name)+' <span class="faint" style="font-weight:400">'+g.L.length+' คน</span></h3><span class="sp"></span>'+
+     '<select class="fsel" data-bxevd="'+esc(k)+'" style="height:34px;max-width:240px"><option value="">— เลือกผู้ประเมิน —</option><option value="exec">ผู้บริหาร</option>'+ev.map(function(x){return '<option value="'+x.id+'">'+esc(x.name)+' · '+esc(ROLE[x.role]||x.role)+'</option>'}).join('')+'</select>'+
+     '<button class="btn sm pri" data-bxevgo="'+esc(k)+'">กำหนดให้คนที่เลือก</button></div><div class="cb" style="display:grid;gap:2px">'+
+     g.L.map(function(m){var fresh=(m.status==='wait'||m.status==='draft')&&!m.scored_at;return '<label style="display:flex;gap:10px;align-items:center;padding:5px 0'+(fresh?'':';opacity:.55')+'"><input type="checkbox" data-bxevm="'+m.id+'" data-d="'+esc(k)+'"'+(fresh?'':' disabled')+'>'+av(m.e,28)+'<span style="flex:1"><b style="font-size:13.5px">'+esc(bxNm(m.e))+'</b> <span class="faint" style="font-size:12px">'+esc(m.e.position||'')+(m.e.team?' · '+esc(m.e.team):'')+'</span></span><span style="font-size:13px">ผู้ประเมิน: <b>'+esc(m.evaluator||'—')+'</b>'+(m.ov&&m.ov.ev?' <span class="badge b-info">กำหนดเอง</span>':'')+'</span></label>'}).join('')+'</div></section>'}).join('')}
 /* ── ภาพรวมผู้บริหาร ── */
 function bxOv(){var d=BX.r,L=d.members.filter(function(m){return m.included&&m.total!=null}),G=d.round.grades,gc={},dep={};
   G.forEach(function(g){gc[g.g]=0});L.forEach(function(m){gc[m.grade]=(gc[m.grade]||0)+1;var k=m.e.dept||'ไม่ระบุแผนก',x=dep[k]||(dep[k]={n:0,s:0,g:{}});x.n++;x.s+=m.total;x.g[m.grade]=(x.g[m.grade]||0)+1});
