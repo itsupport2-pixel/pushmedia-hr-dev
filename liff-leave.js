@@ -51,13 +51,19 @@ function cal(f){const [y,m]=f.mon.split("-").map(Number),first=new Date(y,m-1,1)
 /* ── ฟอร์มขอลาแบบใหม่ (5 ธ.ค. 2569 · Figma หน้า 81 ผู้ใช้อนุมัติ "เอาขึ้นระบบได้เลย") ──
  * เปลี่ยนเฉพาะหน้าตา + ลำดับ: 1 ประเภท+โควตา · 2 ปฏิทิน+สรุปวัน · 3 รายละเอียด · 4 ผู้อนุมัติ · ปุ่ม "ตรวจสอบคำขอลา" ติดล่าง
  * ตัวเลขทั้งหมดมาจาก leaveInfo / previewLeave เดิม (ไม่คำนวณใหม่ในหน้าจอ) · id / data-* เดิมคงไว้ทั้งหมด */
-const lvAv=(t,hr)=>`<span class="lv2-av${hr?" hr":""}">${hr?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg>':esc(String(t||"?").replace(/^(ขั้นที่ \d+|หัวหน้าแผนก) · /,"").replace(/^[เแโใไ]/,"").slice(0,1))}</span>`;
-function lvApprList(p){const i=L.info,A=p&&p.approvers?p.approvers:["ขั้นที่ 1 · "+(i.lead||"หัวหน้าทีม")];
-  return A.map(a=>{const hr=/HR/.test(a),m=/^(ขั้นที่ \d+|หัวหน้าแผนก) · (.+)$/.exec(a);return {role:hr?"HR · รับทราบ / อนุมัติ":m?(m[1]==="ขั้นที่ 1"?"หัวหน้าทีม · อนุมัติ":m[1]==="ขั้นที่ 2"?"ผู้อนุมัติขั้นที่ 2":"หัวหน้าแผนก · อนุมัติ"):"หัวหน้าทีม · อนุมัติ",name:hr?"ฝ่ายบุคคล":m?m[2]:a,hr}})}
+const lvAv=(t,hr,id)=>`<span class="lv2-av${hr?" hr":""}"${id?` data-pav="${esc(id)}"`:""}>${hr&&!id?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg>':esc(String(t||"?").replace(/^(ขั้นที่ \d+|หัวหน้าแผนก) · /,"").replace(/^[เแโใไ]/,"").slice(0,1))}</span>`;
+/* สายอนุมัติ: ใช้ leaveInfo.appr (สายจริงของระบบ · 5 ธ.ค. 2569) · ไม่มี (ข้อมูลเก่าในเครื่อง) = ป้ายจาก previewLeave แบบเดิม */
+function lvApprList(p){const i=L.info,A=i.appr;
+  if(A&&A.steps){const nm=x=>x.name+(x.nick?" ("+x.nick+")":""),who=ps=>ps.length?nm(ps[0])+(ps.length>1?` และอีก ${ps.length-1} คน`:""):"";
+    const out=A.steps.map((s,k)=>({role:(s.hr?"HR":k?s.role:s.role==="หัวหน้าทีม"?"หัวหน้าทีม":s.role)+" · อนุมัติ",name:who(s.people)||(s.hr?"ฝ่ายบุคคล":s.role),id:(s.people[0]||{}).id||"",hr:!!s.hr,note:s.people.length>1?"ใครกดก่อนก็ได้":""}));
+    if(p&&p.need_hr&&!A.steps.some(s=>s.hr))out.push({role:"HR · "+(A.hr_role==="approve"?"อนุมัติ":"รับทราบ"),name:"ฝ่ายบุคคล",id:"",hr:true,note:"ลาเกิน "+A.hr_days+" วัน หรือประเภทการลาที่กำหนด"});
+    return out}
+  const B=p&&p.approvers?p.approvers:["ขั้นที่ 1 · "+(i.lead||"หัวหน้าทีม")];
+  return B.map(a=>{const hr=/HR/.test(a),m=/^(ขั้นที่ \d+|หัวหน้าแผนก) · (.+)$/.exec(a);return {role:hr?"HR · รับทราบ / อนุมัติ":m?(m[1]==="ขั้นที่ 1"?"หัวหน้าทีม · อนุมัติ":m[1]==="ขั้นที่ 2"?"ผู้อนุมัติขั้นที่ 2":"หัวหน้าแผนก · อนุมัติ"):"หัวหน้าทีม · อนุมัติ",name:hr?"ฝ่ายบุคคล":m?m[2]:a,hr,id:""}})}
 const LV_LINE_ROW=t=>`<div class="lv2-line">${LINE_IC}<span>${t}</span></div>`;
 function lvApprHtml(p){const S=lvApprList(p);let n=1;
   return `<div class="lv2-st"><span class="lv2-dot k">${n++}</span><div><small>ยื่นคำขอ</small><b>คุณ</b><span>ส่งแล้วแก้ไขหรือยกเลิกได้จนกว่าจะอนุมัติ</span></div></div>`+
-   S.map(s=>`<div class="lv2-st"><span class="lv2-dot ${s.hr?"g":"n"}">${n++}</span><div><small>${esc(s.role)}</small><span class="lv2-who">${lvAv(s.name,s.hr)}<b>${esc(s.name)}</b></span><span>${s.hr?"ตามเงื่อนไขของประเภทการลา":"อนุมัติ / ส่งกลับแก้ไข / ไม่อนุมัติ"}</span></div></div>`).join("")+
+   S.map(s=>`<div class="lv2-st"><span class="lv2-dot ${s.hr?"g":"n"}">${n++}</span><div><small>${esc(s.role)}</small><span class="lv2-who">${lvAv(s.name,s.hr,s.id)}<b>${esc(s.name)}</b></span><span>${esc(s.note||(s.hr?"ตามเงื่อนไขของประเภทการลา":"อนุมัติ / ส่งกลับแก้ไข / ไม่อนุมัติ"))}</span></div></div>`).join("")+
    `<div class="lv2-st last"><span class="lv2-dot ok">${ic("ok")}</span><div><small class="okt">เมื่ออนุมัติแล้ว</small>${LV_LINE_ROW("แจ้งผลถึงคุณทาง LINE ทันที")}<span>หักโควตา · อัปเดตตารางงานและการลงเวลาให้อัตโนมัติ</span></div></div>`}
 function lvQuotaHtml(t,p){if(!t||!t.id)return "";const n=x=>esc(String(+(+x||0).toFixed(1)));
   if(t.left==null)return `<div class="lv2-q"><div><small>สิทธิ์</small><b>ไม่จำกัด</b></div><div><small>ใช้ไปแล้ว</small><b>${n(t.used)}<i>วัน</i></b></div><div><small>รออนุมัติ</small><b class="o">${n(t.reserved)}<i>วัน</i></b></div></div>`;
@@ -65,7 +71,7 @@ function lvQuotaHtml(t,p){if(!t||!t.id)return "";const n=x=>esc(String(+(+x||0).
   return `<div class="lv2-q"><div><small>สิทธิ์ทั้งปี</small><b>${n(q)}<i>วัน</i></b></div><div><small>ใช้ไปแล้ว</small><b>${n(used)}<i>วัน</i></b></div><div><small>รออนุมัติ</small><b class="o">${n(res)}<i>วัน</i></b></div><div class="lft${low?" z":""}"><small>คงเหลือ</small><b>${n(left)}<i>วัน</i></b></div></div>
    ${q?`<div class="lv2-bar"><i class="u" style="width:${w(used)}%"></i><i class="r" style="width:${w(res)}%"></i><i class="q" style="width:${w(Math.min(req,Math.max(0,left)))}%"></i></div>
    <div class="lv2-lg"><span><i class="u"></i>ใช้แล้ว ${n(used)}</span>${res?`<span><i class="r"></i>รออนุมัติ ${n(res)}</span>`:""}${req?`<span><i class="q"></i>คำขอนี้ ${n(req)}</span>`:""}<span><i class="e"></i>${after!=null?"เหลือหลังยื่น "+n(Math.max(0,after)):"คงเหลือ "+n(Math.max(0,left))}</span></div>`:""}`}
-V.leave=()=>{const i=L.info;if(!i)return band("ขอลางาน")+loadingV();if(!L.f)newLeaveForm();const f=L.f,ds=fDays(f),t=i.types.find(x=>x.id===f.type_id)||{},jobs=ds.filter(x=>i.jobDays.find(j=>j.date===x.date)),cur=i.types.find(x=>x.id===f.type_id),p=L.pv&&f.a?L.pv:null;
+V.leave=()=>{const i=L.info;if(!i)return band("ขอลางาน")+loadingV();setTimeout(loadPav,0);if(!L.f)newLeaveForm();const f=L.f,ds=fDays(f),t=i.types.find(x=>x.id===f.type_id)||{},jobs=ds.filter(x=>i.jobDays.find(j=>j.date===x.date)),cur=i.types.find(x=>x.id===f.type_id),p=L.pv&&f.a?L.pv:null;
   const q=x=>x.left==null?"ไม่จำกัด":"เหลือ "+x.left+" วัน";
   return band(f.edit_id?"แก้ไขคำขอลา":"ยื่นคำขอลา")+`<form class="pad lv2" id="f" novalidate>
   ${f.edit_id?nt("c-blue","info","คำขอนี้ยังไม่ได้รับอนุมัติ แก้ไขได้ทันที หัวหน้าทีมจะเห็นป้าย “แก้ไขแล้ว”"):""}
@@ -89,16 +95,16 @@ function paintLeaveChecks(){const box=$("#lvchk"),p=L.pv,f=L.f,i=L.info;if(!box)
   const tt=$(".lv2-sum .big");if(tt)tt.textContent=p&&f.a&&p.total!=null?nd(p.total):"…";
   if(!p||!f.a){box.innerHTML="";return}
   box.innerHTML=(p.errors||[]).map(x=>nt("c-red","alert",esc(x))).join("")+(p.warns||[]).map(x=>nt("c-orange","alert",esc(x))).join("");
-  const ap=$("#lvappr");if(ap&&p.approvers)ap.innerHTML=lvApprHtml(p)}
+  const ap=$("#lvappr");if(ap&&p.approvers){ap.innerHTML=lvApprHtml(p);loadPav()}}
 document.addEventListener("input",e=>{if(e.target.id==="lr"){const n=$("#lr-n");if(n)n.textContent=e.target.value.length+" / 500";if(L.f&&L.f.a){L.f.reason=e.target.value;runPreview()}}});
-V.lvsum=()=>{const p=L.pv,f=L.f;if(!p)return band("ตรวจสอบคำขอลา")+`<div class="pad"><div class="empty">ไม่มีข้อมูล</div></div>`;
+V.lvsum=()=>{const p=L.pv,f=L.f;setTimeout(loadPav,0);if(!p)return band("ตรวจสอบคำขอลา")+`<div class="pad"><div class="empty">ไม่มีข้อมูล</div></div>`;
   const sub=f.substitute_id&&L.info.team.find(x=>x.id===f.substitute_id),nPh=f.ph?f.photos.length:f.oldFiles,S=lvApprList(p);
   return band("ตรวจสอบคำขอลา")+`<div class="pad lv2">
   <div class="fcard lv2-c"><div class="lv2-hd"><span class="lv2-tic">${ic("cal")}</span><div><b>${esc(p.type)}</b><span>${rangeTxt(p.days[0].date,p.days[p.days.length-1].date)}</span></div><div class="n"><b>${esc(String(p.total))}</b><span>วัน</span></div></div>
    <div>${p.days.map(x=>`<div class="kv"><span>${fD(x.date)}</span><b>${PART[x.part]}</b></div>`).join("")}<div class="kv"><span>ใช้สิทธิ์</span><b class="nv">${nd(p.total)}${p.left_after==null?" · ไม่จำกัด":" · เหลือหลังอนุมัติ "+nd(p.left_after)}</b></div></div></div>
   <div class="fcard lv2-c lv2-pairs"><div><small>เหตุผลการลา</small><span>${esc(f.reason)}</span></div><div><small>เลขที่เอกสาร</small><span class="${f.doc_no?"":"mut"}">${f.doc_no?esc(f.doc_no):"ไม่ได้ระบุ"}</span></div>${nPh?`<div><small>เอกสารแนบ ${nPh} รูป</small>${f.ph&&f.photos.length?`<div class="lv-att">${f.photos.map((d,k)=>`<div class="lv-th"><img src="${d}" alt="รูปแนบ ${k+1}"></div>`).join("")}</div>`:`<span>รูปเดิม ${nPh} รูป</span>`}</div>`:""}${p.jobs.length?`<div><small>ผู้รับงานแทนที่เสนอ</small><span>${sub?esc(sub.name):"ให้หัวหน้าทีมเลือก"}</span></div>`:""}</div>
   ${(p.warns||[]).map(x=>nt("c-orange","alert",esc(x))).join("")}
-  <div class="fcard lv2-c lv2-to"><small>ส่งถึง</small>${S.map(s=>`<div class="r2">${lvAv(s.name,s.hr)}<div><small>${esc(s.role)}</small><b>${esc(s.name)}</b></div></div>`).join("")}${LV_LINE_ROW("แจ้งผลทาง LINE เมื่อมีการอนุมัติหรือส่งกลับ")}</div>
+  <div class="fcard lv2-c lv2-to"><small>ส่งถึง</small>${S.map(s=>`<div class="r2">${lvAv(s.name,s.hr,s.id)}<div><small>${esc(s.role)}</small><b>${esc(s.name)}</b></div></div>`).join("")}${LV_LINE_ROW("แจ้งผลทาง LINE เมื่อมีการอนุมัติหรือส่งกลับ")}</div>
   <div class="fcard lv2-c" style="gap:10px"><small class="lv2-sm">เมื่อได้รับอนุมัติ ระบบจะ</small>${[er("cal","ตารางงาน: ทำเครื่องหมาย “ลา” "+rangeTxt(p.days[0].date,p.days[p.days.length-1].date)),...p.jobs.map(j=>er("swap",`งาน${esc(j.job)} ${fD(j.date)} → ${sub?"ย้ายให้ "+esc(sub.name)+" (หัวหน้าทีมยืนยัน)":"หัวหน้าทีมจัดคนแทน"}`)),...p.effects.map(x=>er("finger",esc(x)))].join("")}</div></div>
   <span class="spacer"></span><div class="foot"><button class="btn pri" data-lvsend>${f.edit_id?"บันทึกและส่งใหม่":"ส่งคำขอลา"}</button><button class="btn out lv2-bk" data-back>กลับไปแก้ไข</button></div>`};
 V.lvdone=()=>{const d=L.done||{};return `<div class="okv" style="background:#fff"><div class="c">${ic("ok")}</div><h2>${d.edit?"ส่งคำขอที่แก้ไขแล้ว":"ส่งคำขอลาเรียบร้อย"}</h2><span class="muted">${esc(d.req_no||"")}<br>รอหัวหน้าทีมอนุมัติ</span></div>
