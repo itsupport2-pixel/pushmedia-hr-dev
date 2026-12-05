@@ -83,7 +83,36 @@ html.standalone .screen{padding-top:env(safe-area-inset-top,0px);background:#fff
 .lnk-del{border:0;background:none;padding:0;margin-top:2px;align-self:flex-start;color:var(--red);font:inherit;font-size:13px;font-weight:600}
 /* การ์ดข้อมูลประจำวัน: เวลากะหลายช่วง (เช่น 08:30 - 12:00 - 13:00 - 17:30) ล้นใต้ปุ่ม › → ตัดบรรทัด (10 พ.ย. 2569) */
 .daily .r1>div:not(.dt){min-width:0;flex:1}.daily .shift{white-space:normal;line-height:1.35;overflow-wrap:anywhere}
-/* แผนที่ Google จุดลงเวลา หลังลงเวลาสำเร็จ (5 ธ.ค. 2569 ผู้ใช้ขอ · แสดงอย่างเดียว ไม่เกี่ยวกับการบันทึกเวลา) */
-.ck-map{margin-top:12px;height:190px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#EEF1EE}
-.ck-map iframe{width:100%;height:100%;border:0;display:block}
-.ck-mapl{display:block;text-align:right;font-size:12.5px;font-weight:600;color:var(--blue,#111);margin-top:6px;text-decoration:none}
+/* หน้าลงเวลาสำเร็จ จบในจอเดียว (5 ธ.ค. 2569 · Figma หน้า 82): แผนที่ยืดเต็มที่ว่าง จอเล็กแผนที่เตี้ยลงเอง · ปุ่มล่างไม่ถูกดัน */
+.ckd{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:12px 16px;background:#fff}
+.ckd-h{display:flex;align-items:center;gap:12px}
+.ckd-ok{width:48px;height:48px;border-radius:50%;background:#DCF5E5;color:#16A34A;display:grid;place-items:center;flex:none}
+.ckd-ok .i{width:26px;height:26px;stroke-width:2.4}
+.ckd-h>div{display:flex;flex-direction:column;min-width:0}
+.ckd-h b{font-size:19px;font-weight:700;line-height:1.3}
+.ckd-h span{font-size:13px;color:#6B7280}
+.ckd-t{display:flex;align-items:center;gap:12px;background:#F0FDF4;border-radius:16px;padding:10px 14px}
+.ckd-t .tm{display:flex;align-items:baseline;gap:4px}
+.ckd-t .tm b{font-size:28px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+.ckd-t .tm i{font-style:normal;font-size:12px;color:#6B7280}
+.ckd-t .dv{width:1px;height:34px;background:#BBF7D0;flex:none}
+.ckd-t .st{display:flex;flex-direction:column;min-width:0}
+.ckd-t .st b{font-size:15px;font-weight:700;color:#15803D}
+.ckd-t .st span{font-size:12.5px;font-weight:500}
+.ckd-map{position:relative;flex:1 1 0;min-height:150px;border-radius:18px;overflow:hidden;background:#F1F3F4;border:1px solid #ECEDEF}
+.ckd-map iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ckd-chip{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:6px;max-width:calc(100% - 24px);background:#fff;border-radius:99px;padding:6px 12px 6px 10px;font-size:12.5px;font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.15);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.ckd-chip .i{width:14px;height:14px;color:#1B3A6B;flex:none}
+.ckd-g{border:1px solid #ECEDEF;border-radius:16px;padding:4px 14px;flex:none}
+.ckd-g>div{padding:9px 0;border-bottom:1px solid #F0F1F3;display:flex;flex-direction:column;min-width:0}
+.ckd-g>div:last-child{border-bottom:0}
+.ckd-g>div.r2{flex-direction:row;gap:12px}
+.ckd-g>div.r2>div{flex:1;display:flex;flex-direction:column;min-width:0}
+.ckd-g small{font-size:11.5px;color:#8A9099}
+.ckd-g b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ckd-g b.o{color:#C2410C}
+.ckd.w .ckd-ok{background:#FFF4E8;color:#EA580C}
+.ckd.w .ckd-t{background:#FFF7ED}
+.ckd.w .ckd-t .dv{background:#FED7AA}
+.ckd.w .ckd-t .st b{color:#C2410C}
+.ckd .note{flex:none}
