@@ -116,3 +116,5 @@ html.standalone .screen{padding-top:env(safe-area-inset-top,0px);background:#fff
 .ckd.w .ckd-t .dv{background:#FED7AA}
 .ckd.w .ckd-t .st b{color:#C2410C}
 .ckd .note{flex:none}
+.ckd .ckd-ok svg.i{color:#16A34A;stroke:#16A34A;width:26px;height:26px;stroke-width:2.4}
+.ckd.w .ckd-ok svg.i{color:#EA580C;stroke:#EA580C}
