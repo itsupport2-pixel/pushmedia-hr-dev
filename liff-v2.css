@@ -83,3 +83,7 @@ html.standalone .screen{padding-top:env(safe-area-inset-top,0px);background:#fff
 .lnk-del{border:0;background:none;padding:0;margin-top:2px;align-self:flex-start;color:var(--red);font:inherit;font-size:13px;font-weight:600}
 /* การ์ดข้อมูลประจำวัน: เวลากะหลายช่วง (เช่น 08:30 - 12:00 - 13:00 - 17:30) ล้นใต้ปุ่ม › → ตัดบรรทัด (10 พ.ย. 2569) */
 .daily .r1>div:not(.dt){min-width:0;flex:1}.daily .shift{white-space:normal;line-height:1.35;overflow-wrap:anywhere}
+/* แผนที่ Google จุดลงเวลา หลังลงเวลาสำเร็จ (5 ธ.ค. 2569 ผู้ใช้ขอ · แสดงอย่างเดียว ไม่เกี่ยวกับการบันทึกเวลา) */
+.ck-map{margin-top:12px;height:190px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#EEF1EE}
+.ck-map iframe{width:100%;height:100%;border:0;display:block}
+.ck-mapl{display:block;text-align:right;font-size:12.5px;font-weight:600;color:var(--blue,#111);margin-top:6px;text-decoration:none}
