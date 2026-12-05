@@ -9,7 +9,7 @@ function msPrev(){var t=dIso(new Date()),d=new Date(+t.slice(0,4),+t.slice(5,7)-
 var MS_LS={sent:['g','ส่งแล้ว'],skipped_dev:['m','dev ไม่ส่งจริง'],skipped:['m','ยังไม่ตั้ง LINE'],no_line:['m','ไม่ได้เชื่อม LINE'],excluded:['m','ไม่ส่ง'],error:['r','ส่งไม่สำเร็จ'],off:['m','ปิดอยู่']};
 var MS_XS={'':['o','ยังไม่ชี้แจง'],wait:['b','ชี้แจงแล้ว · รอหัวหน้า'],lead_ok:['b','รอ HR'],done:['g','รับทราบแล้ว'],info:['o','ขอข้อมูลเพิ่ม']};
 function msTag(k,t){return '<span class="tg2 '+k+'">'+esc(t)+'</span>'}
-function msWho(x){return '<div class="who"><span class="a">'+esc(String(x.name||'?').replace(/^[เแโใไ]/,'').slice(0,1))+'</span><span><b>'+esc(x.name)+'</b><small>'+esc(x.code+' · '+(x.team||x.dept||''))+'</small></span></div>'}
+function msWho(x){return '<div class="who">'+(x.employee_id?av({id:x.employee_id,first_name:String(x.name||'?').replace(/^[เแโใไ]/,''),last_name:''},32):'<span class="a">'+esc(String(x.name||'?').replace(/^[เแโใไ]/,'').slice(0,1))+'</span>')+'<span><b>'+esc(x.name)+'</b><small>'+esc(x.code+' · '+(x.team||x.dept||''))+'</small></span></div>'}
 
 /* ── รายงาน › สรุปรายเดือน ── */
 function vMs(){A.msYm=A.msYm||msPrev();var ms=[],c=msPrev();for(var k=0;k<12;k++){var d=new Date(+c.slice(0,4),+c.slice(5,7)-1-k,1);ms.push(d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2))}
