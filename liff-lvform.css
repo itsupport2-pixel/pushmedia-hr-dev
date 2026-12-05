@@ -1,0 +1,97 @@
+/* ฟอร์มขอลาแบบใหม่ (5 ธ.ค. 2569 · Figma หน้า 81) · ใช้เฉพาะใต้ .lv2 (ฟอร์มขอลา + หน้าตรวจสอบคำขอลา) ไม่กระทบหน้าอื่น */
+.lv2{--nv:#1B3A6B;--nv-s:#EEF2F8;gap:14px}
+.lv2 .lv-step .n{background:var(--nv);border-radius:8px;width:26px;height:26px}
+.lv2 .lv-step b{font-size:17px}
+.lv2 .lv2-c{border-radius:18px;padding:16px;gap:14px}
+.lv2 .lv2-sel{flex-direction:row;align-items:center;gap:12px;background:#F6F7F9;border-radius:14px;padding:8px 10px}
+.lv2 .lv2-sel select{flex:1;border:0;background:transparent;height:42px;min-height:42px;font-size:16px;font-weight:600;padding:0 4px}
+.lv2 .lv2-tic{width:36px;height:36px;border-radius:10px;background:#E8F0FE;color:#2563EB;display:grid;place-items:center;flex:none}
+.lv2 .lv2-tic .i{width:18px;height:18px}
+.lv2-q{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.lv2-q>div{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:12px;min-width:0}
+.lv2-q small{font-size:12px;color:#8A9099;white-space:nowrap}
+.lv2-q b{font-size:22px;font-weight:700;line-height:1.15;white-space:nowrap}
+.lv2-q b i{font-style:normal;font-size:12px;font-weight:500;color:#8A9099;margin-left:3px}
+.lv2-q b.o{color:#C2410C}
+.lv2-q .lft{background:var(--nv-s)}
+.lv2-q .lft small,.lv2-q .lft b,.lv2-q .lft b i{color:var(--nv)}
+.lv2-q .lft.z{background:#FEF2F2}
+.lv2-q .lft.z small,.lv2-q .lft.z b,.lv2-q .lft.z b i{color:#B91C1C}
+.lv2-bar{height:8px;border-radius:4px;background:#E5E7EB;display:flex;gap:2px;overflow:hidden;margin-top:12px}
+.lv2-bar i{display:block;height:100%}
+.lv2-bar .u{background:#141414}.lv2-bar .r{background:#EA580C}.lv2-bar .q{background:#2563EB}
+.lv2-lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:#555;margin-top:8px}
+.lv2-lg span{display:flex;align-items:center;gap:6px}
+.lv2-lg i{width:8px;height:8px;border-radius:50%;display:block}
+.lv2-lg .u{background:#141414}.lv2-lg .r{background:#EA580C}.lv2-lg .q{background:#2563EB}.lv2-lg .e{background:#E5E7EB}
+.lv2 .lv2-calc{padding:12px 10px 14px}
+.lv2 .lv2-calc .cal{box-shadow:none;padding:0}
+.lv2 .cd.rs b{background:var(--nv);color:#fff;border-radius:0;width:100%}
+.lv2 .cd.edge b{background:var(--nv);color:#fff}
+.lv2 .cd.rs.off b{background:#E6ECF5;color:#8A9AB5;text-decoration:none}
+.lv2 .sumc.lv2-sum{background:#F6F7F9;color:#141414;border-radius:14px;padding:12px 14px;gap:6px;margin:4px 2px 0}
+.lv2-s3{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+.lv2-s3 small{display:block;font-size:11.5px;color:#8A9099}
+.lv2-s3 b{font-size:14px;font-weight:700}
+.lv2-s3 .tt{text-align:right}
+.lv2 .lv2-sum .big{font-size:20px;font-weight:700;color:var(--nv);line-height:1.2}
+.lv2 .lv2-sum .dl{background:transparent;box-shadow:none;padding:0}
+.lv2 .lv2-sum .dr{flex-direction:row;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:0;gap:8px}
+.lv2 .lv2-sum .dr .t b{font-size:13.5px;min-width:0}
+.lv2 .lv2-sum .seg{background:#E9EAEE;border-radius:10px;padding:3px;gap:2px;flex:none}
+.lv2 .lv2-sum .seg button{font-size:12px;padding:4px 10px;min-height:28px;border-radius:8px}
+.lv2-note{font-size:11.5px;color:#6B7280}
+.lv2 #lvchk:empty{display:none}
+.lv2 .fl>span em.rq{font-style:normal;font-size:11.5px;color:#B91C1C;font-weight:600;margin-left:4px}
+.lv2 .fl>span em.op,.lv2 .lv2-ah em.op{font-style:normal;font-size:11.5px;color:#9CA3AF;font-weight:500;margin-left:4px}
+.lv2-cnt{display:block;text-align:right;font-size:11px;color:#A3A8B0;margin-top:4px}
+.lv2 .lv2-ah{display:flex;align-items:center}
+.lv2 .lv2-ah b{margin-left:auto;font-size:12px;color:var(--nv);font-weight:600}
+.lv2 .lv-th{width:96px;height:96px;border-radius:12px}
+.lv2 .lv-th button{width:24px;height:24px;border-radius:50%;background:#141414;color:#fff}
+.lv2-appr{gap:0!important}
+.lv2-st{display:flex;gap:12px;position:relative;padding-bottom:14px}
+.lv2-st:not(.last)::before{content:"";position:absolute;left:13px;top:30px;bottom:2px;width:2px;background:#E2E4E9}
+.lv2-st.last{padding-bottom:0}
+.lv2-dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700;flex:none}
+.lv2-dot.k{background:#141414}.lv2-dot.n{background:var(--nv)}.lv2-dot.g{background:#6B7280}.lv2-dot.ok{background:#16A34A}
+.lv2-dot .i{width:14px;height:14px;stroke-width:3}
+.lv2-st>div{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.lv2-st small{font-size:12px;color:#8A9099}
+.lv2-st small.okt{color:#15803D;font-weight:600;font-size:13px}
+.lv2-st b{font-size:15px;font-weight:700}
+.lv2-st>div>span:not(.lv2-who){font-size:12px;color:#6B7280}
+.lv2-who{display:flex;align-items:center;gap:8px;padding:2px 0}
+.lv2-av{width:26px;height:26px;border-radius:50%;background:#E6ECF5;color:var(--nv,#1B3A6B);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.lv2-av.hr{background:#F1F2F4;color:#4B5563}
+.lv2-av svg{width:14px;height:14px}
+.lv2-line{display:flex;align-items:center;gap:10px;background:#F0FDF4;color:#15803D;font-weight:600;font-size:13.5px;border-radius:12px;padding:8px 12px 8px 10px;margin:4px 0}
+.lv2-line .lv-lic{width:22px;height:22px;flex:none;display:block}
+.lv2-hd{display:flex;align-items:center;gap:12px}
+.lv2-hd .lv2-tic{width:44px;height:44px;border-radius:12px;background:var(--nv-s);color:var(--nv)}
+.lv2-hd>div:nth-child(2){flex:1;display:flex;flex-direction:column}
+.lv2-hd>div:nth-child(2) b{font-size:17px}
+.lv2-hd>div:nth-child(2) span{font-size:13px;color:#6B7280}
+.lv2-hd .n{display:flex;flex-direction:column;align-items:flex-end}
+.lv2-hd .n b{font-size:24px;color:var(--nv);line-height:1.1}
+.lv2-hd .n span{font-size:11.5px;color:#6B7280}
+.lv2 .kv{padding:10px 0;font-size:14px}
+.lv2 .kv span{flex:1}
+.lv2 .kv b.nv{color:var(--nv)}
+.lv2-pairs>div{display:flex;flex-direction:column;gap:4px}
+.lv2-pairs small,.lv2-to>small,.lv2-sm{font-size:12.5px;color:#8A9099;font-weight:500}
+.lv2-pairs span{font-size:14.5px}
+.lv2-pairs span.mut{color:#9CA3AF}
+.lv2-pairs .lv-th{width:64px;height:64px}
+.lv2-to{gap:10px!important}
+.lv2-to .r2{display:flex;align-items:center;gap:12px}
+.lv2-to .r2 .lv2-av{width:34px;height:34px;font-size:14px}
+.lv2-to .r2 div{display:flex;flex-direction:column}
+.lv2-to .r2 small{font-size:12px;color:#8A9099}
+.lv2-to .r2 b{font-size:14px}
+.foot .lv2-bk{border:0;color:#1B3A6B;font-weight:600}
+.lv2 .kv span{flex:0 0 auto}.lv2 .kv b{flex:1;text-align:right}
+.lv2 .fl .lv2-cnt{font-weight:400;font-size:11px;color:#A3A8B0}
+.lv2 .fl>.cap,.lv2 .fl .cap{font-weight:400;font-size:12px;color:#6B7280;line-height:1.5}
+.lv2 .cd.edge b{border-radius:10px}
+.lv2 .foot .lv2-bk,.foot .lv2-bk{box-shadow:none;background:transparent}
