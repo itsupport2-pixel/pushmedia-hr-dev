@@ -7527,7 +7527,7 @@ function renderPlannerList() {
           DB.leaves = res[1];
           try { sessionStorage.setItem('lv_month_' + _weekMonth, JSON.stringify(res[1])); } catch(_){}
         }
-        renderPlannerTeamList();
+        renderPlanner();   /* 6 ธ.ค. 2569: เดิมเรียกมุมมองรายชื่อทีม → มุมมองรายการสลับเป็นรายชื่อทีมเองเมื่อสัปดาห์เริ่มเดือนก่อน (เช่น 30 พ.ย. – 6 ธ.ค.) */
       }).catch(function(){});
     }
   }
