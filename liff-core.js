@@ -37,9 +37,12 @@ function backupClock(kind,p,note,shift){return lineTok().then(t=>fetch(CFG.backu
   .then(r=>r.text()).then(x=>{let j;try{j=JSON.parse(x)}catch(e){throw new Error("ระบบสำรองไม่ตอบ กรุณาลองใหม่")}if(!j.ok)throw new Error(j.error);return j.r})}
 /* ระบบหลักขัดข้อง + ยังไม่มีข้อมูลวันนี้ → ใช้จุดลงเวลา/กะที่จำไว้ล่าสุด เพื่อให้หน้าลงเวลาเปิดได้ */
 function outageToday(){const c=LS.get("today"),t=c&&c.t;if(!t)return null;S.down=1;return Object.assign({},t,{records:[],shift:t.shift?Object.assign({},t.shift,{open:null}):null})}
-const api=(fn,...a)=>call(fn,S.tok,...a).catch(e=>{if(VA&&/SESSION_EXPIRED/.test(e.message)){toast("หมดเวลาดูในมุมมอง (30 นาที) · ปิดหน้าต่างแล้วเปิดใหม่");throw e}if(/SESSION_EXPIRED/.test(e.message)){if(!S.relog){S.relog=1;setTok(null);if(typeof isHomeCtx==="function"&&isHomeCtx())homeStart();else startLine();}throw new Error(RELOG_MSG)}throw e});
-/* 6 ธ.ค. 2569 ผู้ใช้: ไม่ให้เห็นคำว่า SESSION_EXPIRED · ระบบเข้าสู่ระบบใหม่เองอยู่แล้ว (startLine/homeStart → boot วาดหน้าใหม่) · คำขอที่ค้างพร้อมกันได้ข้อความนี้แทน และ toast ไม่แสดง */
-const RELOG_MSG="กำลังเข้าสู่ระบบใหม่…";
+const api=(fn,...a)=>call(fn,S.tok,...a).catch(e=>{if(VA&&/SESSION_EXPIRED/.test(e.message)){toast("หมดเวลาดูในมุมมอง (30 นาที) · ปิดหน้าต่างแล้วเปิดใหม่");throw e}if(/SESSION_EXPIRED/.test(e.message))return relogRetry(fn,a);throw e});
+/* 6 ธ.ค. 2569 ผู้ใช้: ไม่แสดง SESSION_EXPIRED และไม่แสดง "กำลังเข้าสู่ระบบใหม่" · เข้าสู่ระบบใหม่เงียบ ๆ ครั้งเดียว (S.relog) แล้วส่งคำขอเดิมซ้ำด้วยโทเคนใหม่ → หน้าจอได้ผลจริง
+ * ปลอดภัยกับคำสั่งบันทึก: SESSION_EXPIRED ถูกปฏิเสธที่ตรวจโทเคน (Auth.js) ก่อนทำงาน คำขอแรกจึงยังไม่ได้บันทึกอะไร · ส่งซ้ำครั้งเดียว · เข้าสู่ระบบใหม่ไม่ได้ใน 20 วิ = แจ้งให้เปิดแอปใหม่ */
+const RELOG_MSG="เข้าสู่ระบบไม่สำเร็จ · ปิดแล้วเปิดแอปใหม่";
+function relogRetry(fn,a){if(!S.relog){S.relog=1;setTok(null);if(typeof isHomeCtx==="function"&&isHomeCtx())homeStart();else startLine();}
+  return new Promise((ok,no)=>{const t0=Date.now(),tick=()=>{if(S.tok&&!S.relog)return call(fn,S.tok,...a).then(ok,e=>no(/SESSION_EXPIRED/.test(e&&e.message)?new Error(RELOG_MSG):e));if(Date.now()-t0>20000)return no(new Error(RELOG_MSG));setTimeout(tick,250)};setTimeout(tick,250)})}
 
 const S={tab:"home",stack:[],tok:null,idt:null,invite:Q.get("invite")||"",me:null,today:null,month:null,pos:null,opt:0,last:null,wym:null,ptab:0};
 const TITLE={home:"หน้าหลัก",notif:"การแจ้งเตือน",assets:"ทรัพย์สินของฉัน",areg:"ลงทะเบียนทรัพย์สิน",ahist:"ประวัติคำขอ",adet:"รายละเอียดทรัพย์สิน",acheck:"รอบตรวจสอบ",acdo:"ตรวจทรัพย์สิน",mjob:"รายละเอียดงาน",mreq:"ขอใช้เมสเซนเจอร์",mmine:"งานที่ฉันขอ",clock:"ลงเวลาการทำงาน",done:"ลงเวลาการทำงาน",devwait:"ลงเวลาการทำงาน",worktime:"เวลาการทำงาน",profile:"ข้อมูลพนักงาน",pedit:"แก้ไขข้อมูลส่วนตัว",paddr:"แก้ไขที่อยู่",tredit:"การฝึกอบรม",sched:"ตารางงาน",req:"เอกสาร",leave:"ยื่นเอกสาร",lvsum:"ยื่นเอกสาร",lvdone:"ยื่นเอกสาร",lvdetail:"คำขอลา",slip:"สลิปเงินเดือน",slipd:"สลิปเงินเดือน",approve:"อนุมัติเอกสาร",apdetail:"อนุมัติเอกสาร",quota:"โควตาการลา",myreqs:"เอกสารของฉัน"};
