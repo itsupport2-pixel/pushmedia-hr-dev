@@ -34,7 +34,7 @@ function onEnter(){const n=cur();if(n==="notif")nfLoad();if(n==="homeapp"&&typeo
   if(["quota","myreqs","lvdone"].includes(n))loadLeave(true).then(()=>{if(cur().split(":")[0]===n)repaint()}).catch(e=>toast(e.message));
   if(n==="approve")loadAps();
 }
-function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;$("#screen").appendChild(t);setTimeout(()=>t.remove(),2300)}
+function toast(m){if(m===RELOG_MSG||/SESSION_EXPIRED/.test(String(m)))return;const t=document.createElement("div");t.className="toast";t.textContent=m;$("#screen").appendChild(t);setTimeout(()=>t.remove(),2300)}
 function drawer(open){const o=$("#ov");if(!open){o.innerHTML="";return}$("#screen").style.setProperty("--top","0px");
   const lead=L.info&&L.info.isLead||S.me&&["lead","manager","hr","exec","admin"].includes(S.me.role);const n0=cur().split(":")[0],here=S.stack.length?(n0==="clock"?"clock":"go:"+n0):"tab:"+S.tab;   // 6 พ.ย. 2569: ไฮไลต์ตามหน้าที่อยู่จริง · ไอคอนตรงกับเมนูลัด/แถบล่าง
   const M=[["หน้าหลัก","home","tab:home"],["ข้อมูลพนักงาน","user","go:profile"],["เวลาการทำงาน","clock","go:worktime"],["ตารางงาน","cal","tab:sched"],["ลงเวลาการทำงาน","finger","clock"],["ยื่นเอกสาร","doc","tab:req"],["ทรัพย์สินของฉัน","board","go:assets"],["เอกสารของฉัน","docOk","go:myreqs"],...(lead?[["อนุมัติเอกสาร","ok","go:approve"]]:[]),["โควตาการลา","userClock","go:quota"],["สลิปเงินเดือน","cash",L.info&&L.info.slip?"go:slip":"slipsoon"],["การแจ้งเตือน","bell","go:notif"],...(typeof isHomeCtx==="function"&&!isHomeCtx()&&!(S.pub&&S.pub.home===false)?[["ใช้บนหน้าจอโฮม","phone","go:homeapp"]]:[])];
