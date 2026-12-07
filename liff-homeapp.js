@@ -71,7 +71,7 @@ V.homeok=()=>{const id=cur().split(":")[1]||"",r=S.homeReq&&S.homeReq.id===id?S.
    <div class="cap" style="padding:0 4px">ถ้าไม่ได้ขอเอง กด "ไม่ใช่ฉัน" · ลบเครื่องที่อนุญาตไว้ได้ที่ เมนู › ใช้บนหน้าจอโฮม</div></div>`};
 function homeOkEnter(act){const id=cur().split(":")[1]||"";api("homeReqInfo",id).then(r=>{S.homeReq=r;if(cur().split(":")[0]==="homeok")repaint();
   if(act&&r.status==="wait"){if(act==="ok")homeDecide(id,true);else if(act==="no")homeDecide(id,false)}}).catch(e=>toast(e.message))}
-function homeDecide(id,ok){api("homeApprove",id,ok).then(r=>{S.homeReq=Object.assign({},S.homeReq,{status:r.status==="ok"?"ok":"no"});repaint();toast(ok?"อนุญาตแล้ว · กลับไปที่เครื่องนั้นได้เลย":"ปฏิเสธคำขอแล้ว")}).catch(e=>toast(e.message))}
+function homeDecide(id,ok){api("homeApprove",id,ok,ok&&typeof devInfo==="function"?devInfo():null).then(r=>{S.homeReq=Object.assign({},S.homeReq,{status:r.status==="ok"?"ok":"no"});repaint();toast(ok?"อนุญาตแล้ว · กลับไปที่เครื่องนั้นได้เลย":"ปฏิเสธคำขอแล้ว")}).catch(e=>toast(e.message))}
 function homeAppEnter(){api("homeDevices").then(r=>{S.home=Object.assign(S.home||{},{devices:r.list,on:r.on});if(cur()==="homeapp")repaint()}).catch(e=>toast(e.message))}
 document.addEventListener("click",e=>{const t=e.target.closest("#ha-cp,[data-harm],#hok-ok,#hok-no");if(!t)return;
   if(t.id==="hok-ok"||t.id==="hok-no"){t.disabled=true;homeDecide(cur().split(":")[1]||"",t.id==="hok-ok");return}
