@@ -105,6 +105,10 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-cbstart],[
     t.disabled=true;
     const gb=$("#cbx-go");if(gb)gb.disabled=true;api("cbPost",a).then(r=>{S.cb.ntext="";S.cb.ncat="";S.cb.naud="";S.cb.ups=[];S.cb.dirty=true;toast(CB.annDone(r.notified));S.stack.pop();go("cbp:"+r.id);cbOpen(r.id);cbBootLoad(true)}).catch(x=>{t.disabled=false;toast(x.message)});return}
 });
+/* 8 ธ.ค. 2569 ผู้ใช้: วางรูปจากคลิปบอร์ด (Ctrl/⌘+V · LINE บนคอม) ในช่องโพสต์/ความคิดเห็น · ขั้นตอนเดียวกับปุ่มแนบรูป */
+document.addEventListener("paste",e=>{const t=e.target;if(!t||!(t.id==="cbx-txt"||t.id==="cbct"))return;const cd=e.clipboardData;if(!cd)return;
+  const imgs=[...(cd.files||[])].filter(f=>/^image\//.test(f.type));if(!imgs.length&&cd.items)[...cd.items].forEach(it=>{if(it.kind==="file"&&/^image\//.test(it.type)){const f=it.getAsFile();if(f)imgs.push(f)}});
+  if(!imgs.length)return;e.preventDefault();if(cbMe().ro)return toast(CB.RO);cbAddFiles({files:imgs,value:"",closest:sel=>t.closest(sel)})});
 document.addEventListener("change",e=>{const t=e.target;if(t.hasAttribute&&t.hasAttribute("data-cbfile")){if(cbMe().ro){t.value="";return toast(CB.RO)}cbAddFiles(t);return}if(t.id==="cbx-cat"){S.cb.ncat=t.value;CB.annSync(S.cb.b.cats)}if(t.id==="cbx-aud"){S.cb.naud=t.value;CB.annSync(S.cb.b.cats)}});
 document.addEventListener("input",e=>{const t=e.target;if(t.id==="cbx-txt"){S.cb.ntext=t.value;cbSendState()}if(t.id==="cbct"){cbSendState();t.style.height="auto";t.style.height=Math.min(120,t.scrollHeight)+"px"}if(t.id==="cbtag-q")cbTagSearch(t.value)});
 

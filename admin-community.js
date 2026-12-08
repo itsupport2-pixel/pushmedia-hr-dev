@@ -117,6 +117,12 @@ function cbClick(e){if(A.view!=='cb'&&!$('.cba-mw')&&!$('.cba-pop'))return;var t
   if(d.cbtagp){CB.insert($('#cbx-txt'),'@'+d.cbtagp+' ');cbPopClose();return}}
 document.addEventListener('click',cbClick);
 document.addEventListener('input',function(e){var t=e.target;if(t.id==='cbct'||t.id==='cbx-txt'){cbSendState();if(t.id==='cbct'){t.style.height='auto';t.style.height=Math.min(140,t.scrollHeight)+'px'}}if(t.id==='cbtag-q')cbTagSearch(t.value)});
+/* 8 ธ.ค. 2569 ผู้ใช้: คัดลอกรูปมาวาง (Ctrl/⌘+V) ในช่องสร้างโพสต์ / ช่องความคิดเห็นได้ · ใช้ขั้นตอนเดียวกับปุ่มแนบรูป (ย่อรูป · จำนวนสูงสุดเท่าเดิม) · ข้อความที่วางยังวางได้ตามปกติ */
+document.addEventListener('paste',function(e){var t=e.target;if(!t||!(t.id==='cbx-txt'||t.id==='cbct'))return;var cd=e.clipboardData;if(!cd)return;
+  var imgs=Array.prototype.slice.call(cd.files||[]).filter(function(f){return /^image\//.test(f.type)});
+  if(!imgs.length&&cd.items)Array.prototype.forEach.call(cd.items,function(it){if(it.kind==='file'&&/^image\//.test(it.type)){var f=it.getAsFile();if(f)imgs.push(f)}});
+  if(!imgs.length)return;e.preventDefault();if(cbMe().ro)return toast(CB.RO,1);
+  cbAddFiles({files:imgs,value:'',closest:function(sel){return t.closest(sel)}})});
 document.addEventListener('change',function(e){if(e.target.hasAttribute&&e.target.hasAttribute('data-cbfile')){if(cbMe().ro){e.target.value='';return toast(CB.RO,1)}cbAddFiles(e.target)}});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){if($('.cba-pop'))return cbPopClose();if(A.cbMenu){A.cbMenu=null;return cbRedraw()}if($('.cba-mw')&&!$('#cbx-txt').value.trim())cbComposeClose()}
   if(e.key==='Enter'&&!e.shiftKey&&e.target.id==='cbct'&&!e.isComposing){e.preventDefault();var s=$('[data-cbsend]');if(s&&!s.disabled)s.click()}});
