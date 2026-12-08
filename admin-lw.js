@@ -47,27 +47,48 @@ function lwRulesBind(){var S=lwS();if(!S.d)return;if($('#lw-add'))$('#lw-add').o
 /* ── Workflow › กล่อง "เริ่มเมื่อ" ของสรุปการลา 3 เรื่อง (8 ธ.ค. 2569 ผู้ใช้: ทำเป็น Workflow แบบสรุปประจำเดือน) · ค่าเก็บใน cfg ของกล่องเริ่มเมื่อ · ผู้รับ/ช่องทางอยู่ในกล่องส่งแจ้งเตือน ── */
 var LGW_T={leave_week:'week',leave_today:'day',leave_close:'close'};
 function wfnLgLoad(){if(A.lgOpt||A.lgOptBusy)return;A.lgOptBusy=1;aCall('lgReport',{}).then(function(d){A.lgOpt={depts:d.depts||[],types:d.types||[]};A.lgOptBusy=0;if(typeof WE!=='undefined'&&WE&&WE.sel&&$('#wfe-i'))wfInsp()}).catch(function(e){A.lgOptBusy=0;toast(e.message,1)})}
+function lgwRoundL(r){var d=(r.days||[]).map(Number),wk=[1,2,3,4,5];return (d.length===5&&wk.every(function(x){return d.indexOf(x)>=0})?'จ.–ศ.':[1,2,3,4,5,6,0].filter(function(x){return d.indexOf(x)>=0}).map(function(x){return LW_DOW[x]}).join(' '))+' '+(r.time||'08:00')+(r.range==='next'?' · สัปดาห์หน้า':'')}
 function wfnLgTrig(c){var o=A.lgOpt;if(!o){wfnLgLoad();return SK('g','กำลังโหลดแผนกและประเภทลา…')}
-  var k=LGW_T[c.event],def=k==='week'?[1]:k==='close'?[5]:[1,2,3,4,5],days=(c.days&&c.days.length?c.days:def).map(String),has=function(L,v){return (L||[]).map(String).indexOf(String(v))>=0};
-  var cb=function(name,L,sel){return '<div class="lw-cbs">'+L.map(function(x){return '<label><input type="checkbox" data-lgf="'+name+'" value="'+esc(String(x.id))+'"'+(has(sel,x.id)?' checked':'')+'> '+esc(x.name)+'</label>'}).join('')+'</div>'};
+  var k=LGW_T[c.event],has=function(L,v){return (L||[]).map(String).indexOf(String(v))>=0};
+  if(!(c.rounds||[]).length)c.rounds=[{days:c.days&&c.days.length?c.days:(k==='week'?[1]:k==='close'?[5]:[1,2,3,4,5]),time:c.time||(k==='close'?'17:00':'08:00'),range:c.range||'this'}];
+  var cb=function(name,L,sel,ri){return '<div class="lw-cbs">'+L.map(function(x){return '<label><input type="checkbox" data-lgf="'+name+'"'+(ri!=null?' data-ri="'+ri+'"':'')+' value="'+esc(String(x.id))+'"'+(has(sel,x.id)?' checked':'')+'> '+esc(x.name)+'</label>'}).join('')+'</div>'};
   var chk=function(id,on,l){return '<label class="lw-chk"><input type="checkbox" data-lgb="'+id+'"'+(on?' checked':'')+'><span>'+l+'</span></label>'};
+  var dows=[1,2,3,4,5,6,0].map(function(x){return {id:x,name:LW_DOW[x]}});
+  /* 8 ธ.ค. 2569 ผู้ใช้: แต่ละรอบ = ทางของตัวเองในกล่องเริ่มเมื่อ (จ. 08:00 → กล่องหนึ่ง · ศ. 08:00 → อีกกล่อง) */
+  var rounds='<div class="lgw-rs">'+c.rounds.map(function(r,i){return '<div class="lgw-r"><div class="lgw-rh"><b>รอบที่ '+(i+1)+'</b><span class="faint">'+esc(lgwRoundL(r))+'</span><span class="sp"></span>'+(c.rounds.length>1?'<button type="button" class="lnk bad" data-lgrdel="'+i+'">ลบรอบ</button>':'')+'</div>'+
+      cb('days',dows,(r.days||[]).map(String),i)+'<div class="lgw-rt"><label class="f"><span>เวลา</span><input type="time" data-lgrv="time" data-ri="'+i+'" value="'+esc(r.time||'08:00')+'"></label>'+
+      (k==='week'?'<label class="f"><span>ช่วงที่สรุป</span><select data-lgrv="range" data-ri="'+i+'"><option value="this"'+(r.range!=='next'?' selected':'')+'>สัปดาห์นี้</option><option value="next"'+(r.range==='next'?' selected':'')+'>สัปดาห์หน้า</option></select></label>':'')+'</div></div>'}).join('')+
+    (c.rounds.length<7?'<button type="button" class="btn sm" id="lgw-radd">+ เพิ่มรอบ</button>':'')+'</div>';
   var wait=c.wait!==false,empty=c.empty===true,note=c.note!==false;
-  return '<div class="lgw-t">'+
-    '<div class="f"><span>วันที่ส่ง</span>'+cb('days',[1,2,3,4,5,6,0].map(function(x){return {id:x,name:LW_DOW[x]}}),days)+'</div>'+
-    '<label class="f"><span>เวลา</span><input type="time" data-lgv="time" value="'+esc(c.time||(k==='close'?'17:00':'08:00'))+'"></label>'+
-    (k==='week'?'<label class="f"><span>ช่วงที่สรุป</span><select data-lgv="range"><option value="this"'+(c.range!=='next'?' selected':'')+'>สัปดาห์นี้</option><option value="next"'+(c.range==='next'?' selected':'')+'>สัปดาห์หน้า</option></select></label>':'')+
-    '<div class="f"><span>แผนกที่รวม <small class="faint">(ไม่เลือก = ทุกแผนก)</small></span>'+cb('depts',o.depts,c.depts||[])+'</div>'+
+  return '<div class="lgw-t"><div class="f"><span>รอบที่ส่ง <small class="faint">(1 รอบ = 1 ทางออก · ต่อกล่องส่งแจ้งเตือนของรอบนั้น)</small></span>'+rounds+'</div>'+
+    '<div class="f"><span>แผนกที่รวม <small class="faint">(ไม่เลือก = ทุกแผนก · ใช้ทุกรอบ)</small></span>'+cb('depts',o.depts,c.depts||[])+'</div>'+
     '<div class="f"><span>ประเภทลาที่รวม <small class="faint">(ไม่เลือก = ทุกประเภท)</small></span>'+cb('types',o.types,c.types||[])+'</div>'+
     '<label class="f"><span>จัดรายชื่อในการ์ด</span><select data-lgv="layout"><option value="dept"'+(c.layout!=='day'?' selected':'')+'>แยกตามแผนก (1 แถวต่อคน)</option><option value="day"'+(c.layout==='day'?' selected':'')+'>แยกตามวัน</option></select></label>'+
     chk('wait',wait,'รวมรายการรออนุมัติ (มีป้าย รออนุมัติ)')+chk('note',note,'แสดงหมายเหตุที่พนักงานเขียนในใบลา')+chk('empty',empty,'ไม่มีใครลาก็ส่งการ์ด "ไม่มีใครลา"')+
-    '<div class="faint" style="font-size:12px">ส่งวันละครั้งเมื่อถึงเวลา · '+(k==='day'?'วันหยุดบริษัทไม่ส่ง · ':'')+'ผู้รับและช่องทาง (กลุ่ม LINE / รายคน / อีเมล) ตั้งที่กล่อง "ส่งแจ้งเตือน"</div>'+
-    '<div class="f"><span>ตัวอย่างการ์ด <small class="faint">(ข้อมูลของวันนี้)</small></span><div id="lgw-pv">'+SK('g','กำลังสร้างตัวอย่าง…')+'</div></div></div>'}
-function wfnLgPv(c){clearTimeout(A.lgPvT);A.lgPvT=setTimeout(function(){if(!$('#lgw-pv'))return;aCall('lgPreview',Object.assign({},c,{kind:LGW_T[c.event]})).then(function(m){var b=$('#lgw-pv');if(b)b.innerHTML=lwCardHtml(m)+(m.rows?'':'<div class="faint" style="font-size:12px;margin-top:6px">วันนี้ไม่มีใครลาตามเงื่อนไข</div>')}).catch(function(e){var b=$('#lgw-pv');if(b)b.innerHTML='<div class="alert">'+esc(e.message)+'</div>'})},250)}
-function wfnLgBind(c){if(!A.lgOpt)return;var d=function(){WE.dirty=true;wfnLgPv(c)};
-  if(!c.days||!c.days.length){var k=LGW_T[c.event];c.days=k==='week'?[1]:k==='close'?[5]:[1,2,3,4,5]}
-  $$('#wfe-i [data-lgf]').forEach(function(x){x.onchange=function(){var n=x.dataset.lgf,v=$$('#wfe-i [data-lgf="'+n+'"]').filter(function(y){return y.checked}).map(function(y){return n==='days'?+y.value:y.value});if(n==='days'&&!v.length){x.checked=true;return toast('เลือกวันที่ส่งอย่างน้อย 1 วัน',1)}c[n]=v;d()}});
+    '<div class="faint" style="font-size:12px">ส่งวันละครั้งต่อรอบเมื่อถึงเวลา · '+(k==='day'?'วันหยุดบริษัทไม่ส่ง · ':'')+'ผู้รับและช่องทาง (กลุ่ม LINE / รายคน / อีเมล) ตั้งที่กล่อง "ส่งแจ้งเตือน" ของแต่ละรอบ</div>'+
+    '<div class="f"><span>ตัวอย่างการ์ด <small class="faint">(รอบที่ 1 · ข้อมูลของวันนี้)</small></span><div id="lgw-pv">'+SK('g','กำลังสร้างตัวอย่าง…')+'</div></div></div>'}
+function wfnLgPv(c){clearTimeout(A.lgPvT);A.lgPvT=setTimeout(function(){if(!$('#lgw-pv'))return;aCall('lgPreview',Object.assign({},c,(c.rounds||[])[0]||{},{kind:LGW_T[c.event]})).then(function(m){var b=$('#lgw-pv');if(b)b.innerHTML=lwCardHtml(m)+(m.rows?'':'<div class="faint" style="font-size:12px;margin-top:6px">วันนี้ไม่มีใครลาตามเงื่อนไข</div>')}).catch(function(e){var b=$('#lgw-pv');if(b)b.innerHTML='<div class="alert">'+esc(e.message)+'</div>'})},250)}
+function wfnLgBind(c){if(!A.lgOpt)return;var t=WE.g.nodes.filter(function(n){return n.type==='trigger'})[0];
+  var d=function(redraw){WE.dirty=true;if(redraw)wfDraw();else wfnLgPv(c)};
+  /* ทางเดิมที่ยังเป็น out (Workflow ที่บันทึกก่อนแยกรอบ) → รอบที่ 1 */
+  if(t)WE.g.edges.forEach(function(e){if(e.from===t.id&&(e.out||'out')==='out'){e.out='r0';WE.dirty=true}});
+  $$('#wfe-i [data-lgf]').forEach(function(x){x.onchange=function(){var n=x.dataset.lgf,ri=x.dataset.ri,sel='#wfe-i [data-lgf="'+n+'"]'+(ri!=null?'[data-ri="'+ri+'"]':'');
+    var v=$$(sel).filter(function(y){return y.checked}).map(function(y){return n==='days'?+y.value:y.value});
+    if(n==='days'){if(!v.length){x.checked=true;return toast('เลือกวันที่ส่งอย่างน้อย 1 วัน',1)}c.rounds[+ri].days=v;return d(1)}c[n]=v;d()}});
+  $$('#wfe-i [data-lgrv]').forEach(function(x){x.onchange=function(){c.rounds[+x.dataset.ri][x.dataset.lgrv]=x.value;d(1)}});
   $$('#wfe-i [data-lgv]').forEach(function(x){x.onchange=function(){c[x.dataset.lgv]=x.value;d()}});
   $$('#wfe-i [data-lgb]').forEach(function(x){x.onchange=function(){c[x.dataset.lgb]=x.checked;d()}});
+  /* เพิ่มรอบ = ทางใหม่ + กล่องส่งแจ้งเตือนชุดเดียวกับรอบที่ 1 (ผู้รับเดิม) · ลบรอบ = เอาทางนั้นและกล่องที่ต่ออยู่ออก */
+  var ra=$('#lgw-radd');if(ra)ra.onclick=function(){var i=c.rounds.length,last=c.rounds[i-1]||{};c.rounds.push({days:[5],time:last.time||'08:00',range:last.range||'this'});
+    if(t){var src=WE.g.edges.filter(function(e){return e.from===t.id&&e.out==='r0'}).map(function(e){return WE.g.nodes.filter(function(n){return n.id===e.to})[0]}).filter(Boolean)[0];
+      if(src){var id='n'+Date.now().toString(36);WE.g.nodes.push({id:id,type:src.type,x:src.x,y:(+src.y||0)+160*i,cfg:JSON.parse(JSON.stringify(src.cfg||{}))});WE.g.edges.push({id:'e'+id,from:t.id,out:'r'+i,to:id})}}
+    WE.g.lay='auto';d(1)};
+  $$('#wfe-i [data-lgrdel]').forEach(function(b){b.onclick=function(){var i=+b.dataset.lgrdel;if(!t||c.rounds.length<2)return;
+    var gone=WE.g.edges.filter(function(e){return e.from===t.id&&e.out==='r'+i}).map(function(e){return e.to});
+    WE.g.edges=WE.g.edges.filter(function(e){return !(e.from===t.id&&e.out==='r'+i)});
+    gone.forEach(function(id){var other=WE.g.edges.some(function(e){return e.to===id});if(!other){WE.g.nodes=WE.g.nodes.filter(function(n){return n.id!==id});WE.g.edges=WE.g.edges.filter(function(e){return e.from!==id})}});
+    WE.g.edges.forEach(function(e){var m=e.from===t.id&&/^r(\d+)$/.exec(e.out||'');if(m&&+m[1]>i)e.out='r'+(+m[1]-1)});
+    c.rounds.splice(i,1);WE.g.lay='auto';d(1)}});
   wfnLgPv(c)}
 function lwMon(s){var d=new Date(s+'T12:00:00Z'),w=d.getUTCDay();return lwAdd(s,w===0?-6:1-w)}
 function lwSave(L,msg){return aCall('lgRulesSave',L).then(function(r){lwS().d.rules=r.rules;render();if(msg)toast(msg)})}
