@@ -524,6 +524,7 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 /* 22 พ.ย. 2569 (ผู้ใช้ขอ): ลงทะเบียนทรัพย์สิน + แนบรูปใบลา · กล่องเพิ่มรูปเต็มความกว้างแบบเดียวกับฟอร์มอื่น · ไอคอนกล้องในวงกลมฟ้าอ่อน · ประเภทเป็นปุ่มเลือก */
 .af-card .fl>span{color:#111;font-weight:600;font-size:14px}
 .af-opt{font-weight:400;color:#80868B;font-size:12.5px}
+.af-tags{display:flex;gap:8px;flex-wrap:wrap}.af-tag{min-height:40px;padding:0 18px;border:1px solid #D4D4D8;border-radius:999px;background:#fff;font:inherit;font-size:15px;color:#3F3F46;cursor:pointer}.af-tag.on{background:#111;border-color:#111;color:#fff;font-weight:600}   /* แท็กการใช้งาน 8 ธ.ค. 2569 */
 .af-dd{position:relative}
 .af-ddb{width:100%;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px;border:1px solid #D4D4D8;border-radius:12px;background:#fff;color:#9CA3AF;font:inherit;font-size:15px;text-align:left;cursor:pointer}
 .af-ddb.on{color:#141414}.af-ddb .i{width:18px;height:18px;flex:none;color:#6B7280;transition:transform .15s}.af-ddb.open{border-color:#141414}.af-ddb.open .i{transform:rotate(180deg)}
