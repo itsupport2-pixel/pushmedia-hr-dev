@@ -44,14 +44,39 @@ function lwRulesBind(){var S=lwS();if(!S.d)return;if($('#lw-add'))$('#lw-add').o
   $$('[data-lwed]').forEach(function(b){b.onclick=function(){lwEdit(b.dataset.lwed)}});
   $$('[data-lwsend]').forEach(function(b){b.onclick=function(){var r=R(b.dataset.lwsend);if(!r)return;if(!r.groups.length)return toast('ยังไม่ได้เลือกกลุ่ม LINE',1);
     ask({title:'ส่ง "'+r.name+'" เข้ากลุ่มตอนนี้?',desc:'ใช้ข้อมูลของวันนี้ · ส่งเข้า '+r.groups.length+' กลุ่ม'}).then(function(k){if(k!=='yes')return;busy(b,1);aCall('lgSendNow',r.id).then(function(x){busy(b,0);toast(x.skip?x.skip:'ส่งแล้ว '+x.sent+' กลุ่ม'+(x.fail?' · ไม่สำเร็จ '+x.fail:''),!!(x.skip||x.fail))}).catch(function(e){busy(b,0);toast(e.message,1)})})}})}
-if(typeof flowsView==='function'){(function(fv,fb){flowsView=function(d){var h=fv.apply(this,arguments);return (isHR()&&A.wfd&&!A.wfd.loading)?h+lwRulesView():h};flBind=function(){var r=fb.apply(this,arguments);if(isHR())lwRulesBind();return r}})(flowsView,flBind)}
+/* ── Workflow › กล่อง "เริ่มเมื่อ" ของสรุปการลา 3 เรื่อง (8 ธ.ค. 2569 ผู้ใช้: ทำเป็น Workflow แบบสรุปประจำเดือน) · ค่าเก็บใน cfg ของกล่องเริ่มเมื่อ · ผู้รับ/ช่องทางอยู่ในกล่องส่งแจ้งเตือน ── */
+var LGW_T={leave_week:'week',leave_today:'day',leave_close:'close'};
+function wfnLgLoad(){if(A.lgOpt||A.lgOptBusy)return;A.lgOptBusy=1;aCall('lgReport',{}).then(function(d){A.lgOpt={depts:d.depts||[],types:d.types||[]};A.lgOptBusy=0;if(typeof WE!=='undefined'&&WE&&WE.sel&&$('#wfe-i'))wfInsp()}).catch(function(e){A.lgOptBusy=0;toast(e.message,1)})}
+function wfnLgTrig(c){var o=A.lgOpt;if(!o){wfnLgLoad();return SK('g','กำลังโหลดแผนกและประเภทลา…')}
+  var k=LGW_T[c.event],def=k==='week'?[1]:k==='close'?[5]:[1,2,3,4,5],days=(c.days&&c.days.length?c.days:def).map(String),has=function(L,v){return (L||[]).map(String).indexOf(String(v))>=0};
+  var cb=function(name,L,sel){return '<div class="lw-cbs">'+L.map(function(x){return '<label><input type="checkbox" data-lgf="'+name+'" value="'+esc(String(x.id))+'"'+(has(sel,x.id)?' checked':'')+'> '+esc(x.name)+'</label>'}).join('')+'</div>'};
+  var chk=function(id,on,l){return '<label class="lw-chk"><input type="checkbox" data-lgb="'+id+'"'+(on?' checked':'')+'><span>'+l+'</span></label>'};
+  var wait=c.wait!==false,empty=c.empty===true,note=c.note!==false;
+  return '<div class="lgw-t">'+
+    '<div class="f"><span>วันที่ส่ง</span>'+cb('days',[1,2,3,4,5,6,0].map(function(x){return {id:x,name:LW_DOW[x]}}),days)+'</div>'+
+    '<label class="f"><span>เวลา</span><input type="time" data-lgv="time" value="'+esc(c.time||(k==='close'?'17:00':'08:00'))+'"></label>'+
+    (k==='week'?'<label class="f"><span>ช่วงที่สรุป</span><select data-lgv="range"><option value="this"'+(c.range!=='next'?' selected':'')+'>สัปดาห์นี้</option><option value="next"'+(c.range==='next'?' selected':'')+'>สัปดาห์หน้า</option></select></label>':'')+
+    '<div class="f"><span>แผนกที่รวม <small class="faint">(ไม่เลือก = ทุกแผนก)</small></span>'+cb('depts',o.depts,c.depts||[])+'</div>'+
+    '<div class="f"><span>ประเภทลาที่รวม <small class="faint">(ไม่เลือก = ทุกประเภท)</small></span>'+cb('types',o.types,c.types||[])+'</div>'+
+    '<label class="f"><span>จัดรายชื่อในการ์ด</span><select data-lgv="layout"><option value="dept"'+(c.layout!=='day'?' selected':'')+'>แยกตามแผนก (1 แถวต่อคน)</option><option value="day"'+(c.layout==='day'?' selected':'')+'>แยกตามวัน</option></select></label>'+
+    chk('wait',wait,'รวมรายการรออนุมัติ (มีป้าย รออนุมัติ)')+chk('note',note,'แสดงหมายเหตุที่พนักงานเขียนในใบลา')+chk('empty',empty,'ไม่มีใครลาก็ส่งการ์ด "ไม่มีใครลา"')+
+    '<div class="faint" style="font-size:12px">ส่งวันละครั้งเมื่อถึงเวลา · '+(k==='day'?'วันหยุดบริษัทไม่ส่ง · ':'')+'ผู้รับและช่องทาง (กลุ่ม LINE / รายคน / อีเมล) ตั้งที่กล่อง "ส่งแจ้งเตือน"</div>'+
+    '<div class="f"><span>ตัวอย่างการ์ด <small class="faint">(ข้อมูลของวันนี้)</small></span><div id="lgw-pv">'+SK('g','กำลังสร้างตัวอย่าง…')+'</div></div></div>'}
+function wfnLgPv(c){clearTimeout(A.lgPvT);A.lgPvT=setTimeout(function(){if(!$('#lgw-pv'))return;aCall('lgPreview',Object.assign({},c,{kind:LGW_T[c.event]})).then(function(m){var b=$('#lgw-pv');if(b)b.innerHTML=lwCardHtml(m)+(m.rows?'':'<div class="faint" style="font-size:12px;margin-top:6px">วันนี้ไม่มีใครลาตามเงื่อนไข</div>')}).catch(function(e){var b=$('#lgw-pv');if(b)b.innerHTML='<div class="alert">'+esc(e.message)+'</div>'})},250)}
+function wfnLgBind(c){if(!A.lgOpt)return;var d=function(){WE.dirty=true;wfnLgPv(c)};
+  if(!c.days||!c.days.length){var k=LGW_T[c.event];c.days=k==='week'?[1]:k==='close'?[5]:[1,2,3,4,5]}
+  $$('#wfe-i [data-lgf]').forEach(function(x){x.onchange=function(){var n=x.dataset.lgf,v=$$('#wfe-i [data-lgf="'+n+'"]').filter(function(y){return y.checked}).map(function(y){return n==='days'?+y.value:y.value});if(n==='days'&&!v.length){x.checked=true;return toast('เลือกวันที่ส่งอย่างน้อย 1 วัน',1)}c[n]=v;d()}});
+  $$('#wfe-i [data-lgv]').forEach(function(x){x.onchange=function(){c[x.dataset.lgv]=x.value;d()}});
+  $$('#wfe-i [data-lgb]').forEach(function(x){x.onchange=function(){c[x.dataset.lgb]=x.checked;d()}});
+  wfnLgPv(c)}
 function lwMon(s){var d=new Date(s+'T12:00:00Z'),w=d.getUTCDay();return lwAdd(s,w===0?-6:1-w)}
 function lwSave(L,msg){return aCall('lgRulesSave',L).then(function(r){lwS().d.rules=r.rules;render();if(msg)toast(msg)})}
-function lwPreview(rule){drawer('ตัวอย่างการ์ด · '+rule.name,SK('g','กำลังสร้างตัวอย่าง…'));aCall('lgPreview',rule).then(function(m){var b=$('#ov .drw .cb');if(!b)return;
-  b.innerHTML='<div class="lw-pv"><div class="lw-pvh">Push Media Center</div><div class="lw-pvb"><b class="lw-pvt">'+esc(m.title)+'</b>'+(m.people&&m.range?'<div class="lw-pvd">'+esc(m.range)+'</div><div class="lw-pvk"><span><b>'+m.people+'</b>คนลา</span>'+(m.kind!=='day'?'<span><b>'+(m.dayN!=null?m.dayN:m.rows)+'</b>วัน-คน</span>':'')+(m.waitN?'<span class="w"><b>'+m.waitN+'</b>รออนุมัติ</span>':'')+'</div>':'<div class="faint">'+esc(m.sub)+'</div>')+
+function lwCardHtml(m){return '<div class="lw-pv"><div class="lw-pvh">Push Media Center</div><div class="lw-pvb"><b class="lw-pvt">'+esc(m.title)+'</b>'+(m.people&&m.range?'<div class="lw-pvd">'+esc(m.range)+'</div><div class="lw-pvk"><span><b>'+m.people+'</b>คนลา</span>'+(m.kind!=='day'?'<span><b>'+(m.dayN!=null?m.dayN:m.rows)+'</b>วัน-คน</span>':'')+(m.waitN?'<span class="w"><b>'+m.waitN+'</b>รออนุมัติ</span>':'')+'</div>':'<div class="faint">'+esc(m.sub)+'</div>')+
     (m.strip?'<div class="lw-pvst">'+m.strip.map(function(x){return '<span class="'+(x.on?'on':'')+'"><small>'+esc(x.d)+'</small><b>'+esc(x.v)+'</b></span>'}).join('')+'</div>':'')+(m.note?'<div class="lw-pvn">'+esc(m.note)+'</div>':'')+
     m.sections.map(function(s){return '<div class="lw-pvs">'+(s.head?'<div class="lw-pvsh"><b>'+esc(s.head)+'</b><span class="faint">'+esc(s.count||'')+'</span></div>':'')+s.rows.map(function(x){return '<div class="lw-pvr"><div><span>'+esc(x.name)+'</span><small class="faint">'+esc(x.sub!=null?x.sub:(x.date?x.date+' · ':'')+(x.dept||'—'))+'</small></div><div style="text-align:right"><span>'+esc(x.type)+'</span><small class="'+(x.wait?'lw-w':'faint')+'">'+esc(x.r2!=null?x.r2:x.part+(x.wait?' · รออนุมัติ':''))+'</small></div></div>'+(x.note?'<div class="lw-pvnt">หมายเหตุ: '+esc(x.note)+'</div>':'')}).join('')+'</div>'}).join('')+
-    (m.changed?'<div class="lw-pvn w">'+esc(m.changed)+'</div>':'')+'</div></div><p class="faint" style="font-size:12.5px">หน้าตาจริงในกลุ่ม LINE ใกล้เคียงแบบนี้ · ข้อมูลของวันนี้'+(m.rows?'':' · ไม่มีใครลา')+'</p>'}).catch(function(e){toast(e.message,1);closeD()})}
+    (m.changed?'<div class="lw-pvn w">'+esc(m.changed)+'</div>':'')+'</div></div>'}
+function lwPreview(rule){drawer('ตัวอย่างการ์ด · '+rule.name,SK('g','กำลังสร้างตัวอย่าง…'));aCall('lgPreview',rule).then(function(m){var b=$('#ov .drw .cb');if(!b)return;
+  b.innerHTML=lwCardHtml(m)+'<p class="faint" style="font-size:12.5px">หน้าตาจริงในกลุ่ม LINE ใกล้เคียงแบบนี้ · ข้อมูลของวันนี้'+(m.rows?'':' · ไม่มีใครลา')+'</p>'}).catch(function(e){toast(e.message,1);closeD()})}
 function lwEdit(id){var d=lwS().d,L=d.rules.slice(),r=L.filter(function(x){return x.id===id})[0]||{id:'',name:'',on:false,kind:'week',days:[1],time:'08:00',range:'this',depts:[],types:[],wait:true,empty:true,groups:[],layout:'dept',note:false};
   var cb=function(name,L2,sel){return '<div class="lw-cbs">'+L2.map(function(x){return '<label><input type="checkbox" data-lwf="'+name+'" value="'+esc(String(x.id))+'"'+(sel.indexOf(String(x.id))>=0?' checked':'')+'> '+esc(x.name||'กลุ่มไม่มีชื่อ')+'</label>'}).join('')+'</div>'};
   var dows=[1,2,3,4,5,6,0].map(function(x){return {id:x,name:LW_DOW[x]}});

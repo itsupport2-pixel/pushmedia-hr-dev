@@ -2,7 +2,7 @@
  * หลังบ้าน app/gas/notify/WorkflowNotify.js · cfg = { ch:{line,group,mail}, to:[บทบาท], people:[id], groups:[], mails:[{email,label,on}], card, gcard, text, pdf, conds:[{field,op,value}] } */
 var WFN_ROLE_L={approver:'ผู้อนุมัติขั้นปัจจุบัน',employee:'พนักงานที่ลา',hr:'HR ทุกคน',dept_head:'หัวหน้าแผนกของพนักงาน',requester:'ผู้ขอ (เจ้าของงาน)',assignee:'เมสเซนเจอร์ที่รับงาน',messengers:'เมสเซนเจอร์ทุกคน',organizers:'ผู้จัดงาน',top10:'พนักงานที่ติด Top 10 (การ์ดของใครของมัน)',leads:'หัวหน้าของพนักงาน (ไม่มี = HR)',dept_heads:'หัวหน้าแผนกทุกแผนก',execs:'ผู้บริหารทุกคน'};
 var WFN_ROLES={leave:['approver','employee','hr','dept_head'],messenger:['requester','assignee','messengers','organizers','hr'],help_new:['hr'],monthsum:['top10','employee','leads','hr','dept_heads','execs']};
-var WFN_MAIN=[['help_new','แจ้งเข้าระบบไม่ได้'],['leave','การลา'],['messenger','งานเมสเซนเจอร์'],['monthsum','สรุปประจำเดือน']];
+var WFN_MAIN=[['help_new','แจ้งเข้าระบบไม่ได้'],['leave','การลา'],['messenger','งานเมสเซนเจอร์'],['monthsum','สรุปประจำเดือน'],['leave_week','สรุปการลาประจำสัปดาห์'],['leave_today','วันนี้ใครลา (ทุกเช้า)'],['leave_close','ปิดยอดการลาประจำสัปดาห์']];
 function wfnBase(t){return /^leave/.test(t)?'leave':t}
 WF_CARD.auto='ข้อความ/การ์ดเดิมของระบบ';
 /* Workflow ของการแจ้งเตือนอื่น ๆ (10 พ.ย. 2569) · ช่องทาง "ในระบบ" = กระดิ่ง · ผู้รับ subject = ผู้รับตามเหตุการณ์ */
