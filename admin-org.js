@@ -472,6 +472,7 @@ bNone=(function(f){return function(){var arm=A.fx===A.view||A.fx==='*',r=f.apply
 go=(function(f){return function(v,id){if(v==='cb'){A.cbId=null;A.cbP=null}return f.apply(this,arguments)}})(go);
 render=(function(f){return function(){var r=f.apply(this,arguments);if(A.d&&A.d.me&&!A.cbBP&&!(CFG&&CFG.failover)&&!(A.cbFail&&Date.now()-A.cbFail<60000))cbBoot().then(function(b){cbBadge(b.unread);if(A.view==='dash'&&$('#db-body .grid'))cbDashIns()}).catch(function(){});else if(A.cbB)cbBadge(A.cbUn);return r}})(render);
 drawDash=(function(f){return function(){var r=f.apply(this,arguments);if(A.cbB)cbDashIns();return r}})(drawDash);
-function cbDashIns(){var body=$('#db-body');if(!body||$('#db-body .cb-dash'))return;var g=body.querySelector('.grid');if(!g)return;g.insertAdjacentHTML('afterend','<div style="margin-top:14px">'+cbDashCard()+'</div>');
-  $$('#db-body .cb-dash [data-go]').forEach(function(b){b.onclick=function(){go('cb')}});$$('#db-body [data-cbgo]').forEach(function(b){b.onclick=function(){go('cb');A.cbId=b.dataset.cbgo;render()}})}
+function cbDashIns(){var body=$('#db-body');if(!body||$('#db-body .cba-dash'))return;   /* 8 ธ.ค. 2569: การ์ดใช้คลาส cba-dash แต่ตัวเลือกยังเป็น cb-dash → ปุ่ม ดูทั้งหมด ไม่มีตัวรับคลิก + กันใส่การ์ดซ้ำไม่ทำงาน */
+var g=body.querySelector('.grid');if(!g)return;g.insertAdjacentHTML('afterend','<div style="margin-top:14px">'+cbDashCard()+'</div>');
+  $$('#db-body .cba-dash [data-go]').forEach(function(b){b.onclick=function(){go('cb')}});$$('#db-body [data-cbgo]').forEach(function(b){b.onclick=function(){go('cb');A.cbId=b.dataset.cbgo;render()}})}
 boot();
