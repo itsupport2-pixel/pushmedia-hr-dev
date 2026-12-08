@@ -747,7 +747,7 @@ var TBI_P={mobile:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11
  recent:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
 var TBI={'lvt:req':['leave','#2F6FED'],'lvt:adv':['cal','#C77700'],'lvt:quota':['chart','#1A7A42'],'lvt:year':['cal','#7C3AED'],
  'attt:day':['clock','#12703A'],'attt:mx':['grid','#7A4FD6'],'attt:ip':['user','#2563EB'],'attt:dev':['mobile','#0E7490'],'attt:ta':['clockx','#D97309'],
- 'rpt:xd':['dash','#2F6FED'],'rpt:top':['trophy','#C77700'],'rpt:bh':['chart','#7A4FD6'],'rpt:map':['pin','#C0392B'],'rpt:ms':['cal','#0E8A7E'],'rptsoon:pay':['wallet','#12703A'],'rptsoon:ot':['ot','#D97309'],
+ 'rpt:xd':['dash','#2F6FED'],'rpt:top':['trophy','#C77700'],'rpt:bh':['chart','#7A4FD6'],'rpt:map':['pin','#C0392B'],'rpt:ms':['cal','#0E8A7E'],'rpt:lw':['leave','#2F6FED'],'rptsoon:pay':['wallet','#12703A'],'rptsoon:ot':['ot','#D97309'],
  'srt:team':['org','#7A4FD6'],'srt:emp':['user','#2F6FED'],'srt:proj':['folder','#C77700'],
  'pyt:runs':['cal','#2F6FED'],'pyt:sal':['wallet','#12703A'],'pyt:people':['user','#3C5BD8'],'pyt:loans':['coin','#C0392B'],'pyt:items':['list','#4A5A6A'],'pyt:tax':['doc','#C77700'],'pyt:book':['book','#0E8A7E'],'pyt:cfg':['set','#4A5A6A'],
  'mst:ov':['dash','#2F6FED'],'mst:list':['list','#12703A'],'mst:map':['pin','#C0392B'],'mst:set':['set','#4A5A6A'],
