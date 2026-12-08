@@ -138,3 +138,6 @@
 
 /* รูปจากเคส Service (8 ธ.ค. 2569) */
 .ts-svi img{width:100%;height:100%;object-fit:cover;display:block}.ts-svv{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.25);color:#fff;font-style:normal}.ts-svv svg{width:28px;height:28px}.ts-svr{margin-top:10px;border:0;background:none;color:#1F5FBF;font:inherit;font-size:13.5px;font-weight:600;padding:4px 2px;cursor:pointer}
+
+/* รูปหน้างาน (8 ธ.ค. 2569 ผู้ใช้): ยังไม่มีรูป = ปุ่มเพิ่มรูปแบบแถบเตี้ยอยู่กลางกล่อง แทนช่องสี่เหลี่ยมใหญ่ชิดซ้าย · มีรูปแล้ว = ตารางเดิม */
+.ts-phg.ts-phg0{display:flex;justify-content:center}.ts-phg0 .ts-phadd{aspect-ratio:auto;width:100%;min-height:52px;flex-direction:row;gap:8px;font-size:13.5px;padding:10px 14px}
