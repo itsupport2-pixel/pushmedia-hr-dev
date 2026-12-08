@@ -124,4 +124,6 @@ function lwXls(){var d=lwS().d;if(!d)return;var q=function(v){v=String(v==null?'
 function bLw(){var S=lwS();if(!S.d)return;var re=function(){S.d=null;render();lwLoad()};
   $$('[data-lwwk]').forEach(function(b){b.onclick=function(){var k=+b.dataset.lwwk;S.mon=k?lwAdd(S.d.mon,k):lwMon(S.d.today);re()}});
   if($('#lw-dep'))$('#lw-dep').onchange=function(){S.dep=this.value;re()};if($('#lw-type'))$('#lw-type').onchange=function(){S.type=this.value;re()};if($('#lw-wait'))$('#lw-wait').onchange=function(){S.wait=this.checked;re()};
-  $$('[data-lwby]').forEach(function(b){b.onclick=function(){if(S.by===b.dataset.lwby)return;S.by=b.dataset.lwby;render()}});if($('#lw-xls'))$('#lw-xls').onclick=lwXls}
+  $$('[data-lwby]').forEach(function(b){b.onclick=function(){if(S.by===b.dataset.lwby)return;S.by=b.dataset.lwby;render()}});if($('#lw-xls'))$('#lw-xls').onclick=lwXls;
+  /* 9 ธ.ค. 2569 ผู้ใช้: กดเข้าแท็บแล้วไม่มีเอฟเฟ็กต์เหมือนภาพรวมผู้บริหาร · สาเหตุ: แท็บอื่นเรียก pgFx หลังวาดข้อมูล (drawXd ฯลฯ) แต่แท็บนี้ไม่เรียก · เล่นเมื่อกดเข้าแท็บเท่านั้น (เปลี่ยนตัวกรองไม่เล่น) */
+  if(window.pgFx)setTimeout(pgFx,0)}

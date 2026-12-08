@@ -102,9 +102,13 @@ function navFor0(me){if(me.role==='exec')return ROLE_NAV.admin;if(isHRrole()||me
 function org(t,id){var r=(A.d.org[t]||[]).filter(function(x){return x.id===id})[0];return r?r.name:''}
 function full(e){return (e.title||'')+e.first_name+' '+e.last_name}
 function ini(e){return (e.first_name||'?')[0]+(e.last_name||'')[0]}
-function av(e,s){s=s||30;var ph=PH[e.id];return ph?'<img class="av" data-av="'+e.id+'" src="'+esc(ph)+'" alt="" style="width:'+s+'px;height:'+s+'px;object-fit:cover">':'<span class="av" data-av="'+e.id+'" style="width:'+s+'px;height:'+s+'px;font-size:'+Math.round(s/2.6)+'px">'+esc(ini(e))+'</span>'}
+function av(e,s){s=s||30;var ph=PH[e.id];if(ph&&PHBAD[e.id]===ph)ph='';return ph?'<img class="av" data-av="'+e.id+'" data-ini="'+esc(ini(e))+'" src="'+esc(ph)+'" alt="" referrerpolicy="no-referrer" style="width:'+s+'px;height:'+s+'px;object-fit:cover">':'<span class="av" data-av="'+e.id+'" style="width:'+s+'px;height:'+s+'px;font-size:'+Math.round(s/2.6)+'px">'+esc(ini(e))+'</span>'}
 /* รูปพนักงาน: โหลดเฉพาะคนที่อยู่บนหน้าจอ แล้วสลับตัวอักษรย่อเป็นรูป · จำไว้ในหน้า (PH) */
-var PH={},PHask={};
+var PH={},PHask={},PHBAD={};
+/* 9 ธ.ค. 2569 ผู้ใช้: รูปพนักงานบางคนไม่ขึ้น (รายงานการลารายสัปดาห์) · สาเหตุ: ไม่มีรูป HR → ใช้ลิงก์รูป LINE ที่ใช้ไม่ได้แล้ว · av() วาดรูปนั้นตรง ๆ ไม่มีทางสำรอง = วงกลมว่าง
+ * แก้: รูปจาก av() โหลดไม่ได้ → กลับเป็นตัวอักษรย่อ (data-nol กัน applyPhotos ใส่รูปเสียซ้ำ) · CSP ไม่ให้ onerror ในแท็ก จึงดักที่ document */
+document.addEventListener('error',function(ev){var im=ev.target;if(!im||im.tagName!=='IMG'||!im.classList.contains('av')||!im.dataset.av||im.dataset.ini==null||!im.parentNode)return;
+  PHBAD[im.dataset.av]=im.getAttribute('src');var sp=document.createElement('span');sp.className='av';sp.dataset.av=im.dataset.av;sp.dataset.nol='1';sp.textContent=im.dataset.ini;var w=im.style.width;sp.style.cssText='width:'+w+';height:'+w+';font-size:'+Math.round((parseFloat(w)||30)/2.6)+'px';im.replaceWith(sp)},true);
 /* จำรูปพนักงานไว้ในเครื่อง (IndexedDB · 29 ต.ค. 2569 ผู้ใช้ขอ: รูปขึ้นทันที) · แสดงรูปที่จำไว้ก่อน แล้วเช็กรูปล่าสุดจากเซิร์ฟเวอร์เบื้องหลังครั้งเดียวต่อการเปิดหน้า · ออกจากระบบ = ล้าง */
 var PHDB=null;
 function phDb(){if(!PHDB)PHDB=new Promise(function(ok){try{var r=indexedDB.open('pmhr_ph',1);r.onupgradeneeded=function(){r.result.createObjectStore('p')};r.onsuccess=function(){ok(r.result)};r.onerror=function(){ok(null)}}catch(e){ok(null)}});return PHDB}
@@ -117,7 +121,7 @@ var PHHC={};function phH(s){if(PHHC[s])return PHHC[s];var h=2166136261;for(var i
 /* ใส่รูปที่โหลดไว้แล้วให้ทุกวงกลม [data-av] ในหน้า (หน้าถูกวาดใหม่ได้หลายรอบ) แล้วค่อยขอรูปที่ยังไม่มี */
 /* ไม่มีรูปในระบบ HR (โหลดแล้วได้ค่าว่าง) → ใช้รูปโปรไฟล์ LINE */
 function linePic(id){var e=(A.d&&A.d.employees||[]).filter(function(x){return x.id===id})[0];return e&&/^https:\/\//.test(e.line_picture||'')?e.line_picture:''}
-function applyPhotos(){$$('[data-av]').forEach(function(el){var d=PH[el.dataset.av];if(d===''&&!el.dataset.nol){d=linePic(el.dataset.av)}if(d&&el.tagName==='IMG'&&el.getAttribute('src')!==d&&!el.dataset.nol){el.src=d;return}if(d&&el.tagName!=='IMG'){var w=el.style.width;var im=document.createElement('img');im.className='av';im.dataset.av=el.dataset.av;im.src=d;im.alt='';im.referrerPolicy='no-referrer';im.onerror=function(){el.dataset.nol=1;im.replaceWith(el)};im.style.cssText='width:'+w+';height:'+w+';object-fit:cover';el.replaceWith(im)}})}
+function applyPhotos(){$$('[data-av]').forEach(function(el){var d=PH[el.dataset.av];if(d===''&&!el.dataset.nol){d=linePic(el.dataset.av)}if(d&&PHBAD[el.dataset.av]===d)return;if(d&&el.tagName==='IMG'&&el.getAttribute('src')!==d&&!el.dataset.nol){el.src=d;return}if(d&&el.tagName!=='IMG'){var w=el.style.width;var im=document.createElement('img');im.className='av';im.dataset.av=el.dataset.av;im.src=d;im.alt='';im.referrerPolicy='no-referrer';im.onerror=function(){el.dataset.nol=1;im.replaceWith(el)};im.style.cssText='width:'+w+';height:'+w+';object-fit:cover';el.replaceWith(im)}})}
 /* 26 พ.ย. 2569 ผู้ใช้: เครื่องพนักงานขอบเขต "ตัวเอง" รูปไม่ขึ้นในหน้างานเมสเซนเจอร์/เคส Service (เครื่อง HR ขึ้นเพราะจำรูปไว้แล้ว)
  * สาเหตุ: หน้าที่โหลดข้อมูลทีหลังวาดวงกลม data-av หลัง loadPhotos รอบแรก → ไม่เคยขอรูป · แก้ที่ตัวกลาง: เห็น data-av ใหม่ในหน้า → ขอรูปเอง (รวบ 150 มิลลิวินาที · คนที่ขอแล้วไม่ขอซ้ำ) */
 var PHMO=null,PHMT=0;
