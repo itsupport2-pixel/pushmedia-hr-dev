@@ -53,12 +53,14 @@ function vLva(){A.lvaR=A.lvaR||'all';var rg=[['all','ทั้งหมด'],['7
    '<div class="segt" role="group" aria-label="ช่วงวัน">'+rg.map(function(x){return '<button data-lar="'+x[0]+'" aria-pressed="'+(A.lvaR===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>'+
    ofSel('lv')+'<input type="search" id="la-q" class="amp-in" placeholder="ค้นหา ชื่อ / ชื่อเล่น / รหัส" value="'+esc(A.lvaQ||'')+'" aria-label="ค้นหา">'+exBtn('xls','la-xls')+'<button class="btn" id="la-re">รีเฟรช</button></div>'+
    lvTabs('adv')+'<div id="la-body">'+SK('rows')+'</div>'}
-function bLva(){var load=function(){var t=dIso(new Date());
-    aCall('leaveAdminList','all',t+'..9999-12-31').then(function(x){A.lvaT=t;A.lvaD=x.filter(function(r){return r.status!=='no'&&r.status!=='cancel'&&r.date_to>=t});drawLva()}).catch(function(e){if($('#la-body'))$('#la-body').innerHTML='<div class="alert">'+esc(e.message)+'</div>'})};
+function bLva(){var load=function(force){var t=dIso(new Date());
+    /* 9 ธ.ค. 2569 ผู้ใช้: กดลาล่วงหน้าแล้วหน้ากระตุก · เดิมวาดจากข้อมูลชุดก่อนแล้ววาดทับทั้งหน้าเมื่อข้อมูลใหม่มา (เอฟเฟ็กต์เริ่มใหม่กลางทาง) → ข้อมูลเหมือนเดิม = ไม่วาดซ้ำ (ปุ่มรีเฟรชยังวาดใหม่) */
+    aCall('leaveAdminList','all',t+'..9999-12-31').then(function(x){var nd=x.filter(function(r){return r.status!=='no'&&r.status!=='cancel'&&r.date_to>=t});
+      if(!force&&A.lvaD&&A.lvaT===t&&$('#la-body .la-g')&&JSON.stringify(nd)===JSON.stringify(A.lvaD))return;A.lvaT=t;A.lvaD=nd;drawLva()}).catch(function(e){if($('#la-body'))$('#la-body').innerHTML='<div class="alert">'+esc(e.message)+'</div>'})};
   A.lvaN=20;ofBind('lv',function(){A.lvaN=20;drawLva()});
   $$('[data-lar]').forEach(function(b){b.onclick=function(){A.lvaR=b.dataset.lar;A.lvaDay=null;A.lvaN=20;$$('[data-lar]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});drawLva()}});
   var qt;$('#la-q').oninput=function(){var v=this.value;clearTimeout(qt);qt=setTimeout(function(){A.lvaQ=v;A.lvaN=20;drawLva()},200)};
-  $('#la-xls').onclick=function(){lvaCsv()};$('#la-re').onclick=function(){fxArm('lv');load()};
+  $('#la-xls').onclick=function(){lvaCsv()};$('#la-re').onclick=function(){fxArm('lv');load(1)};
   if(A.lvaD&&A.lvaT===dIso(new Date()))drawLva();load()}
 /* ใบลาตามตัวกรองแผนก/ทีม + ค้นหา (base) · + ช่วงวัน + วันที่คลิกในปฏิทิน (rows) · s = วันลาวันแรกที่ยังไม่ผ่าน */
 function lvaRows(){var t=A.lvaT,q=(A.lvaQ||'').trim().toLowerCase(),N=A.lvaR==='all'?0:+A.lvaR;
