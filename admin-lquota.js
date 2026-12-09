@@ -1,6 +1,8 @@
 /* การลา › โควตาการลา (27 พ.ย. 2569 · Figma หน้า 69 · เซิร์ฟเวอร์ app/gas/leave/LeaveQuota.js)
  * ภาพรวมทุกคนตามขอบเขต "ดูการลา" · HR / ผู้ดูแลแก้รายคน + ตั้งหลายคน · ค่าตั้งต้นตามอายุงาน (ตั้งค่า › การลา) */
 function lqCanSee(){return isHR()||['team','dept','all'].indexOf(acc('leave'))>=0}
+/* ภาพรวมทั้งปี เห็นเฉพาะ HR ผู้ดูแลระบบ ผู้บริหาร (9 ธ.ค. 2569 ผู้ใช้: พนักงานที่ไม่เกี่ยวข้องเห็นเมนูนี้) · ตามบทบาท ไม่ใช่ขอบเขตการลา */
+function lyCanSee(){return !!isHRrole()}
 function lqY(){return A.lqY||(A.lqY=+dIso(new Date()).slice(0,4))}
 function lqNum(v){return v==null?'—':(v%1?v.toFixed(1):String(v))}
 function lqThD(d){return d?(+d.slice(8,10))+' '+['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][+d.slice(5,7)-1]+' '+(+d.slice(0,4)+543):''}
