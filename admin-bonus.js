@@ -81,7 +81,7 @@ function bxTabs(){var d=BX.r,me=d.me,st=d.round.status,t=[],all=me.hr||me.exec||
   if(me.hr&&(st==='draft'||st==='open'))t.push(['evs','กำหนดผู้ประเมิน']);
   if(me.hr&&st==='draft')t.push(['map','จับคู่ตำแหน่ง']);
   if(me.hr)t.push(['frm','แบบฟอร์ม']);
-  if(me.admin&&st==='open')t.push(['adm','ทำแทน (ทดสอบ)']);
+  if(me.admin&&st!=='draft')t.push(['adm',st==='open'?'ทำแทน (ทดสอบ)':'ทุกแผนก (ทดสอบ)']);
   return t}
 function bxDraw(){var d=BX.r,r=d.round,me=d.me,b=$('#bx-body'),act=$('#bx-act');if(!b)return;
   var tabs=bxTabs();if(!tabs.some(function(t){return t[0]===BX.tab}))BX.tab=tabs.length?tabs[0][0]:'';
@@ -101,6 +101,7 @@ function bxBind(){var d=BX.r,r=d.round;
   $('#bx-back').onclick=function(){BX.rid='';BX.r=null;bxReload()};
   $$('[data-bxt]').forEach(function(x){x.onclick=function(){BX.tab=x.dataset.bxt;BX.q='';BX.sel={};bxDraw()}});
   $$('[data-bxm]').forEach(function(x){x.onclick=function(e){if(e.target.closest('input,button,select,label.bx-ck'))return;bxPerson(x.dataset.bxm)}});
+  if($('#bxadm-d'))$('#bxadm-d').onchange=function(){BX.admDep=this.value;bxDraw()};
   $$('[data-bxg2]').forEach(function(x){x.onclick=function(){BX.grp=x.dataset.bxg2;bxDraw()}});
   if($('#bx-q')){var q=$('#bx-q');q.oninput=function(){BX.q=q.value;var p=q.selectionStart;bxDraw();var n=$('#bx-q');if(n){n.focus();n.setSelectionRange(p,p)}}}
   var go=function(id,fn,o){var el=$('#'+id);if(el)el.onclick=function(){var btn=this;ask(o).then(function(k){if(k!=='yes')return;busy(btn,1);aCall(fn,r.id).then(function(x){busy(btn,0);if(x&&x.ok===false){toast(x.error||'ทำรายการไม่สำเร็จ',1);return}toast(o.done(x));bxReload()}).catch(function(e){busy(btn,0);toast(e.message,1)})})}};
@@ -160,13 +161,13 @@ function bxAll(){bxPickCss();var d=BX.r,me=d.me,st=d.round.status,edit=me.hr&&st
   var whyNo=function(m){var ev=(d.evaluators||[]).filter(function(x){return x.id===m.evaluator_id})[0],head=ev&&ev.role==='manager'&&ev.department_id===(m.e&&m.e.department_id);
     return m.evaluator_id==='exec'?'ผู้บริหารประเมินเอง':!m.evaluator_id?'รอเลือกผู้ประเมิน':head?'ผู้ประเมินเป็นหัวหน้าแผนก':ev?'แผนกนี้ไม่มีหัวหน้าแผนก':'ข้ามไปผู้บริหาร'};
   var st2=function(m){var L2=m.dstep||[];if(m.dept_at&&m.dept_by)return who(m.dept_by,0,'')+'<div class="bx2-s ok">อนุมัติแล้ว '+esc(dTxt(String(m.dept_at).slice(0,10)))+'</div>';
-    if(!L2.length){var why=m.dsrc==='none'?'HR เลือก: ไม่มีขั้นนี้':whyNo(m);
+    if(!L2.length){var why=m.dsrc==='none'?'':whyNo(m);
       return '<span class="bx2-no">ไม่มีขั้นนี้</span><div class="bx2-s'+(why==='แผนกนี้ไม่มีหัวหน้าแผนก'?' wn':'')+'">'+why+'</div>'}
     return L2.map(function(n,i){return who(n,0,(m.dstep_ids||[])[i])}).join('')+(L2.length>1?'<div class="bx2-s">คนใดคนหนึ่งอนุมัติ</div>':'')};
   /* 9 ธ.ค. 2569 ผู้ใช้: ขั้นที่ 2 เลือกเองได้ · m.dsrc = auto ตามระบบ | set เลือกในรอบนี้ | mem จำจากรอบก่อน | none ไม่มีขั้นนี้ */
   var dsel=function(m){var L2=m.dstep||[],nm=m.dsrc==='none'?'ไม่มีขั้นนี้':L2.length?L2.join(', '):'ไม่มีขั้นนี้';
     var btn='<button type="button" class="bxk" data-bxd="'+m.id+'" data-v="'+esc(m.dsrc==='auto'?'':m.dsrc==='none'?'none':m.dsrc_id||'')+'">'+(L2.length&&m.dsrc!=='none'?bxAv((m.dstep_ids||[])[0],L2[0],22):'<i class="bxk-a bx2-z">—</i>')+'<span>'+esc(nm)+'</span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>';
-    var tip=m.dsrc==='auto'?(L2.length?'ตามระบบ (หัวหน้าแผนก)'+(L2.length>1?' · คนใดคนหนึ่งอนุมัติ':''):'ตามระบบ · '+whyNo(m)):m.dsrc==='none'?'HR เลือก: ไม่มีขั้นนี้':'HR เลือก'+(m.dsrc==='mem'?' (จากรอบก่อน)':'');
+    var tip=m.dsrc==='auto'?(L2.length?'ตามระบบ (หัวหน้าแผนก)'+(L2.length>1?' · คนใดคนหนึ่งอนุมัติ':''):'ตามระบบ · '+whyNo(m)):'';
     return btn+'<div class="bx2-s'+(/แผนกนี้ไม่มีหัวหน้าแผนก/.test(tip)?' wn':'')+'">'+esc(tip)+'</div>'};
   h+='<h3 style="font-size:15px;margin:6px 0 8px">อยู่ในรอบ '+inc.length+' คน</h3>'+bxTable(bxFilter(inc),(edit?'<th>อยู่ในรอบ</th>':'')+'<th>ผ่านทดลองงาน</th><th>แบบฟอร์ม</th><th><span class="bx2-h">ขั้นที่ 1</span>ผู้ประเมิน</th><th><span class="bx2-h">ขั้นที่ 2</span>หัวหน้าแผนกอนุมัติ</th><th>สถานะ</th><th class="num">คะแนน</th>'+(st==='announced'?'<th>LINE</th>':''),function(m){
     var fresh=(m.status==='wait'||m.status==='draft')&&!m.scored_at;
@@ -452,6 +453,14 @@ function bxFrmPage(){var b=$('#bx-body'),act=$('#bx-act');if(!b)return;BX.r=null
  * กลุ่ม: แนะนำ (หัวหน้าทีม/หัวหน้าแผนกของคนนี้) · ผู้บริหาร · แผนกเดียวกัน · แผนกอื่น · ตัวที่ตรงตัวหนาสีน้ำเงิน · ลูกศร/Enter/Esc */
 /* 9 ธ.ค. 2569 ผู้ใช้: แสดงรูปพนักงาน ผู้ประเมิน และผู้อนุมัติ · av() โหลดรูปเองจาก data-av */
 function bxAv(id,name,sz){var p=String(name||'').split(/\s+/),e={id:id||'',first_name:p[0]||'',last_name:p[1]||''};return id&&id!=='exec'?av(e,sz||22):'<i class="bxk-a'+(id==='exec'?' x':'')+'" style="width:'+(sz||22)+'px;height:'+(sz||22)+'px">'+esc(id==='exec'?'ผบ':ini(e))+'</i>'}
+/* แท็บ ทำแทน (ทดสอบ) · 9 ธ.ค. 2569 ผู้ใช้: admin และคนที่กำหนด ดูการประเมินของทุกแผนก ทุกคน + ประเมินแทนได้
+ * ฟังก์ชันเดิมหายไปตั้งแต่ 4 ธ.ค. (c0bdea2) ทำให้แท็บเปิดไม่ได้ → เขียนกลับ · กดแถว = ดูผลประเมินรายคน (bxPerson) · ปุ่มประเมินแทนเมื่อรอบเปิด */
+function bxAdm(){bxPickCss();var d=BX.r,open=d.round.status==='open',A=d.members.filter(function(m){return m.included}),dep={};A.forEach(function(m){var k=m.e.dept||'ไม่ระบุแผนก';dep[k]=(dep[k]||0)+1});
+  var D=Object.keys(dep).sort(function(a,b){return a.localeCompare(b,'th')}),cur=BX.admDep&&dep[BX.admDep]?BX.admDep:'',L=bxFilter(A.filter(function(m){return !cur||(m.e.dept||'ไม่ระบุแผนก')===cur}));
+  var done=L.filter(function(m){return m.total!=null}).length;
+  return '<div class="bx-warn">สำหรับทดสอบ: ดูการประเมินได้ทุกแผนก ทุกคน'+(open?' · ให้คะแนน/อนุมัติแทนผู้ประเมินและหัวหน้าแผนกได้ · ทุกครั้งบันทึกใน Audit Log ว่า "ทำแทน"':'')+'</div>'+
+   '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px"><label class="f" style="margin:0;min-width:220px"><span>แผนก</span><select id="bxadm-d"><option value="">ทุกแผนก ('+A.length+' คน)</option>'+D.map(function(k){return '<option value="'+esc(k)+'"'+(k===cur?' selected':'')+'>'+esc(k)+' ('+dep[k]+')</option>'}).join('')+'</select></label><span class="faint" style="font-size:12.5px;margin-top:16px">ประเมินแล้ว '+done+' / '+L.length+' คน · กดแถวเพื่อดูผลประเมิน</span></div>'+
+   bxTable(L,'<th>ผู้ประเมิน</th><th>หัวหน้าแผนก</th><th>สถานะ</th><th class="num">คะแนน</th><th></th>',function(m){return '<td>'+(m.evaluator?'<span class="bx2-p">'+bxAv(m.evaluator_id,m.evaluator,22)+'<span>'+esc(m.evaluator)+'</span></span>':'—')+'</td><td>'+((m.dstep||[]).length?m.dstep.map(function(n,i){return '<span class="bx2-p">'+bxAv((m.dstep_ids||[])[i],n,22)+'<span>'+esc(n)+'</span></span>'}).join(''):'<span class="faint">— (ข้าม)</span>')+'</td><td>'+bxBadge(m)+'</td><td class="num">'+bxScoreCell(m)+'</td><td class="num">'+(m.can.score?'<button class="btn sm pri" data-bxsc="'+m.id+'">ประเมินแทน</button>':'')+'</td>'},'ไม่มีพนักงานในแผนกนี้')}
 function bxPickBtn(attr,v,name){return '<button type="button" class="bxk" '+attr+' data-v="'+esc(v||'')+'">'+(v?bxAv(v,name,22)+'<span>'+esc(v==='exec'?'ผู้บริหาร':name||'—')+'</span>':'<span class="faint">เลือกผู้ประเมิน</span>')+'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>'}
 function bxBindPick(){$$('[data-bxevp]').forEach(function(x){if(x.onclick)return;x.onclick=function(){var k=x.dataset.bxevp,m=BX.r.members.filter(function(z){return z.included&&(z.e.department_id||'-')===k})[0];bxPick(x,m&&m.e,x.dataset.v,function(v,o){var h=$('[data-bxevd="'+k+'"]');h.value=v;x.outerHTML=bxPickBtn('data-bxevp="'+esc(k)+'"',v,o.name);bxBindPick()})}})}
 function bxPickCss(){if($('#bxk-css'))return;var st=document.createElement('style');st.id='bxk-css';st.textContent=
