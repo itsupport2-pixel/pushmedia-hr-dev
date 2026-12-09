@@ -212,7 +212,7 @@ function bxMe(){var m=BX.r.members.filter(function(x){return x.can.self})[0];if(
   var cats=f&&S.length===25?f.c.map(function(c,ci){var v=S.slice(ci*5,ci*5+5);return Math.round(v.reduce(function(a,b){return a+b},0)/5/5*c.w*10)/10}):[];
   return '<div class="bx-hl"><div><span class="faint" style="font-size:12.5px">คะแนนรวมของคุณ</span><br><b class="big">'+(m.total!=null?m.total:'—')+'</b> <span class="faint">/ 100</span></div><div><span class="faint" style="font-size:12.5px">เกรด</span><br><b class="big">'+esc(m.grade||'—')+'</b></div>'+
    '<div style="flex:1;min-width:220px;grid-template-columns:1fr auto" class="bx-mini">'+(f?f.c.map(function(c,i){return '<span>'+(i+1)+'. '+esc(c.n)+'</span><b class="num">'+(cats[i]!=null?cats[i]:'—')+' / '+c.w+'</b>'}).join(''):'')+'</div></div>'+
-   (m.comment?'<div class="bx-cat"><h4>ความเห็นจากผู้ประเมิน</h4><div style="font-size:13.5px">'+esc(m.comment)+'</div></div>':'')+
+   (m.comment?'<div class="bx-cat"><h4>'+(m.evaluator_id==='exec'?'ความเห็นจากผู้บริหาร':'ความเห็นจากหัวหน้า')+'</h4><div style="font-size:13.5px">'+esc(m.comment)+'</div></div>':'')+
    '<button class="btn" data-bxm="'+m.id+'" style="margin-top:4px">ดูคะแนนรายข้อและข้อมูลการทำงาน</button><div class="bx-note">ผลนี้เห็นเฉพาะคุณ · สอบถามได้ที่ HR</div>'}
 /* ── กำหนดผู้ประเมิน (HR · รายแผนก · เลือกหลายคนแล้วกำหนดครั้งเดียว · จำไว้ใช้รอบถัดไป) ── */
 function bxEvs(){var d=BX.r,L=d.members.filter(function(m){return m.included}),dep={};
