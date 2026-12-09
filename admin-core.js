@@ -83,7 +83,9 @@ function isHRrole(){return A.d&&(A.d.me.role==='hr'||A.d.me.role==='admin'||A.d.
 /* สิทธิ์ทุกเมนู (27 พ.ย. 2569 · Perm.js): ปุ่มแบบ HR ในหน้านั้น = ตามแผงสิทธิ์ (ให้/ถอดได้) · ไม่มีข้อของหน้านั้น = ตามบทบาทเดิม · เซิร์ฟเวอร์ตรวจซ้ำ */
 var PAGE_PERM={org:'org.e',set:'set.e',asset:'asset.e',list:'empadm.e',profile:'empadm.e',form:'empadm.e',train:'empadm.e',att:'att.e',lv:'lv.e',msg:'msg.e',audit:'audit.v',usage:'usage.v',lgroup:'set.e',lfile:'set.e'};
 function permC(k){var me=A.d&&A.d.me;if(!me)return false;if(me.role==='admin'||me.id==='admin')return true;return !!(me.perm&&me.perm[k])}
-function isHR(){var me=A.d&&A.d.me;if(!me)return false;var k=PAGE_PERM[A.view];if(k&&me.perm&&k in me.perm)return permC(k);return isHRrole()}   // + ผู้บริหาร = เท่า admin (2 พ.ย. 2569)
+/* 9 ธ.ค. 2569: แท็บที่ย้ายจากรายงานไปเมนูการลา/ลงเวลา ใช้สิทธิ์แบบหน้ารายงานเหมือนเดิม (admin-report.js RP_MOVE) */
+function pgView(){var v=A.view;if(v==='lv'&&/^(top|ms|lw)$/.test(A.lvTab||'')||v==='att'&&A.attTab==='map')return 'rep';return v}
+function isHR(){var me=A.d&&A.d.me;if(!me)return false;var k=PAGE_PERM[pgView()];if(k&&me.perm&&k in me.perm)return permC(k);return isHRrole()}   // + ผู้บริหาร = เท่า admin (2 พ.ย. 2569)
 /* ขอบเขตตามสิทธิ์ (เซิร์ฟเวอร์ส่งมาใน me.access และตรวจซ้ำทุกคำสั่ง) · emp att leave approve edit → none self team dept all */
 function acc(a){var me0=A.d&&A.d.me;if(me0&&(me0.role==='admin'||me0.id==='admin'))return 'all';if(isHRrole()&&!(me0.access&&me0.access[a]))return 'all';   /* 28 พ.ย. 2569: HR / ผู้บริหาร ตามขอบเขตที่ตั้ง (role_scope · เซิร์ฟเวอร์ส่ง me.access) */
   var x=A.d&&A.d.me.access;return x&&x[a]||(a==='approve'||a==='edit'?'none':'self')}

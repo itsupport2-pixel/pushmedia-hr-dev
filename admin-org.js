@@ -462,6 +462,9 @@ if(window.paCfgDraw)paCfgDraw=(function(f){return function(){var r=f.apply(this,
 if(window.lpaDraw)lpaDraw=(function(f){return function(){var r=f.apply(this,arguments);pgFx();return r}})(lpaDraw);   // LINE Photo Archive
 if(window.pzDraw)pzDraw=(function(f){return function(){var r=f.apply(this,arguments);pgFx();return r}})(pzDraw);   // 23 พ.ย. 2569 ผู้ใช้: เมนู Announcements ไม่มีเอฟเฟ็คเหมือนเมนูอื่น
 if(window.lfDraw)lfDraw=(function(f){return function(){var r=f.apply(this,arguments);pgFx();return r}})(lfDraw);
+/* 9 ธ.ค. 2569 ผู้ใช้: ชุมชน · ลงเวลา › รายบุคคล/อุปกรณ์ · การลา › โควตา/ภาพรวมทั้งปี · รายงาน › Top 10/วิเคราะห์พฤติกรรม/แผนที่/สรุปรายเดือน ไม่มีเอฟเฟ็กต์เหมือนภาพรวมผู้บริหาร
+ * สาเหตุ: หน้าโหลดข้อมูลทีหลังแล้ววาดเองโดยไม่เรียก pgFx · แก้: เรียก pgFx หลังวาดข้อมูล (เล่นเฉพาะตอนกดเข้าเมนู/แท็บ · เปลี่ยนตัวกรองไม่เล่น) */
+['drawTop','drawBh','drawMap','drawMs','lqDraw','lyDraw','ipDraw','dvDraw','drawCbFeed'].forEach(function(k){var f=window[k];if(typeof f==='function')window[k]=function(){var r=f.apply(this,arguments);pgFx();return r}});
 if(window.lfGroupDraw)lfGroupDraw=(function(f){return function(){var r=f.apply(this,arguments);pgFx();return r}})(lfGroupDraw);
 if(window.drawSrep)drawSrep=(function(f){return function(){var r=f.apply(this,arguments);pgFx();return r}})(drawSrep);   // รายงานตารางงาน
 if(window.taDraw)taDraw=(function(f){return function(){var r=f.apply(this,arguments);pgFx();return r}})(taDraw);   // 18 พ.ย. 2569 ผู้ใช้: แท็บคำขอแก้เวลาไม่มีเอฟเฟ็คเหมือนเมนูอื่น

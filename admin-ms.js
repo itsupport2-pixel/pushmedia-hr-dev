@@ -13,9 +13,9 @@ function msWho(x){return '<div class="who">'+(x.employee_id?av({id:x.employee_id
 
 /* ── รายงาน › สรุปรายเดือน ── */
 function vMs(){A.msYm=A.msYm||msPrev();var ms=[],c=msPrev();for(var k=0;k<12;k++){var d=new Date(+c.slice(0,4),+c.slice(5,7)-1-k,1);ms.push(d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2))}
-  return '<div class="ph"><div><h1>รายงาน</h1><div class="sub">สรุปประจำเดือน · อีเมล Top 10 ถึงผู้บริหาร · LINE ถึงพนักงานที่ติดอันดับ · ตรวจก่อนส่ง</div></div><span class="sp"></span>'+
+  return '<div class="ph"><div><h1>'+hostTitle('ms')+'</h1><div class="sub">สรุปประจำเดือน · อีเมล Top 10 ถึงผู้บริหาร · LINE ถึงพนักงานที่ติดอันดับ · ตรวจก่อนส่ง</div></div><span class="sp"></span>'+
    '<label class="xd-l">เดือน<select id="ms-ym">'+ms.map(function(m){return '<option value="'+m+'"'+(m===A.msYm?' selected':'')+'>'+smYm(m)+'</option>'}).join('')+'</select></label><button class="btn" id="ms-tst">รอบทดสอบ</button><button class="btn" id="ms-gal2">ดูตัวอย่างทุกรูปแบบ</button><button class="btn" id="ms-prep" hidden>คำนวณใหม่</button></div>'+
-   rpTabs('ms')+'<div id="ms-body" class="mx">'+SK('rows','กำลังโหลด…')+'</div>'}
+   hostTabs('ms')+'<div id="ms-body" class="mx">'+SK('rows','กำลังโหลด…')+'</div>'}
 function bMs(){var g2=$('#ms-gal2');if(g2)g2.onclick=msGal;var tt=$('#ms-tst');if(tt)tt.onclick=msTestDlg;var load=function(){aCall('msGet',A.msYm).then(function(d){A.ms=d;drawMs()}).catch(function(e){if($('#ms-body'))$('#ms-body').innerHTML='<div class="alert">'+esc(e.message)+'</div>'})};
   $('#ms-ym').onchange=function(){A.msYm=this.value;A.msSel=null;A.ms=null;$('#ms-body').innerHTML=''+SK('rows','กำลังโหลด…')+'';load()};
   $('#ms-prep').onclick=function(){msPrep(this)};
