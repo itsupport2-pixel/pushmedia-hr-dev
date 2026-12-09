@@ -13,15 +13,18 @@ const BX_ST={wait:["ยังไม่ประเมิน","c-grey"],draft:["�
 const bxDt=d=>d?`${+d.slice(8,10)} ${BX_MO[+d.slice(5,7)-1]} ${+d.slice(0,4)+543}`:"";
 const bxNm=e=>((e.first_name||"")+" "+(e.last_name||"")).trim();
 const bxIni=e=>(String(e.first_name||"").charAt(0)+String(e.last_name||"").charAt(0))||"?";
-const bxAv=(e,sz)=>`<span class="bxv" style="width:${sz||44}px;height:${sz||44}px;font-size:${Math.round((sz||44)/3)}px">${esc(bxIni(e))}</span>`;
+const bxAv=(e,sz)=>(bxPav(),`<span class="bxv"${e&&e.id?` data-pav="${esc(e.id)}"`:""} style="width:${sz||44}px;height:${sz||44}px;font-size:${Math.round((sz||44)/3)}px">${esc(bxIni(e))}</span>`);
+/* 9 ธ.ค. 2569 ผู้ใช้: รูปพนักงานไม่ขึ้น · เดิมวาดแค่ตัวย่อ → โหลดรูปแบบหน้าอนุมัติ (PAV/loadPav ใน liff-leave.js) ทีละ 60 คน ครบทุกคนในรายการ */
+let bxPT=0;function bxPav(){clearTimeout(bxPT);bxPT=setTimeout(()=>{if(typeof loadPav!=="function")return;const ids=[...new Set([...document.querySelectorAll(".bxv[data-pav]")].map(x=>x.dataset.pav).filter(i=>i&&!(i in PAV)))];if(!ids.length){loadPav();return}
+  ids.forEach(i=>PAV[i]="");const ch=[];for(let i=0;i<ids.length;i+=60)ch.push(ids.slice(i,i+60));Promise.all(ch.map(c=>api("photosFor",c).then(m=>{Object.assign(PAV,m||{})}).catch(()=>{}))).then(()=>loadPav())},40)}
 const bxChip=s=>{const x=BX_ST[s]||[s,"c-grey"];return `<span class="chip ${x[1]} mini">${x[0]}</span>`};
 (()=>{const st=document.createElement("style");st.textContent=
-  ".bxv{display:grid;place-items:center;border-radius:50%;background:#111;color:#fff;font-weight:700;flex:none}"+
+  ".bxv{display:grid;place-items:center;border-radius:50%;background:#111;color:#fff;font-weight:700;flex:none;overflow:hidden}"+
   ".bx-card{background:#fff;border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}.bx-row{display:flex;gap:12px;align-items:center}.bx-row .t{flex:1;min-width:0}.bx-row .t b{display:block;font-size:16px}"+
   ".bx-bar{height:8px;border-radius:4px;background:#EDEDED;overflow:hidden}.bx-bar i{display:block;height:100%;background:#111;border-radius:4px}"+
   ".bx-q{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:0 14px;height:46px;color:var(--text-3)}.bx-q input{flex:1;border:0;outline:0;font:inherit;font-size:15px;background:none;color:var(--text)}"+
   ".bx-warn{display:flex;gap:8px;align-items:flex-start;background:#FDECEC;color:#B42318;border-radius:12px;padding:8px 10px;font-size:13px}"+
-  ".bx-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.bx-tile{background:#F8FAFC;border:1px solid #EEF1F5;border-radius:12px;padding:10px 12px}.bx-tile small{display:block;color:var(--text-2);font-size:12px}.bx-tile b{font-size:22px}.bx-tile b.w{color:#C2410C}.bx-tile i{font-style:normal;font-size:12px;color:var(--text-2);margin-left:3px}"+
+  ".bx-wk1{display:flex;align-items:center;justify-content:space-between;background:#1B3A6B;color:#fff;border-radius:12px;padding:12px 16px}.bx-wk1 small{font-size:13px;color:#C7D3EA}.bx-wk1 b{font-size:26px;line-height:1.2}.bx-wk1 i{font-style:normal;font-size:13px;color:#C7D3EA;margin-left:4px}.bx-tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.bx-tile{background:#F8FAFC;border:1px solid #EEF1F5;border-radius:12px;padding:10px 12px}.bx-tile small{display:block;color:var(--text-2);font-size:12px}.bx-tile b{font-size:22px}.bx-tile b.w{color:#C2410C}.bx-tile i{font-style:normal;font-size:12px;color:var(--text-2);margin-left:3px}"+
   ".bx-steps{display:flex;gap:6px}.bx-steps div{flex:1;text-align:center;font-size:11px;color:var(--text-3)}.bx-steps div:before{content:'';display:block;height:6px;border-radius:3px;background:#E5E5E5;margin-bottom:4px}.bx-steps .d:before{background:#111}.bx-steps .c{color:var(--text);font-weight:700}.bx-steps .c:before{background:#1B3A6B}"+
   ".bx-it{background:#fff;border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:12px}.bx-it.miss{box-shadow:inset 0 0 0 1.5px #F2A93B}.bx-it p{margin:0;font-size:15px;line-height:1.5}.bx-it p b{margin-right:6px}"+
   ".v-bxp .pad,.v-bxs .pad,.v-bxr .pad,.v-bxd .pad,.v-bxdp .pad{flex:1 0 auto}"+
@@ -77,7 +80,8 @@ V.bonus=()=>{const d=bxR();if(!S.bx.mine||!d)return S.bx.mine&&!bxRid()?band("�
 function bxWorkHtml(w){if(!w)return `<div class="skel" style="height:160px;border-radius:14px"></div>`;if(!w.checkin)return `<div class="cap">พนักงานคนนี้ไม่ต้องลงเวลา · ไม่มีข้อมูลขาดงาน</div>`;
   /* 9 ธ.ค. 2569 ผู้ใช้: เหลือ 5 ช่อง วันทำงาน นอกพื้นที่ ขาด ลา ขอแก้เวลา · ตัดสาย ขาดวันเสาร์ */
   const t=(l,v,u,warn)=>`<div class="bx-tile"><small>${l}</small><b class="${warn&&v?"w":""}">${v}</b><i>${u}</i></div>`;
-  let h=`<div class="bx-tiles">${t("วันทำงาน",w.work,"วัน")}${t("นอกพื้นที่",w.off,"วัน",1)}${t("ขาดงาน",w.abs,"วัน",1)}${t("ลา",w.lv,"วัน")}${t("แก้ไขเวลา",w.ta,"วัน")}</div>`;
+  /* 9 ธ.ค. 2569 ผู้ใช้: ปรับกล่องใหม่ (เดิม 3 คอลัมน์ เหลือช่องว่าง) · แบบเดียวกับใบสรุป G1: วันทำงานแถบน้ำเงินเต็มแถว + 4 ช่อง 2×2 */
+  let h=`<div class="bx-wk1"><small>วันทำงาน</small><span><b>${w.work}</b><i>วัน</i></span></div><div class="bx-tiles">${t("นอกพื้นที่",w.off,"วัน",1)}${t("ขาดงาน",w.abs,"วัน",1)}${t("ลา",w.lv,"วัน")}${t("แก้ไขเวลา",w.ta,"วัน")}</div>`;
   if(w.types.length)h+=`<div class="cap">${w.types.map(x=>esc(x.name)+" "+x.days).join(" · ")}</div>`;
   const z=v=>v?`<b>${v}</b>`:`<span class="z">–</span>`;
   h+=`<details class="bx-dl"><summary><span>ตารางรายเดือน</span>${ic("chevD","width:18px;height:18px")}</summary><table class="bx-mt"><tr><th>เดือน</th><th>ทำงาน</th><th>นอกพื้นที่</th><th>ขาด</th><th>ลา</th><th>แก้เวลา</th></tr>${w.monthly.map(x=>`<tr><td>${BX_MO[+x.ym.slice(5,7)-1]}</td><td>${z(x.work)}</td><td>${z(x.off)}</td><td>${z(x.abs)}</td><td>${z(x.lv)}</td><td>${z(x.ta)}</td></tr>`).join("")}</table></details>`;
