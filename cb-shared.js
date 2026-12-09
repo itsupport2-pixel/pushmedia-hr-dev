@@ -78,7 +78,8 @@
   /* เมนู ⋯ ของโพสต์ (เฉพาะที่คนนี้ทำได้) · me = {id, mod, admin, ro} */
   CB.menuItems = function (p, me) { var it = [], own = p.author && p.author.id === me.id && !me.ro, mod = me.mod && !me.ro;
     if (mod) it.push(p.pinned ? { k: 'unpin', ic: 'pinoff', t: 'เลิกปักหมุดโพสต์' } : { k: 'pin', ic: 'pin', t: 'ปักหมุดโพสต์', d: 'แสดงบนสุดของ Community จนถึงวันที่เลือก' });
-    if (own) it.push({ k: 'edit', ic: 'pencil', t: 'แก้ไขโพสต์', d: 'ทุกคนจะเห็นว่า "แก้ไขแล้ว"' });
+    if (own || (me.admin && !me.ro)) it.push({ k: 'edit', ic: 'pencil', t: 'แก้ไขโพสต์', d: own ? 'ทุกคนจะเห็นว่า "แก้ไขแล้ว"' : 'admin แก้ไขโพสต์ของผู้อื่น · บันทึกใน Audit Log' });
+    if (me.admin && !me.ro) it.push({ k: 'aud', ic: 'users', t: 'เปลี่ยนผู้เห็นโพสต์', d: 'ตอนนี้: ' + (p.aud && p.aud.label ? p.aud.label : 'ทุกคนในบริษัท') });
     if (mod) it.push(p.locked ? { k: 'unlock', ic: 'unlock', t: 'เปิดให้แสดงความคิดเห็น' } : { k: 'lock', ic: 'lock', t: 'ปิดการแสดงความคิดเห็น', d: 'ผู้ดูแลยังตอบได้' });
     if (mod) it.push({ k: 'move', ic: 'move', t: 'ย้ายหมวด' });
     if (me.admin && !me.ro) it.push({ sep: 1 }, { k: 'delete', ic: 'trash', t: 'ลบโพสต์', d: 'ซ่อนจากทุกคน · ข้อมูลยังเก็บไว้ใน Audit Log', bad: 1 });
@@ -104,7 +105,7 @@
     return '<div class="cbcm' + (best ? ' best' : '') + '" id="cbc-' + E(c.id) + '">' + CB.av(o.base, c.author, c.parent ? 28 : 34) + '<div class="cbcb">' + (best ? '<span class="cbbest">' + CB.ic('check') + 'คำตอบที่เจ้าของโพสต์เลือก</span>' : '') +
       '<div class="cbbub"><b data-noi18n>' + E(CB.full(c.author)) + '</b>' + (c.author && c.author.pos ? '<small>' + E(c.author.pos) + '</small>' : '') + (c.body ? '<div data-noi18n>' + CB.text(c.body) + '</div>' : '') + '</div>' + CB.imgs(o.base, c.imgs, 1) +
       '<div class="cbca"><span>' + CB.ago(c.created_at) + (c.edited ? ' · แก้ไขแล้ว' : '') + '</span>' + (d.can.comment ? '<button data-cbrep="' + E(c.id) + '">ตอบกลับ</button>' : '') +
-      (c.mine ? '<button data-cbedc="' + E(c.id) + '">แก้ไข</button>' : '') + (d.can.solve && !c.parent ? '<button data-cbsol="' + (best ? '' : E(c.id)) + '">' + (best ? 'ยกเลิกคำตอบ' : 'เลือกเป็นคำตอบ') + '</button>' : '') +
+      (c.mine || c.ed ? '<button data-cbedc="' + E(c.id) + '">แก้ไข</button>' : '') + (d.can.solve && !c.parent ? '<button data-cbsol="' + (best ? '' : E(c.id)) + '">' + (best ? 'ยกเลิกคำตอบ' : 'เลือกเป็นคำตอบ') + '</button>' : '') +
       (d.can.del ? '<button class="bad" data-cbdelc="' + E(c.id) + '">ลบ</button>' : '') + '</div></div></div>'; };
   CB.thread = function (d, o) { var tops = d.comments.filter(function (c) { return !c.parent; }), kids = {};
     d.comments.forEach(function (c) { if (c.parent) (kids[c.parent] = kids[c.parent] || []).push(c); });

@@ -55,6 +55,7 @@ function cbMenuSheet(id){const p=cbPost(id);if(!p)return;const it=CB.menuItems(p
 function cbAct(k,id){const p=cbPost(id),after=m=>{cbSheetClose();toast(m);S.cb.dirty=true;if(cur()==="cbp:"+id)cbOpen(id);else cbLoad();cbBootLoad(true)};
   if(k==="pin"){const x=new Date();x.setDate(x.getDate()+7);sheet(`<h3>ปักหมุดโพสต์</h3><label class="cbl-f">ปักหมุดถึงวันที่<input type="date" id="cbpin" value="${ISO(x)}"></label><button class="btn pri" data-cbdo="pin|${CB.esc(id)}">ปักหมุด</button>`);return}
   if(k==="move"){sheet(`<h3>ย้ายหมวด</h3><div class="cbl-sh">${S.cb.b.cats.map(c=>`<button data-cbdo="move|${CB.esc(id)}|${c.id}">${CB.chip(S.cb.b.cats,c.id)}${p&&p.cat===c.id?'<small style="margin-left:auto">หมวดปัจจุบัน</small>':""}</button>`).join("")}</div>`);return}
+  if(k==="aud"){const cv=p&&p.aud&&p.aud.v||"all",au=[{v:"all",l:"ทุกคนในบริษัท"}].concat((S.cb.b.me&&S.cb.b.me.aud)||[]);sheet(`<h3>เปลี่ยนผู้เห็นโพสต์</h3><div class="cbl-sh">${au.map(a=>`<button data-cbdo="aud|${CB.esc(id)}|${CB.esc(a.v)}"><span><b>${CB.esc(a.l)}</b></span>${a.v===cv?'<small style="margin-left:auto">ปัจจุบัน</small>':""}</button>`).join("")}</div>`);return}
   if(k==="edit"){const go=b=>sheet(`<h3>แก้ไขโพสต์</h3><textarea class="cbl-edt" id="cbedt" maxlength="5000">${CB.esc(b)}</textarea><span class="cap">ทุกคนจะเห็นว่า "แก้ไขแล้ว" · ระบบเก็บข้อความเดิมไว้</span><button class="btn pri" data-cbdo="edit|${CB.esc(id)}">บันทึก</button>`);
     if(S.cb.P[id])go(S.cb.P[id].post.body);else api("cbGet",{id}).then(d=>{S.cb.P[id]=d;go(d.post.body)}).catch(e=>toast(e.message));return}
   if(k==="delete"){sheet(`<h3>ลบโพสต์นี้?</h3><span class="cap">ซ่อนจากทุกคนทันที · ข้อมูลยังเก็บไว้ในระบบและบันทึกใน Audit Log</span><button class="btn cbl-bad" data-cbdo="delete|${CB.esc(id)}">ลบโพสต์</button><button class="btn" data-dclose>ยกเลิก</button>`);return}
@@ -62,6 +63,7 @@ function cbAct(k,id){const p=cbPost(id),after=m=>{cbSheetClose();toast(m);S.cb.d
 function cbDo(t,a){const [k,id,x]=a.split("|"),after=m=>{cbSheetClose();toast(m);S.cb.dirty=true;if(cur()==="cbp:"+id)cbOpen(id);else if(S.cb.P[id]&&k==="editc")cbOpen(S.cb.P[id].post.id);else cbLoad();cbBootLoad(true)};t.disabled=true;
   const fail=e=>{t.disabled=false;toast(e.message)};
   if(k==="pin"){const v=$("#cbpin").value;if(!v)return fail(new Error("เลือกวันที่"));return api("cbMod",{id,action:"pin",until:DT(v).getTime()+12*3600e3-1000}).then(()=>after("ปักหมุดแล้ว")).catch(fail)}
+  if(k==="aud")return api("cbMod",{id,action:"aud",aud:x}).then(()=>after("เปลี่ยนผู้เห็นโพสต์แล้ว")).catch(fail);
   if(k==="move")return api("cbMod",{id,action:"move",cat:x}).then(()=>after("ย้ายหมวดแล้ว")).catch(fail);
   if(k==="edit")return api("cbEdit",{kind:"post",id,body:$("#cbedt").value}).then(()=>after("แก้ไขแล้ว")).catch(fail);
   if(k==="editc"){const [,pid]=cur().split(":");return api("cbEdit",{kind:"comment",id,body:$("#cbedt").value}).then(()=>{cbSheetClose();toast("แก้ไขแล้ว");cbOpen(pid)}).catch(fail)}
