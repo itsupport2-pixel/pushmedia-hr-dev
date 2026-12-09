@@ -77,13 +77,13 @@ V.bonus=()=>{const d=bxR();if(!S.bx.mine||!d)return S.bx.mine&&!bxRid()?band("�
 function bxWorkHtml(w){if(!w)return `<div class="skel" style="height:160px;border-radius:14px"></div>`;if(!w.checkin)return `<div class="cap">พนักงานคนนี้ไม่ต้องลงเวลา · ไม่มีข้อมูลขาดงาน</div>`;
   /* 9 ธ.ค. 2569 ผู้ใช้: เหลือ 5 ช่อง วันทำงาน นอกพื้นที่ ขาด ลา ขอแก้เวลา · ตัดสาย ขาดวันเสาร์ */
   const t=(l,v,u,warn)=>`<div class="bx-tile"><small>${l}</small><b class="${warn&&v?"w":""}">${v}</b><i>${u}</i></div>`;
-  let h=`<div class="bx-tiles">${t("วันทำงาน",w.work,"วัน")}${t("นอกพื้นที่",w.off,"วัน",1)}${t("ขาดงาน",w.abs,"วัน",1)}${t("ลา",w.lv,"วัน")}${t("ขอแก้เวลา",w.ta,"ครั้ง")}</div>`;
+  let h=`<div class="bx-tiles">${t("วันทำงาน",w.work,"วัน")}${t("นอกพื้นที่",w.off,"วัน",1)}${t("ขาดงาน",w.abs,"วัน",1)}${t("ลา",w.lv,"วัน")}${t("แก้ไขเวลา",w.ta,"วัน")}</div>`;
   if(w.types.length)h+=`<div class="cap">${w.types.map(x=>esc(x.name)+" "+x.days).join(" · ")}</div>`;
   const z=v=>v?`<b>${v}</b>`:`<span class="z">–</span>`;
   h+=`<details class="bx-dl"><summary><span>ตารางรายเดือน</span>${ic("chevD","width:18px;height:18px")}</summary><table class="bx-mt"><tr><th>เดือน</th><th>ทำงาน</th><th>นอกพื้นที่</th><th>ขาด</th><th>ลา</th><th>แก้เวลา</th></tr>${w.monthly.map(x=>`<tr><td>${BX_MO[+x.ym.slice(5,7)-1]}</td><td>${z(x.work)}</td><td>${z(x.off)}</td><td>${z(x.abs)}</td><td>${z(x.lv)}</td><td>${z(x.ta)}</td></tr>`).join("")}</table></details>`;
   const dl=(t,L)=>L.length?`<details class="bx-dl"><summary><span>${t}</span><span class="chip c-grey mini" style="flex:none">${L.length}</span>${ic("chevD","width:18px;height:18px")}</summary><div class="bx-dchips">${L.join("")}</div></details>`:"";
   const ch=s=>`<span class="chip c-grey mini">${s}</span>`;
-  h+=dl("วันที่ขาดงาน",w.absDays.map(d=>ch(bxDt(d))))+dl("วันที่ลงเวลานอกพื้นที่",(w.offDays||[]).map(d=>ch(bxDt(d))))+dl("วันที่ขอแก้เวลา",w.taDays.map(x=>ch(bxDt(x[0])+(x[1]?" · "+esc(x[1]):""))));
+  h+=dl("วันที่ขาดงาน",w.absDays.map(d=>ch(bxDt(d))))+dl("วันที่ลงเวลานอกพื้นที่",(w.offDays||[]).map(d=>ch(bxDt(d))))+dl("วันที่แก้ไขเวลา",w.taDays.map(x=>ch(bxDt(x[0])+(x[1]?" · "+esc(x[1]):""))));
   return h}
 function bxHead(m){return `<div class="bx-card" style="align-items:center;text-align:center;padding:18px 16px">${bxAv(m.e,64)}<b style="font-size:19px">${esc(bxNm(m.e))}</b><span class="cap">${esc([m.e.emp_code,m.e.nickname,m.e.position,(m.e.dept||"")+(m.e.team?" / "+m.e.team:"")].filter(Boolean).join(" · "))}</span><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${bxChip(m.status)}${m.ppd?`<span class="chip c-grey mini">ผ่านทดลองงาน ${bxDt(m.ppd)}</span>`:""}</span></div>`}
 V.bxp=id=>{const m=bxM(id);if(!m)return bxLoadV("ประเมินโบนัส");const f=bxForm(m),x=bxDraft(m),k=Math.min(4,Math.floor(x.s.findIndex(v=>!v)/5)),can=m.can.score;
