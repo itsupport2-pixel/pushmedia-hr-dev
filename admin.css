@@ -2855,3 +2855,6 @@ tr[data-simm2]{cursor:pointer}tr[data-simm2]:hover{background:#FAFAFB}
 .lgw-t .lw-chk{display:flex;align-items:flex-start;gap:8px;font-size:13px}.lgw-t .lw-chk input{width:auto!important;margin:3px 0 0;flex:none}.lgw-t .lw-pv{max-width:100%}
 .lgw-rs{display:flex;flex-direction:column;gap:8px;margin-top:6px}.lgw-r{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#FAFBFC}.lgw-rh{display:flex;align-items:center;gap:8px;font-size:13px}.lgw-rh .faint{font-size:12px}
 .lgw-rt{display:flex;gap:8px;margin-top:8px}.lgw-rt .f{flex:1;margin:0}#lgw-radd{align-self:flex-start}
+/* 10 ธ.ค. 2569 ผู้ใช้: LINE Photo Archive ไอคอนการ์ดตัวเลข + ปุ่มรีเฟรช */
+.lpa-kh{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.lpa-ki{width:30px;height:30px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}.lpa-ki svg{width:17px;height:17px}.lpa-reb{display:inline-flex;align-items:center;gap:6px}.lpa-reb svg{width:15px;height:15px}
+.lpa-ti{width:16px;height:16px;vertical-align:-3px;margin-right:6px}

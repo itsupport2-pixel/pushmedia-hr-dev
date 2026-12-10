@@ -11,8 +11,8 @@ var PRM_SC={none:'—',self:'ตัวเอง',team:'ทีม',dept:'แผ�
 var PRM_DEF={employee:'self',lead:'team',manager:'dept',exec:'all'};
 /* รายชื่อพิเศษ · who = ได้เสมอโดยไม่ต้องอยู่ในรายชื่อ · ed = ใครแก้ได้ (เซิร์ฟเวอร์ตรวจซ้ำ) · by = เก็บเป็นรหัสพนักงาน (c) หรือรหัสภายใน (i) */
 var PRM_L={sim:{n:'SIM Monitor',ic:'dtac',d:'เห็นเมนู SIM Monitor · เป็นผู้รับผิดชอบ SIM เปิดใช้งานคำขอเบิก SIM',who:'ผู้ดูแลระบบเสมอ',ed:'admin',by:'c',src:'SIM Monitor › ซิงก์ข้อมูล'},
-  sv:{n:'เคส Service',ic:'codex',d:'เห็นเมนูเคส Service · ลงตารางงานจากเคส',who:'ผู้ดูแลระบบเสมอ',ed:'hr',by:'c',src:'ตั้งค่า › ตารางงาน › เคส Service'},
-  svrep:{n:'รายงาน Service',ic:'usage',d:'ดูรายงาน Service แบบผู้บริหาร',who:'ผู้ดูแลระบบเสมอ',ed:'hr',by:'c',src:'ตั้งค่า › ตารางงาน › เคส Service'},
+  sv:{n:'เคสแชทบอท',ic:'codex',d:'เห็นเมนูเคสแชทบอท · ลงตารางงานจากเคส',who:'ผู้ดูแลระบบเสมอ',ed:'hr',by:'c',src:'ตั้งค่า › ตารางงาน › เคสแชทบอท'},
+  svrep:{n:'รายงาน Service',ic:'usage',d:'ดูรายงาน Service แบบผู้บริหาร',who:'ผู้ดูแลระบบเสมอ',ed:'hr',by:'c',src:'ตั้งค่า › ตารางงาน › เคสแชทบอท'},
   lm:{n:'ส่งประกาศ',ic:'mega',d:'ส่ง LINE ถึงพนักงาน แผนก และกลุ่ม · ดูประวัติการส่ง',who:'ผู้ดูแลระบบเสมอ',ed:'admin',by:'i',src:'ส่งประกาศ › ผู้มีสิทธิ์',max:30},
   pay:{n:'เงินเดือน',ic:'wallet',d:'งวดเงินเดือน สลิป PEAK · ข้อมูลอ่อนไหว',who:'บัญชีผู้ดูแลระบบ (รหัสผ่าน) เสมอ · บทบาท HR ผู้บริหาร ผู้ดูแลระบบ ไม่ได้อัตโนมัติ',ed:'admin',by:'i',src:'ตั้งค่า › บทบาทและสิทธิ์ › เงินเดือน',max:30},
   map:{n:'แผนที่การลงเวลา',ic:'rep',d:'เห็นแผนที่ลงเวลาทั้งบริษัท',who:'ผู้ดูแลระบบ และผู้บริหารเสมอ',ed:'admin',by:'i',src:'ลงเวลา › แผนที่'},
@@ -31,7 +31,7 @@ var PRM_ROWS=[['ภาพรวม'],
   {n:'ตารางงาน',ic:'cal',d:'ดู = ทุกคนเห็นทั้งหมด · แก้ = เพิ่ม แก้ ลบงาน',v:'L L L L L L',e:'m:sched m:sched m:sched m:sched m:sched L'},
   {n:'Confirmed',ic:'box',d:'ยืนยันงานปิดโปรเจกต์',v:'p:conf.v p:conf.v p:conf.v p:conf.v p:conf.v L',e:'- - - - - -'},
   {n:'งานเมสเซนเจอร์',ic:'msgr',d:'ดู = ขอใช้ทุกคน · แก้ = จัดงาน มอบหมาย · หรือตามรายชื่อ',v:'L L L L L L',e:'p:msg.e p:msg.e p:msg.e p:msg.e p:msg.e L'},
-  {n:'เคส Service',ic:'codex',d:'เห็นเมนู · หรือตามรายชื่อ',v:'p:svc.v p:svc.v p:svc.v p:svc.v p:svc.v L',e:'- - - - - -'},
+  {n:'เคสแชทบอท',ic:'codex',d:'เห็นเมนู · หรือตามรายชื่อ',v:'p:svc.v p:svc.v p:svc.v p:svc.v p:svc.v L',e:'- - - - - -'},
   {n:'รายงาน Service',ic:'usage',d:'รายงานแบบผู้บริหาร · หรือตามรายชื่อ',v:'p:svcr.v p:svcr.v p:svcr.v p:svcr.v p:svcr.v L',e:'- - - - - -'},
   {n:'LINE Photo Archive',ic:'gdrive',d:'แก้ = ตั้งค่าบอทเก็บรูป',v:'p:lpa.v p:lpa.v p:lpa.v p:lpa.v p:lpa.v L',e:'p:lpa.e p:lpa.e p:lpa.e p:lpa.e p:lpa.e L'},
   {n:'ทรัพย์สิน',ic:'box',d:'แก้ = อนุมัติ นำเข้า เครื่องมือ รอบตรวจสอบ',v:'m:asset m:asset m:asset m:asset m:asset L',e:'p:asset.e p:asset.e p:asset.e p:asset.e p:asset.e L'},
@@ -139,7 +139,7 @@ function prmEdit(k){var L=PRM_L[k],x=prmList(k);if(!prmCan(k)){toast('ราย�
   var sel=x.people.map(function(p){return p.i}),E={};A.prmX.emps.forEach(function(e){E[e.i]=e});
   var txt=function(e){return e.n+' · '+e.c+(e.p?' · '+e.p:'')};
   drawer('รายชื่อ '+L.n,'<p class="faint prm-dd">'+esc(L.d)+'</p><label class="prm-pick">'+ic('search')+'<input id="prm-in" list="prm-emps" placeholder="ค้นชื่อ ชื่อเล่น รหัส หรือตำแหน่ง แล้วกด Enter"></label><datalist id="prm-emps">'+A.prmX.emps.map(function(e){return '<option value="'+esc(txt(e))+'">'}).join('')+'</datalist><div id="prm-sel"></div>'+
-    '<div class="prm-tip"><b>'+esc(L.who)+'</b><span>ไม่ต้องใส่ในรายชื่อ · เอาคนออก = เมนูหรือปุ่มนั้นหายเมื่อคนนั้นโหลดหน้าใหม่</span></div>'+(k==='sv'?'<div class="prm-tip prm-warn"><b>รายชื่อว่าง = เฉพาะผู้ดูแลระบบ</b><span>ถ้าบันทึกโดยไม่มีใครในรายชื่อ คนอื่นจะไม่เห็นเมนูเคส Service</span></div>':'')+'<div id="prm-chg"></div>',
+    '<div class="prm-tip"><b>'+esc(L.who)+'</b><span>ไม่ต้องใส่ในรายชื่อ · เอาคนออก = เมนูหรือปุ่มนั้นหายเมื่อคนนั้นโหลดหน้าใหม่</span></div>'+(k==='sv'?'<div class="prm-tip prm-warn"><b>รายชื่อว่าง = เฉพาะผู้ดูแลระบบ</b><span>ถ้าบันทึกโดยไม่มีใครในรายชื่อ คนอื่นจะไม่เห็นเมนูเคสแชทบอท</span></div>':'')+'<div id="prm-chg"></div>',
     '<button class="btn" id="prm-x">ยกเลิก</button><button class="btn pri" id="prm-ok">บันทึกรายชื่อ</button>');
   var orig=sel.slice(),draw=function(){$('#prm-sel').innerHTML='<div class="prm-sh2">ที่เลือกไว้ '+sel.length+' คน</div>'+(sel.length?sel.map(function(id){var e=E[id]||{i:id,n:'(ไม่พบ)',c:''};return '<div class="prm-pr">'+prmAv(e,34)+'<span><b>'+esc(e.n)+'</b><small>'+esc([e.c,e.p,e.d].filter(Boolean).join(' · '))+'</small></span><button class="prm-rm" data-prmrm="'+esc(id)+'">เอาออก</button></div>'}).join(''):'<div class="faint">ยังไม่มีใคร</div>');
     var add=sel.filter(function(i){return orig.indexOf(i)<0}),rm=orig.filter(function(i){return sel.indexOf(i)<0});
