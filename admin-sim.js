@@ -228,7 +228,7 @@ function simCs(b,D){var f=simF();
 function simNumDrawer(title,desc,rows,n,total,extra){drawer(title,'<div class="sim-nd">'+(desc?'<div class="faint" style="font-size:12.5px">'+esc(desc)+'</div>':'')+
   '<div class="sim-ndk"><div><b>'+(n||rows.length).toLocaleString('th-TH')+'</b><span>เบอร์</span></div>'+(total?'<div><b>'+esc(total)+'</b><span>รวม VAT</span></div>':'')+(extra||'')+'</div>'+
   '<div class="sim-ndl">'+rows.map(function(r){return '<button type="button" class="sim-ndr" data-simm3="'+esc(r[0])+'"><span class="sim-ndn"><b>'+esc(simPh(r[0]))+'</b><small title="'+esc(r[1]||'')+'">'+esc(simPkg(r[1])||'—')+'</small></span><span class="sim-ndp">'+r[2]+'</span></button>'}).join('')+'</div>'+
-  ((n||0)>rows.length?'<div class="faint" style="font-size:12px">แสดง '+rows.length+' จาก '+n+' เบอร์</div>':'')+'</div>','<button class="btn" id="sim-ndcsv">ดาวน์โหลด CSV</button>');
+  ((n||0)>rows.length?'<div class="faint" style="font-size:12px">แสดง '+rows.length+' จาก '+n+' เบอร์</div>':'')+'</div>','<button class="btn btn-ex" id="sim-ndcsv">'+fileIc('csv')+'Export CSV</button>');
   var d=$('#ov .drw');if(d)d.classList.add('sim-drw');
   $$('#ov [data-simm3]').forEach(function(x){x.onclick=function(){simOpen(x.dataset.simm3)}});
   $('#sim-ndcsv').onclick=function(){var q=function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'},t='﻿'+['เบอร์','แพ็กเกจ','ค่าบริการ'].map(q).join(',')+'\r\n'+rows.map(function(r){return [simPh(r[0]),r[1],String(r[2]).replace(/<[^>]*>/g,'')].map(q).join(',')}).join('\r\n');
