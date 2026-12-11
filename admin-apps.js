@@ -34,7 +34,7 @@ function appsTab(id,b){var w=window.open('about:blank','_blank');if(w)try{w.open
 /* ── จัดการระบบ (HR) ── */
 function appsManage(){drawer('จัดการระบบของทีม',SK('g','กำลังโหลด…'));aCall('appsAdmin').then(function(r){APPS.adm=r.apps||[];appsMList()}).catch(function(x){toast(x.message,1)})}
 function appsMList(){var L=APPS.adm||[];
-  drawer('จัดการระบบของทีม','<p class="faint" style="font-size:13px;margin:0 0 12px">ระบบของทีมต้องอยู่คนละโดเมนกับ pct (เช่น https://acc.push.co.th) · ผู้ใช้กดจากปุ่มสลับระบบแล้วเข้าได้โดยไม่ต้องล็อกอินใหม่ · ทีมได้แค่ รหัสพนักงาน ชื่อ แผนก ตำแหน่ง บริษัท</p>'+
+  drawer('จัดการระบบของทีม','<p class="faint" style="font-size:13px;margin:0 0 12px">ระบบของทีมต้องอยู่คนละโดเมนกับ pct (เช่น https://acc.push.co.th) · ผู้ใช้กดจากปุ่มสลับระบบแล้วเข้าได้โดยไม่ต้องล็อกอินใหม่ · ทีมได้แค่ รหัสพนักงาน ชื่อ อีเมล แผนก ตำแหน่ง บริษัท และกำหนดสิทธิ์ในระบบของทีมเอง</p>'+
     (L.length?L.map(function(a,i){return '<div class="apx-r'+(a.on?'':' off')+'">'+appsTile(a)+'<div class="apx-rb"><b>'+esc(a.name)+'</b>'+(a.on?'':' <span class="badge b-mute">ปิดอยู่</span>')+'<small>'+esc(a.url)+'</small><small>'+(a.aud.all?'ทุกคนเห็น':'เห็น '+a.aud.depts.length+' แผนก'+(a.aud.emps.length?' + '+a.aud.emps.length+' คน':''))+' · '+APPS_OPEN[a.open||'auto']+' · '+(a.tk===false?'ลิงก์ธรรมดา':a.hasSecret?'มีรหัสลับแล้ว':'<span class="lw-w">ยังไม่มีรหัสลับ</span>')+'</small></div><button class="btn sm" data-ape="'+i+'">แก้ไข</button></div>'}).join(''):'<div class="faint" style="padding:18px 0">ยังไม่มีระบบ</div>'),
     '<button class="btn pri" id="apx-add">เพิ่มระบบ</button>');
   $('#apx-add').onclick=function(){appsEdit(-1)};$$('[data-ape]').forEach(function(b){b.onclick=function(){appsEdit(+b.dataset.ape)}})}
