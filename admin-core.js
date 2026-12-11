@@ -585,10 +585,14 @@ function navMorph(a,b){if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName){a.re
   if(keep)a.classList.add('xp');
   var ac=a.childNodes,bc=Array.prototype.slice.call(b.childNodes);if(ac.length!==bc.length){a.innerHTML=b.innerHTML;return}
   for(var k=0;k<bc.length;k++)navMorph(ac[k],bc[k])}
+/* แถบบนกระพริบตอนรีเฟรช/เปลี่ยนเมนู (11 ธ.ค. 2569 ผู้ใช้แจ้ง: โหลดเสร็จแล้วหาย แล้วโหลดใหม่): วาดซ้ำเมื่อข้อมูลใหม่มา → ปุ่มสลับระบบรอเซิร์ฟเวอร์ตอบใหม่ + รูปคนกลับเป็นตัวอักษรก่อน
+ * แก้: โลโก้ · ปุ่มสลับระบบ · ปุ่มผู้ใช้ ที่ต้นแบบเหมือนรอบก่อน → ย้ายของเดิมมาใช้ต่อ · ต่าง (เปลี่ยนคน/บริษัท/บทบาท) = ใช้ของใหม่ */
+var TBKEEP={};
+function tbKeep(root,om){['.tb-logo','#tb-apps-w','#tb-me'].forEach(function(q){var n=root.querySelector('header.tb '+q),raw=n?n.outerHTML:'',o=om&&om.querySelector('header.tb '+q);if(n&&o&&TBKEEP[q]===raw)n.replaceWith(o);TBKEEP[q]=raw})}
 function navPut(h){var app=$('#app'),sh=$('.shell'),os=sh&&$('.shell > .side'),om=sh&&$('.shell > .main');
-  if(!os||!om){app.innerHTML=h;return}
+  if(!os||!om){app.innerHTML=h;tbKeep(app);return}
   var t=document.createElement('div');t.innerHTML=h;var ns=t.querySelector('.shell > .side'),nm=t.querySelector('.shell > .main'),nsh=t.firstElementChild;
-  if(!ns||!nm||!nsh){app.innerHTML=h;return}
+  if(!ns||!nm||!nsh){app.innerHTML=h;return}tbKeep(nm,om);
   var sc=$('#rl-sc'),st=sc?sc.scrollTop:0;sh.className=nsh.className;if(os.outerHTML!==ns.outerHTML)navMorph(os,ns);om.replaceWith(nm);var sc2=$('#rl-sc');if(sc2)sc2.scrollTop=st}
 function navHovOn(){return !!(window.matchMedia&&matchMedia('(min-width:821px)').matches)&&!$('.shell.mnav')}
 function navHov(){var sd=$('.shell.hov > .side');if(!sd||sd._hv)return;sd._hv=1;var t=0,set=function(on,ms){clearTimeout(t);t=setTimeout(function(){if(on&&!navHovOn())return;sd.classList.toggle('xp',on)},ms)};
