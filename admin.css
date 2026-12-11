@@ -2861,3 +2861,23 @@ tr[data-simm2]{cursor:pointer}tr[data-simm2]:hover{background:#FAFAFB}
 .lpa-ti{width:16px;height:16px;vertical-align:-3px;margin-right:6px}
 
 .og2-pkh{padding:8px 12px;font-size:12px;font-weight:600;color:var(--mut);background:#F6F7F9;border-top:1px solid #EEE;border-bottom:1px solid #EEE}.og2-co{font-weight:600;color:#1B3A6B}
+/* ปุ่มสลับระบบของทีม (admin-apps.js · 11 ธ.ค. 2569) */
+.apx{position:fixed;right:24px;top:64px;z-index:30;background:#fff;border:1px solid #E6E6E6;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.12);padding:12px;width:320px;max-width:calc(100vw - 24px)}
+.apx-h{font-size:13px;color:#6B7280;margin:0 4px 8px}
+.apx-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.apx-a{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border:0;background:none;border-radius:10px;cursor:pointer;text-align:center;font:inherit;color:#111}
+.apx-a:hover,.apx-a:focus-visible{background:#F3F4F6}
+.apx-a b{font-size:13px;font-weight:600;line-height:1.3}.apx-a small{font-size:11px;color:#6B7280;line-height:1.3}
+.apx-i{width:40px;height:40px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:17px;flex:none}
+.apx-e{padding:14px 4px;color:#6B7280;font-size:13px}
+.apx-m{display:block;width:100%;margin-top:8px;padding:9px;border:0;border-top:1px solid #EEE;background:none;font:inherit;font-size:13px;color:#1B3A6B;cursor:pointer;border-radius:0 0 8px 8px}
+.apx-m:hover{background:#F5F7FB}
+.apx-r{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.apx-r.off{opacity:.6}
+.apx-rb{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.apx-rb small{font-size:12px;color:#6B7280;overflow-wrap:anywhere}
+.apf-chk,.f.apf-chk{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;font-size:14px;color:var(--fg);margin:4px 0;text-align:left}
+.apf-chk input,.f .apf-chk input,.f.apf-chk input{width:16px;height:16px;padding:0;margin:0;flex:none;border-radius:4px}
+#apf-c{width:64px;height:36px;padding:2px 4px;cursor:pointer}
+.apf-dl{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;margin:6px 0 0 24px}
+.apf-sec{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#FAFBFC}.apf-sec small{font-size:12px;color:#4B5563}.apf-sec .btn{align-self:flex-start}
+.apf-key{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:8px;background:#FFF7ED;border:1px solid #FED7AA}.apf-key code{font-size:12px;overflow-wrap:anywhere;user-select:all}.apf-key .btn{align-self:flex-start}
+
