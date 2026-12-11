@@ -8276,6 +8276,9 @@ function _rlTogglePerson(taskId, empCode, slotIdx, ds) {
     if (window._rlLeadCode === empCode) window._rlLeadCode = null; 
   } else {
     mems.splice(slotIdx, 0, empCode);
+    /* 11 ธ.ค. 2569 ผู้ใช้แจ้ง: ติดดาวแล้วเลือกคนอื่นเพิ่ม หัวหน้าไม่ขึ้นคนที่ 1 (คนใหม่แทรกหน้าหัวหน้า) → คนที่ติดดาวอยู่หน้าสุดเสมอ */
+    var _ld = window._rlLeadCode;
+    if (_ld && _ld !== empCode && mems.indexOf(_ld) > 0) mems = [_ld].concat(mems.filter(function(c){ return c !== _ld; }));
   }
   setTaskMembersOn(t, ds, mems);
   if (CONFIG.GAS_URL) {
