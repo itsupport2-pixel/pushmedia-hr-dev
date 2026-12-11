@@ -12,6 +12,8 @@
     'อนุมัติ': 'Approve', 'โครงสร้าง': 'Organization', 'ตั้งค่า': 'Settings', 'เมนูหลัก': 'Main menu', 'หลังบ้าน': 'Admin', 'ระบบ': 'System',
     'ภาพรวมของฉัน': 'My overview', 'ของฉัน': 'Mine', 'ข้อมูลของฉัน': 'My info', 'ข้อมูลของตัวเอง': 'Your own data',
     'ทั้งบริษัท': 'Whole company', 'ตัวเอง': 'Self', 'ทีม': 'Team', 'แผนก': 'Department', 'ทั้งหมด': 'All', 'ทั้งแผนก': 'Whole department',
+    // ── การอบรม (11 ธ.ค. 2569) ──
+    'ชั่วโมงอบรมรายปี': 'Training hours by year', 'ชั่วโมงอบรมรายเดือน': 'Training hours by month', 'ความครอบคลุมรายแผนก': 'Coverage by department', 'หลักสูตรที่จัด': 'Courses held', 'พนักงานที่อบรมแล้ว': 'Employees trained', 'ชั่วโมงอบรมรวม': 'Total training hours', 'ใบรับรองใกล้หมดอายุ': 'Certificates expiring soon', 'กดปีเพื่อดูรายเดือน': 'Click a year for monthly view', 'ดูทุกปี': 'All years', 'ของพนักงานที่ยังทำงาน': 'of active employees', 'สูงสุด ปี': 'Highest', 'หลักสูตรที่มีคนอบรมมากที่สุด': 'Most attended courses', 'ไม่มีใบรับรองที่ใกล้หมดอายุ': 'No certificates expiring soon', 'นำเข้าใบรับรอง': 'Import certificates', 'บันทึกการอบรม': 'Add training',
     // ── บทบาท ──
     'ผู้ดูแลระบบ': 'Administrator', 'ผู้บริหาร': 'Executive', 'หัวหน้าแผนก': 'Department head', 'หัวหน้าทีม': 'Team lead', 'หัวหน้างาน': 'Supervisor',
     'ผู้จัดการ': 'Manager', 'ผู้จัดการแผนก': 'Department manager', 'บทบาท': 'Role', 'บทบาทในระบบ': 'System role', 'บทบาทและสิทธิ์': 'Roles & permissions', 'สิทธิ์ในระบบ': 'Permissions',

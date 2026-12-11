@@ -2885,4 +2885,16 @@ tr[data-simm2]{cursor:pointer}tr[data-simm2]:hover{background:#FAFAFB}
 .apxv-f{flex:1;width:100%;border:0;background:#fff}
 .apx-img{background:#fff;border:1px solid #E5E7EB;overflow:hidden}.apx-img img{width:100%;height:100%;object-fit:contain;display:block}
 .apf-ic{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.apf-ic .apx-i{width:44px;height:44px}.apf-ic .apf-chk{margin:0 0 0 4px;font-size:13px;color:var(--mut)}
-
+/* การอบรม › ภาพรวม: กราฟแท่งชั่วโมงอบรม + การ์ดมีไอคอน (11 ธ.ค. 2569 ผู้ใช้ขอ) */
+.tr-cc{display:flex;flex-direction:column}.tr-cc>.cb{flex:1;display:flex;min-height:270px;padding:26px 20px 14px}
+.tr-best{margin-left:10px;padding:2px 10px;border-radius:99px;background:#EEF2FA;color:#1B3A6B;font-size:12.5px;white-space:nowrap}
+.tr-ch{flex:1;min-width:0;display:flex;flex-direction:column}.tr-plot{position:relative;flex:1;min-height:190px;margin-left:38px}
+.tr-gl{position:absolute;left:0;right:0;border-top:1px dashed #E6E8EC}.tr-gl:nth-child(5){border-top:1px solid #CFD3DA}.tr-gl span{position:absolute;right:calc(100% + 8px);top:-9px;font-size:11.5px;line-height:18px;color:var(--fnt);font-variant-numeric:tabular-nums}
+.tr-bars{position:absolute;inset:0;display:flex;gap:clamp(4px,1.2vw,18px)}.tr-bc{position:relative;flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center;border-radius:10px 10px 0 0;outline-offset:-2px}
+.tr-bc[data-tryr]{cursor:pointer}.tr-bc[data-tryr]:hover{background:#F5F7FB}
+.tr-bc>i{display:block;width:62%;max-width:72px;border-radius:8px 8px 0 0;background:#B7C5DD;transition:background .15s}.tr-bc:hover>i{background:#8FA5CA}.tr-bc.on>i,.tr-bc.on:hover>i{background:#1B3A6B}
+.tr-bc>b{position:absolute;left:0;right:0;text-align:center;font-size:13px;font-weight:600;color:#4A5160}.tr-bc.on>b{font-size:15px;color:#1B3A6B}.tr-bc.zero>b{color:#B4B8C0;font-weight:500}
+.tr-tip{position:absolute;left:50%;transform:translateX(-50%);z-index:3;display:none;flex-direction:column;padding:8px 12px;border-radius:10px;background:#141414;color:#fff;font-size:12px;line-height:1.5;white-space:nowrap;pointer-events:none;box-shadow:0 8px 20px rgba(0,0,0,.18)}.tr-tip em{font-style:normal;opacity:.85}.tr-bc:hover .tr-tip,.tr-bc:focus-visible .tr-tip{display:flex}
+.tr-xl{display:flex;gap:clamp(4px,1.2vw,18px);margin:8px 0 0 38px}.tr-xl span{flex:1;min-width:0;text-align:center;font-size:12.5px;color:var(--mut)}.tr-xl .on{color:#1B3A6B;font-weight:600}
+@media(max-width:640px){.tr-cc .ch{flex-wrap:wrap}.tr-best{margin-left:0}.tr-cc>.cb{padding:24px 10px 12px}.tr-plot,.tr-xl{margin-left:30px}.tr-xl span{font-size:10.5px}.tr-bc>b,.tr-bc.on>b{font-size:11.5px}.tr-bc>i{width:74%}}
+#tr-imp svg{width:17px;height:17px;flex:none}#tr-body .segt button.has-tbi{gap:7px}#tr-body .segt .trc{margin-left:0}
