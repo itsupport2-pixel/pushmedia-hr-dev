@@ -12,8 +12,18 @@ function appsPop(e){e.stopPropagation();var m=$('.apx');if(m)return m.remove();m
   document.body.appendChild(m);m.onclick=function(x){x.stopPropagation()};
   $$('[data-apx]').forEach(function(b){b.onclick=function(){appsGo(b.dataset.apx,b)}});if($('#apx-man'))$('#apx-man').onclick=function(){m.remove();appsManage()};
   setTimeout(function(){document.addEventListener('click',function h(){var x=$('.apx');if(x)x.remove();document.removeEventListener('click',h)})},0)}
+/* 11 ธ.ค. 2569 ผู้ใช้ขอ: โหลดระบบของทีมในหน้า pct เอง (เมนูซ้าย + แถบบนยังอยู่) · ระบบของทีมอยู่คนละโดเมน → อ่าน token HR ไม่ได้
+ * กดเมนูซ้ายใด ๆ = render() วาดหน้าใหม่ ช่องระบบของทีมหายเอง · ปุ่ม "เปิดในแท็บใหม่" ไว้ใช้เมื่อระบบของทีมไม่ยอมให้ฝัง */
+function appsGo(id,b){var a=(APPS.list||[]).filter(function(x){return x.id===id})[0],ct=$('.content');if(!a||!ct||!appsEmb(a.url))return appsTab(id,b);busy(b,1);
+  aCall('appTicket',id).then(function(r){busy(b,0);var p=$('.apx');if(p)p.remove();closeD();
+    ct.innerHTML='<div class="apxv"><div class="apxv-h">'+appsTile(a)+'<b>'+esc(a.name)+'</b><span class="sp"></span><button class="btn sm" id="apv-r">โหลดใหม่</button><button class="btn sm" id="apv-t">เปิดในแท็บใหม่</button></div>'+
+      '<iframe class="apxv-f" id="apv-f" title="'+esc(a.name)+'" src="'+esc(r.url)+'" referrerpolicy="no-referrer" allow="clipboard-write" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals"></iframe></div>';
+    var tt=$('.tb .tt');if(tt)tt.innerHTML='<small>สลับระบบ</small><b>'+esc(a.name)+'</b>';$$('.side a.on').forEach(function(x){x.classList.remove('on')});scrollTo(0,0);
+    $('#apv-r').onclick=function(){appsGo(id,this)};$('#apv-t').onclick=function(){appsTab(id,this)}}).catch(function(x){busy(b,0);toast(x.message,1)})}
+/* โดเมนที่ฝังได้ต้องตรงกับ frame-src ใน admin.html · นอกนั้นเปิดแท็บใหม่ */
+function appsEmb(u){var m=/^https:\/\/([^\/:?#]+)/i.exec(u||'');return !!m&&/(\.push\.co\.th|\.pages\.dev|\.workers\.dev)$/i.test(m[1])}
 /* เปิดแท็บเปล่าก่อน (กันเบราว์เซอร์บล็อกป๊อปอัป) แล้วค่อยใส่ลิงก์พร้อมบัตร · ตัด opener ไม่ให้ระบบของทีมเข้าถึงหน้านี้ */
-function appsGo(id,b){var w=window.open('about:blank','_blank');if(w)try{w.opener=null}catch(x){}busy(b,1);
+function appsTab(id,b){var w=window.open('about:blank','_blank');if(w)try{w.opener=null}catch(x){}busy(b,1);
   aCall('appTicket',id).then(function(r){busy(b,0);var p=$('.apx');if(p)p.remove();if(w)w.location.replace(r.url);else location.href=r.url}).catch(function(x){busy(b,0);if(w)w.close();toast(x.message,1)})}
 
 /* ── จัดการระบบ (HR) ── */
@@ -26,7 +36,7 @@ function appsMList(){var L=APPS.adm||[];
 function appsEdit(i){var a=i>=0?APPS.adm[i]:{name:'',url:'https://',desc:'',color:'#1B3A6B',on:true,aud:{all:true,depts:[],emps:[]}},D=((A.d.org||{}).departments||[]).filter(function(d){return d.active!=='FALSE'});
   drawer(i>=0?'แก้ไข · '+a.name:'เพิ่มระบบ','<div class="dfs">'+
     '<label class="f"><span>ชื่อระบบ <b class="req">*</b></span><input id="apf-n" maxlength="40" value="'+esc(a.name)+'" placeholder="เช่น ระบบบัญชี"></label>'+
-    '<label class="f"><span>ลิงก์ระบบ <b class="req">*</b></span><input id="apf-u" maxlength="300" value="'+esc(a.url)+'" placeholder="https://acc.push.co.th"><small class="faint">ต้องขึ้นต้นด้วย https:// และอยู่นอก pct.push.co.th</small></label>'+
+    '<label class="f"><span>ลิงก์ระบบ <b class="req">*</b></span><input id="apf-u" maxlength="300" value="'+esc(a.url)+'" placeholder="https://acc.push.co.th"><small class="faint">ต้องขึ้นต้นด้วย https:// และอยู่นอก pct.push.co.th · แสดงในหน้า pct ได้เมื่ออยู่ใต้ push.co.th, pages.dev หรือ workers.dev (นอกนั้นเปิดแท็บใหม่)</small></label>'+
     '<label class="f"><span>คำอธิบายสั้น</span><input id="apf-d" maxlength="80" value="'+esc(a.desc)+'" placeholder="เช่น เบิกเงิน · เคลียร์ค่าใช้จ่าย"></label>'+
     '<label class="f"><span>สีไอคอน</span><input id="apf-c" type="color" value="'+esc(a.color)+'"></label>'+
     '<label class="f apf-chk"><input type="checkbox" id="apf-on"'+(a.on?' checked':'')+'> เปิดใช้งาน (ปิด = ไม่แสดงในปุ่มสลับ และตรวจบัตรไม่ผ่าน)</label>'+

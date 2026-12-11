@@ -2880,4 +2880,7 @@ tr[data-simm2]{cursor:pointer}tr[data-simm2]:hover{background:#FAFAFB}
 .apf-dl{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;margin:6px 0 0 24px}
 .apf-sec{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#FAFBFC}.apf-sec small{font-size:12px;color:#4B5563}.apf-sec .btn{align-self:flex-start}
 .apf-key{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:8px;background:#FFF7ED;border:1px solid #FED7AA}.apf-key code{font-size:12px;overflow-wrap:anywhere;user-select:all}.apf-key .btn{align-self:flex-start}
+.apxv{display:flex;flex-direction:column;height:calc(100vh - 110px);min-height:420px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.apxv-h{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line)}.apxv-h .apx-i{width:28px;height:28px;font-size:13px;border-radius:7px}.apxv-h b{font-size:14px}
+.apxv-f{flex:1;width:100%;border:0;background:#fff}
 
