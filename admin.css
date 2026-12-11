@@ -2859,3 +2859,5 @@ tr[data-simm2]{cursor:pointer}tr[data-simm2]:hover{background:#FAFAFB}
 /* 10 ธ.ค. 2569 ผู้ใช้: LINE Photo Archive ไอคอนการ์ดตัวเลข + ปุ่มรีเฟรช */
 .lpa-kh{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.lpa-ki{width:30px;height:30px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}.lpa-ki svg{width:17px;height:17px}.lpa-reb{display:inline-flex;align-items:center;gap:6px}.lpa-reb svg{width:15px;height:15px}
 .lpa-ti{width:16px;height:16px;vertical-align:-3px;margin-right:6px}
+
+.og2-pkh{padding:8px 12px;font-size:12px;font-weight:600;color:var(--mut);background:#F6F7F9;border-top:1px solid #EEE;border-bottom:1px solid #EEE}.og2-co{font-weight:600;color:#1B3A6B}
