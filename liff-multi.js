@@ -34,7 +34,7 @@ V.approve=function(){
   if(L.apf!=="wait"){M.on=false;return _ap()}
   if(M.on&&M.res)return resView();
   if(M.on)return selView();
-  const h=_ap(),A=L.aps;if(VA||!A||A.filter(can).length<2)return h;
+  const h=_ap(),A=L.aps;if(!A||A.filter(can).length<2)return h;
   const s=apSeg();return h.replace(s,()=>s+`<div class="ma-top"><span>รออนุมัติ ${A.length} รายการ</span><button type="button" class="ma-go" data-ma="on" aria-label="เลือกหลายรายการ" title="เลือกหลายรายการ">${ICO}</button></div>`)};
 function barHtml(){const n=pick().length,P=plain(),all=rows().filter(can).length,fl=all-P.length,full=n>0&&n===all,left=rows().filter(a=>can(a)&&a.flags.length&&!M.sel.has(a.id)).length;
   const allPlain=P.length>0&&P.every(a=>M.sel.has(a.id));
@@ -52,7 +52,8 @@ const line=(a,r)=>`<div class="ma-l"><div><b>${esc(a.employee)}</b><span>${esc(a
 function askSheet(){const A=pick();if(!A.length)return;
   sheet(`<h3 class="ma-sh">ยืนยันการอนุมัติ</h3><div class="ma-tb">${A.map(a=>line(a,`<em>${nd(a.days_total)}</em>`)+(a.flags.length?`<div class="ma-w">${a.flags.map(x=>esc(x.split(" ·")[0])).join(" · ")}</div>`:"")).join("")}</div><div class="ma-sum"><b>รวม ${A.length} รายการ</b><b>${sumD(A)}</b></div><span class="cap" style="text-align:center">ระบบแจ้งผลให้ผู้ขอแต่ละคนทาง LINE</span><button type="button" class="btn pri" data-ma="run">ยืนยันอนุมัติ</button><button type="button" class="btn out" data-dclose>กลับไปแก้ไข</button>`)}
 function progress(i,n){$("#ov").innerHTML=`<div class="scrim" style="inset:0"></div><div class="sheetm" role="dialog" aria-modal="true" aria-live="polite"><div class="grab"></div><h3 class="ma-sh">กำลังอนุมัติ ${i} จาก ${n}</h3><div class="ma-pg"><i style="width:${Math.round(i/n*100)}%"></i></div><span class="cap" style="text-align:center">อย่าปิดหน้านี้จนกว่าจะเสร็จ</span></div>`}
-async function run(){if(M.busy)return;const A=pick();if(!A.length)return;M.busy=true;const out=[];let net=false;
+async function run(){if(M.busy)return;if(VA){toast("โหมดดูในมุมมอง · ดูได้อย่างเดียว อนุมัติไม่ได้");return}   // มุมมองพนักงานจากหลังบ้าน: เห็นทุกขั้นเหมือนแอปจริง แต่ไม่ส่งคำสั่ง
+  const A=pick();if(!A.length)return;M.busy=true;const out=[];let net=false;
   for(let i=0;i<A.length;i++){const a=A[i];
     if(net){out.push({a,err:"ยังไม่ได้ส่ง เพราะอินเทอร์เน็ตสะดุด"});continue}
     progress(i+1,A.length);

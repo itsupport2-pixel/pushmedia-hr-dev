@@ -16,7 +16,7 @@ apSeg=function(){const h=_seg();if(!isMs())return h;const on=L.apf==="ms";
 const _load=loadAps;
 loadAps=function(){
   if(L.apf==="ms"){L.aps=[];MSR.list=null;return api("approvalCenter","pending").then(d=>{MSR.list=(d.items||[]).filter(x=>x.kind==="ms_run");if(curV()==="approve")repaint()}).catch(e=>{MSR.list=[];toast(e.message);if(curV()==="approve")repaint()})}
-  if(L.apf==="acc"){L.aps=null;return api("approvalCenter","pending").then(d=>{L.aps=d.items.filter(x=>x.kind==="line"||x.kind==="device");if(curV()==="approve")repaint()}).catch(e=>toast(e.message))}
+  if(L.apf==="acc"){L.aps=null;return api("approvalCenter","pending").then(d=>{if(L.apf!=="acc")return;L.aps=d.items.filter(x=>x.kind==="line"||x.kind==="device");if(curV()==="approve")repaint()}).catch(e=>toast(e.message))}
   return _load()};
 const _ap=V.approve;
 V.approve=function(){if(L.apf!=="ms")return _ap();const A=MSR.list;
