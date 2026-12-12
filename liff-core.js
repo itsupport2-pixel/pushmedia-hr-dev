@@ -59,8 +59,9 @@ const fmtDist=d=>d==null||d===""?"—":d>=1000?(d/1000).toFixed(1)+" กม.":d+
 function dayLook(d){const st=d.status;
   if(st==="holiday")return ["วันหยุด","grey",d.note||"วันหยุดบริษัท","grey"];
   if(st==="off")return ["วันหยุด","grey","",""];
+  if(st==="offday_work")return [d.note||"นอกวันทำงาน","grey","ทำงานนอกวันทำงาน","blue"];   /* 12 ธ.ค. 2569: มาทำงานวันหยุด/วันที่ไม่ใช่วันทำงาน · หัว = ชื่อวันหยุดบริษัท หรือ นอกวันทำงาน */
   if(st==="leave"||st==="leave_wait")return ["วันลา","orange",(d.leave||"ลา")+(st==="leave_wait"?"":""),"blue"];
-  const m={ok:["ปกติ","green"],late:["มาสาย "+d.late_min+" นาที","orange"],absent:["ขาดงาน","red"],not_yet:["ยังไม่ลงเวลา","grey"],working:["กำลังทำงาน","blue"],missing_out:["ลืมลงเวลาออก","red"],missing_in:["ลืมลงเวลาเข้า","red"]}[st]||[st,"grey"];
+  const m={ok:["ปกติ","green"],late:["มาสาย "+d.late_min+" นาที","orange"],absent:["ขาดงาน","red"],not_yet:["ยังไม่ลงเวลา","grey"],working:["กำลังทำงาน","blue"],offday_work:["ทำงานนอกวันทำงาน","blue"],missing_out:["ลืมลงเวลาออก","red"],missing_in:["ลืมลงเวลาเข้า","red"]}[st]||[st,"grey"];
   if(st==="ok"&&d.early_min)return ["วันทำงาน","green","กลับก่อน "+d.early_min+" นาที","orange"];
   return ["วันทำงาน","green",m[0],m[1]];
 }

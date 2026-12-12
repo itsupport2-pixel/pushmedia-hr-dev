@@ -3,7 +3,7 @@
  * ทุกไฟล์ admin-*.js ใช้ชื่อร่วมกัน (global) และต้องโหลดตามลำดับใน admin.html */
 'use strict';
 /* ───────── ลงเวลาวันนี้ (Phase 2b) ───────── */
-var AST={ok:['ปกติ','b-ok'],late:['มาสาย','b-warn'],not_yet:['ยังไม่ลงเวลา','b-bad'],working:['กำลังทำงาน','b-info'],missing_out:['ไม่มีลงเวลาออก','b-warn'],missing_in:['ไม่มีลงเวลาเข้า','b-warn'],leave:['ลา','b-info'],leave_wait:['ลา (รออนุมัติ)','b-warn'],holiday:['วันหยุด','b-mute'],off:['วันหยุด','b-mute'],absent:['ขาดงาน','b-bad']};
+var AST={ok:['ปกติ','b-ok'],late:['มาสาย','b-warn'],not_yet:['ยังไม่ลงเวลา','b-bad'],working:['กำลังทำงาน','b-info'],offday_work:['ทำงานนอกวันทำงาน','b-info'],missing_out:['ไม่มีลงเวลาออก','b-warn'],missing_in:['ไม่มีลงเวลาเข้า','b-warn'],leave:['ลา','b-info'],leave_wait:['ลา (รออนุมัติ)','b-warn'],holiday:['วันหยุด','b-mute'],off:['วันหยุด','b-mute'],absent:['ขาดงาน','b-bad']};
 /* แท็บในเมนูลงเวลา (31 ต.ค. 2569 ผู้ใช้ขอ: ย้าย Matrix จากเมนูรายงานมาไว้ที่ลงเวลา เพราะเป็นข้อมูลประเภทเดียวกัน · สิทธิ์/ขอบเขตเดิม = acc('att')) */
 function attTabs(on){var tab=function(k,l){return '<button type="button" data-attt="'+k+'"'+(on===k?' aria-pressed="true"':'')+'>'+l+'</button>'};
   return '<div class="rp-tabs" role="group" aria-label="ลงเวลา">'+tab('day','รายวัน')+tab('mx','Matrix')+tab('ip','รายบุคคล')+(isHR()?tab('dev','อุปกรณ์'):'')+(typeof taCan==='function'&&taCan()?tab('ta','คำขอแก้เวลา'):'')+(rpHost('map')==='att'&&rpTabOk('map')?tab('map','แผนที่'):'')+'</div>'}
@@ -127,7 +127,7 @@ function dpRange(btn,cur,onApply){
 
 /* ───────── รายงาน (เมนู "รายงาน" · ข้อเสนอจัดเมนูใหม่ Figma 441:7719: Matrix · Dashboard ผู้บริหาร · สรุปทำเงินเดือน · รายงาน OT) ─────────
    Matrix (Figma 426:8186 · 31 ต.ค. 2569 ย้ายไปเป็นแท็บในเมนู "ลงเวลา" · โค้ดยังอยู่ไฟล์นี้): ตารางคน × วัน · ช่วงวันที่เลือกได้ถึงวันนี้ · ตามขอบเขต "ลงเวลา" ของผู้ใช้ · ส่งออก Excel (CSV) / PDF (พิมพ์) */
-var RP_ST={ok:'มาทำงาน',late:'มาสาย',working:'กำลังทำงาน',missing_out:'ไม่มีออก',missing_in:'ไม่มีเข้า',leave:'ลา',leave_wait:'ลา (รออนุมัติ)',holiday:'วันหยุด',off:'วันหยุด',absent:'ขาดงาน',not_yet:'ยังไม่ลงเวลา'};
+var RP_ST={ok:'มาทำงาน',late:'มาสาย',working:'กำลังทำงาน',offday_work:'ทำงานนอกวันทำงาน',missing_out:'ไม่มีออก',missing_in:'ไม่มีเข้า',leave:'ลา',leave_wait:'ลา (รออนุมัติ)',holiday:'วันหยุด',off:'วันหยุด',absent:'ขาดงาน',not_yet:'ยังไม่ลงเวลา'};
 /* ปุ่มส่งออกแบบเดียวกันทั้งระบบ: ไอคอนไฟล์ + "Export Excel / PDF / Text" (ผู้ใช้ขอ 27 ต.ค. 2569) · exBtn(kind, id, label?, attr?) */
 function exBtn(kind,id,label,attr){return '<button class="btn btn-ex" id="'+id+'"'+(attr?' '+attr:'')+'>'+fileIc(kind)+esc(label||('Export '+{xls:'Excel',pdf:'PDF',txt:'Text'}[kind]))+'</button>'}
 function fileIc(kind){var c=kind==='pdf'?'#DC2626':kind==='txt'?'#2563EB':'#15803D',l=kind==='pdf'?'PDF':kind==='txt'?'TXT':kind==='csv'?'CSV':'XLS';   /* 10 ธ.ค. 2569 ผู้ใช้: ไอคอน Excel / PDF แบบนี้ทั้งระบบ (+ CSV) */
@@ -480,7 +480,7 @@ function ipRows(){var d=A.ipD;if(!d||!d.kpi)return [];var f=A.ipF||'';
     if(!A.ipAll&&!r.rs.length&&(x.s==='off'||x.s==='holiday')&&!x.lv)return false;
     if(!f)return true;
     return f==='in'?!!x.i:f==='out'?!!x.o:f==='late'?!!x.l:f==='absent'?x.s==='absent':f==='leave'?(/leave/.test(x.s)||!!x.lv):f==='off'?!!x.off:f==='adj'?!!x.adj:true})}
-function ipStatus(x,hol){var t=RP_ST[x.s]||x.s||'—',c={ok:'b-ok',working:'b-ok',late:'b-warn',missing_out:'b-warn',missing_in:'b-warn',absent:'b-bad',leave:'b-lv',leave_wait:'b-lv',holiday:'b-mute',off:'b-mute',not_yet:'b-mute'}[x.s]||'b-mute';
+function ipStatus(x,hol){var t=RP_ST[x.s]||x.s||'—',c={ok:'b-ok',working:'b-ok',offday_work:'b-info',late:'b-warn',missing_out:'b-warn',missing_in:'b-warn',absent:'b-bad',leave:'b-lv',leave_wait:'b-lv',holiday:'b-mute',off:'b-mute',not_yet:'b-mute'}[x.s]||'b-mute';
   if(x.l&&x.s!=='late')return '<span class="badge '+c+'">'+esc(t)+'</span> <span class="badge b-warn">สาย '+x.l+' นาที</span>';return '<span class="badge '+c+'">'+esc(t)+(x.s==='late'&&x.l?' '+x.l+' นาที':'')+'</span>'}
 function ipWork(x){if(!x.i||!x.o)return '';var a=x.i.split(':'),b=x.o.split(':'),m=(+b[0]*60+ +b[1])-(+a[0]*60+ +a[1]);if(m<0)m+=1440;return Math.floor(m/60)+' ชม. '+(m%60?m%60+' นาที':'')}
 function ipDraw(){var d=A.ipD,b=$('#ip-body');if(!b||!d)return;var e=d.emp,ee=emp(e.id)||{id:e.id,first_name:e.name,last_name:''};

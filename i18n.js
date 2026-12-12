@@ -43,7 +43,7 @@
     'ช่องทาง': 'Channel', 'เรื่อง': 'Topic', 'การกระทำ': 'Action', 'เหตุการณ์': 'Event', 'คำสั่ง': 'Command', 'คำสั่งล่าสุด': 'Recent commands', 'รายการล่าสุด': 'Recent items', 'ข้อความล่าสุด': 'Latest messages',
     'ทางลัด': 'Shortcuts', 'แนะนำ': 'Recommended', 'เช่น': 'e.g.', 'อื่น ๆ': 'Others', 'ทุกแบบ': 'all types', 'ทุกคน': 'Everyone', 'ทุกทีม': 'All teams', 'ทุกแผนก': 'All departments',
     'ทุกวัน': 'Every day', 'ทุกเดือน': 'Monthly', 'ทุกประเภท': 'All types', 'ทุกใบ': 'all requests', 'ทุกกะ': 'all shifts', 'ใช้ได้ครั้งเดียว': 'Single use', 'มีผลทันที': 'Takes effect immediately',
-    'กำลังทำงาน': 'Working', 'ทำงาน': 'Working', 'ไม่ทำงาน': 'Off', 'หยุด': 'Off', 'อยู่ระหว่างพัฒนา': 'In development', 'หน้านี้ออกแบบไว้แล้วใน': 'This page is designed in',
+    'กำลังทำงาน': 'Working', 'ทำงานนอกวันทำงาน': 'Off-day work', 'ทำงาน': 'Working', 'ไม่ทำงาน': 'Off', 'หยุด': 'Off', 'อยู่ระหว่างพัฒนา': 'In development', 'หน้านี้ออกแบบไว้แล้วใน': 'This page is designed in',
     'จะเปิดใช้ในรอบถัดไป': 'Available in a later release', 'โหมดทดสอบ': 'Test mode', 'โหมดทดสอบในเครื่อง': 'Local test mode', 'เข้าเป็น': 'Sign in as',
     // ── เข้าสู่ระบบ ──
     'เข้าสู่ระบบ': 'Sign in', 'เข้าสู่ระบบด้วย': 'Sign in with', 'เข้าสู่ระบบเป็น': 'Signed in as', 'บัญชีพนักงาน': 'Employee account', 'รหัสผ่าน': 'Password', 'รหัสผ่านผู้ดูแลระบบ': 'Administrator password',
