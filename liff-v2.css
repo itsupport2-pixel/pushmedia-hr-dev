@@ -113,6 +113,10 @@ html.standalone .screen{padding-top:env(safe-area-inset-top,0px);background:#fff
 .ckd-g b.o{color:#C2410C}
 .ckd.w .ckd-ok{background:#FFF4E8;color:#EA580C}
 .ckd.w .ckd-t{background:#FFF7ED}
+.ckd.off .ckd-t{background:#F6F6F6}
+.ckd.off .ckd-t .dv{background:#CFCFCF}
+.ckd.off .ckd-t .st b{color:#111}
+.ckd-t .st .why{color:#6B7280;font-size:12px}
 .ckd.w .ckd-t .dv{background:#FED7AA}
 .ckd.w .ckd-t .st b{color:#C2410C}
 .ckd .note{flex:none}
