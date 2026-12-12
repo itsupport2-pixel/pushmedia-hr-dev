@@ -52,7 +52,16 @@ function aaBox(){return '<section class="card aa" id="db-aa" style="margin-top:1
 function aaLoad(force){var end=A.aaEnd||'';if(!force&&A.aa&&A.aaKey===end&&Date.now()-(A.aaAt||0)<60000){aaDraw();return}
   if(A.aa&&A.aaKey===end)aaDraw();
   aCall('hrAttAnalysis',end).then(function(r){A.aa=r;A.aaKey=end;A.aaAt=Date.now();aaDraw()}).catch(function(e){var b=$('#aa-body');if(b&&!(A.aa&&A.aaKey===end))b.innerHTML='<div class="alert" style="margin:14px">โหลดการวิเคราะห์ไม่ได้ · '+esc(e.message)+'</div>'})}
-function aaBlocks(rate,bad,n){var on=rate===null?0:Math.round(n*Math.max(0,Math.min(1,(rate-85)/15))),h='';for(var i=0;i<n;i++)h+='<i class="'+(i<on?(bad?'b':'g'):'')+'"></i>';return '<span class="aa-blk">'+h+'</span>'}
+function aaBlocks(rate,bad,n){var on=rate===null?0:Math.round(n*Math.max(0,Math.min(1,(rate-85)/15))),h='';for(var i=0;i<n;i++)h+='<i class="'+(i<on?(bad?'b':'g'):'')+'" style="--k:'+i+'"></i>';return '<span class="aa-blk">'+h+'</span>'}
+function aaAnim(box,n){var b=$('#aa-body');if(!b)return;var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(rm)return;
+  b.classList.remove('aa-anim');void b.offsetWidth;b.classList.add('aa-anim');clearTimeout(A.aaAnT);A.aaAnT=setTimeout(function(){b.classList.remove('aa-anim')},n*70+2200);
+  var cnt=function(el,delay,dur){var t=el.textContent,nums=t.match(/\d+(\.\d+)?/g);if(!nums)return;var parts=t.split(/\d+(?:\.\d+)?/),to=nums.map(Number),dec=nums.map(function(x){return (x.split('.')[1]||'').length});
+    var fmt=function(f){var o=parts[0];for(var j=0;j<to.length;j++)o+=(to[j]*f).toFixed(dec[j])+parts[j+1];return o};el.textContent=fmt(0);
+    var st=0,step=function(ts){if(!el.isConnected)return;if(!st)st=ts;var x=Math.min(1,(ts-st)/dur),e=1-Math.pow(1-x,3);el.textContent=x<1?fmt(e):t;if(x<1)requestAnimationFrame(step)};
+    setTimeout(function(){requestAnimationFrame(step)},delay)};
+  $$('#aa-body .aa-c').forEach(function(c){var p=c.querySelector('.aa-pc');if(p)cnt(p,+c.dataset.i*70+250,700)});
+  $$('#aa-body .aa-wr b.num, #aa-body .aa-dt b.num').forEach(function(el){cnt(el,300,900)});
+  $$('#aa-body .aa-dt td.num').forEach(function(el){cnt(el,300,700)})}
 function aaDraw(){var box=$('#db-aa'),a=A.aa;if(!box||!a)return;
   var D=a.days||[],work=D.filter(function(d){return !d.gray&&d.exp}).length-(a.live?1:0);
   $('#aa-sub').textContent='อัปเดต '+new Date(A.aaAt||Date.now()).toTimeString().slice(0,5)+' น. · '+Math.max(0,work)+' วันทำงาน'+(a.live?' + วันนี้ (ยังลงเวลาไม่ครบ)':'');
@@ -62,7 +71,7 @@ function aaDraw(){var box=$('#db-aa'),a=A.aa;if(!box||!a)return;
   var mx=5;D.forEach(function(d){mx=Math.max(mx,d.present+d.leave+d.absent+d.notYet)});mx=Math.ceil(mx/5)*5;
   var H=230,y=function(v){return v/mx*H},grid='';for(var g=0;g<=mx;g+=mx/5)grid+='<span class="aa-gl" style="bottom:'+y(g)+'px"><em>'+Math.round(g)+'</em></span>';
   var cols=D.map(function(d,i){var seg=function(v,c){return v?'<i class="'+c+'" style="height:'+y(v)+'px"></i>':''},den=d.live?d.exp:d.present+d.absent,pc=den?Math.round(d.present/den*100):null,wd=new Date(d.date+'T12:00:00').getDay();
-    return '<div class="aa-c'+(d.gray?' gr':'')+(d.live?' lv':'')+'" data-i="'+i+'"><span class="aa-pc'+(pc!==null&&pc<AA_GOAL&&!d.live?' bad':'')+'">'+(d.live?(d.present+'/'+d.exp):pc!==null?pc+'%':'')+'</span><span class="aa-st">'+seg(d.notYet,'ny')+seg(d.absent,'ab')+seg(d.leave,'lv')+seg(d.present,'pr')+'</span><span class="aa-x"><b>'+aaD(d.date)+'</b><em>'+(d.live?'วันนี้':AA_WD[wd])+'</em></span></div>'}).join('');
+    return '<div class="aa-c'+(d.gray?' gr':'')+(d.live?' lv':'')+'" data-i="'+i+'" style="--i:'+i+'"><span class="aa-pc'+(pc!==null&&pc<AA_GOAL&&!d.live?' bad':'')+'">'+(d.live?(d.present+'/'+d.exp):pc!==null?pc+'%':'')+'</span><span class="aa-st">'+seg(d.notYet,'ny')+seg(d.absent,'ab')+seg(d.leave,'lv')+seg(d.present,'pr')+'</span><span class="aa-x"><b>'+aaD(d.date)+'</b><em>'+(d.live?'วันนี้':AA_WD[wd])+'</em></span></div>'}).join('');
   var avg=a.avg?'<span class="aa-avg" style="bottom:'+y(a.avg)+'px"></span>':'';
   var day='<section class="card aa-day"><div class="ch"><h3>รายวัน</h3><span class="muted aa-s2">'+aaD(a.start)+' – '+aaD(a.end)+' · จำนวนคนตามสถานะ</span><span class="sp"></span><span class="aa-lg"><span><i class="pr"></i>มาทำงาน</span><span><i class="lv"></i>ลา</span><span><i class="ab"></i>ขาด</span>'+(a.avg?'<span><i class="av"></i>ค่าเฉลี่ย '+a.avg+' คน/วัน</span>':'')+(a.live?'<span><i class="ny"></i>ยังไม่ลงเวลา</span>':'')+'</span></div><div class="cb"><div class="aa-ch" style="height:'+(H+56)+'px"><div class="aa-pl" style="height:'+H+'px">'+grid+avg+'<div class="aa-cols">'+cols+'</div></div><div class="aa-tip" id="aa-tip" hidden></div></div><div class="faint aa-note">แท่งจาง = วันที่ผ่านแล้ว · แท่งเข้ม + กรอบ = วันนี้ (ส่วนเส้นประ = ยังไม่ลงเวลา) · เปอร์เซ็นต์บนแท่ง = อัตราเข้างานของวันนั้น (ไม่นับคนลา) · พื้นเทา = วันเสาร์–อาทิตย์ / วันหยุด</div></div></section>';
   // ข้อสังเกต
@@ -73,6 +82,8 @@ function aaDraw(){var box=$('#db-aa'),a=A.aa;if(!box||!a)return;
   // ตามแผนก
   var DC=['#DC2626','#16A34A'],dp='<section class="card"><div class="ch" style="flex-direction:column;align-items:flex-start;gap:2px"><h3>ตามแผนก</h3><span class="muted aa-s2">เรียงจากอัตราเข้างานต่ำสุด</span></div><div class="cb" style="padding-top:4px"><div class="aa-tw"><table class="aa-dt"><thead><tr><th>แผนก</th><th>คน</th><th>อัตราเข้างาน ↑</th><th>ขาด</th><th>ลา (วัน)</th><th>ขอแก้เวลา</th></tr></thead><tbody>'+((a.depts||[]).length?a.depts.map(function(x,i){var bad=x.rate!==null&&x.rate<AA_GOAL;return '<tr><td><span class="aa-dot" style="background:'+DC[bad?0:1]+'"></span><button class="aa-nm" data-aad="'+i+'" title="ดูรายชื่อ">'+esc(x.name)+' <span>›</span></button></td><td class="num">'+x.n+'</td><td><span class="aa-dr">'+aaBlocks(x.rate,bad,10)+'<b class="num'+(bad?' bad':'')+'">'+(x.rate===null?'—':x.rate+'%')+'</b></span></td><td class="num">'+(x.absent?'<span class="aa-bd">'+x.absent+'</span>':'0')+'</td><td class="num">'+x.leave+'</td><td class="num">'+x.ta+'</td></tr>'}).join(''):'<tr><td colspan="6" class="muted">ยังไม่มีข้อมูลในช่วงนี้</td></tr>')+'</tbody></table></div><div class="faint aa-note">กดชื่อแผนกเพื่อดูรายชื่อ · ขาด = วันทำงานที่ไม่ลงเวลาเข้าและไม่มีใบลา · ไม่นับวันนี้ (ยังลงเวลาไม่ครบ)</div></div></section>';
   $('#aa-body').innerHTML='<div class="aa-g1">'+day+ins+'</div><div class="aa-g2">'+wk+dp+'</div>';
+  // 13 ธ.ค. 2569 เอฟเฟ็กต์: แท่งขึ้นทีละแท่ง · เส้นค่าเฉลี่ยวิ่งซ้ายไปขวา · ตัวเลขนับขึ้น (เล่นครั้งแรกที่เปิดกล่อง/เปลี่ยนช่วง · ไม่เล่นซ้ำตอนรีเฟรช)
+  var ak=a.start+'_'+a.end;if(box.dataset.an!==ak){box.dataset.an=ak;aaAnim(box,D.length)}
   // ชี้ที่แท่ง = กล่องรายละเอียดวันนั้น
   var tip=$('#aa-tip'),ch=$('#db-aa .aa-ch');
   $$('#db-aa .aa-c').forEach(function(c){var show=function(){var d=D[+c.dataset.i];if(!d)return;var den=d.live?d.exp:d.present+d.absent,wd=new Date(d.date+'T12:00:00').getDay();
