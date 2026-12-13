@@ -19,6 +19,7 @@ function drawDash(){if(!$('#db-body'))return;var d=A.db,k=d.kpi,dt=new Date(d.da
   var two=function(a,al,b,bl,ca,cb){return '<span class="kv2"><span class="kp"><b class="'+ca+'">'+a+'</b><small>'+al+'</small></span><i></i><span class="kp"><b class="'+cb+'">'+b+'</b><small>'+bl+'</small></span></span>'};   // 4 พ.ย. 2569: ตัวเลข+คำ อยู่ด้วยกันเสมอ (ไม่ล้นกรอบ)
   var lt=(k.leaveTypes||[]).map(function(x){return x.name.replace(/^ลา/,'')+' '+x.n}).join(' · '),nh=k.nextHoliday,pk=k.pendingKinds||{};
   var follow=(k.late||0)+(k.absent||0);
+  var aaOld=$('#db-aa');if(aaOld)aaOld.remove();   /* 13 ธ.ค. 2569: เก็บกล่องวิเคราะห์เดิมไว้ ไม่สร้างใหม่ตอนหน้าภาพรวมวาดซ้ำ = เอฟเฟ็กต์ไม่เล่นซ้ำ */
   $('#db-body').innerHTML='<div class="grid g6">'+
     kpi('list','emp','พนักงานทั้งหมด',k.total,'ทดลองงาน '+k.probation+' · ลาระยะยาว '+k.longLeave)+
     kpi('att','clock','เข้างานวันนี้',k.present+' / '+k.expected,pct(k.present,k.expected)+'% · ลา '+k.leaveToday+' คน','ok')+
@@ -34,6 +35,7 @@ function drawDash(){if(!$('#db-body'))return;var d=A.db,k=d.kpi,dt=new Date(d.da
    (mine?'<div class="grid g-side" style="margin-top:14px">':'')+'<section class="card"'+(mine?'':' style="margin-top:14px"')+'><div class="ch"><h3>กำลังคนวันนี้ตามแผนก</h3></div><div class="cb" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 28px">'+
     (d.departments.length?d.departments.map(function(x){return '<div><div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px"><span>'+esc(x.name)+'</span><span class="muted num">มา '+x.in+'/'+x.total+(x.leave?' · ลา '+x.leave:'')+'</span></div><div class="meter"><i style="width:'+pct(x.in,x.total)+'%"></i></div></div>'}).join(''):'<div class="muted">ยังไม่มีพนักงาน</div>')+'</div></section>'+
     (mine?'<section class="card mine"><div class="ch"><h3>ของฉัน</h3><span class="sp"></span>'+(A.d.me.role!=='exec'?'<button class="btn sm" data-go="profile" data-id="'+esc(A.d.me.id)+'">ข้อมูลพนักงาน</button>':'')+'</div><div class="cb" id="db-mine"><div class="who2"><span class="av" data-av="'+esc(A.d.me.id)+'" style="width:52px;height:52px">'+esc((A.d.me.nickname||A.d.me.name||'?').slice(0,1))+'</span><div><b style="font-size:15px">'+esc(A.d.me.name)+(A.d.me.nickname?' ('+esc(A.d.me.nickname)+')':'')+'</b><div class="muted" style="font-size:12.5px">รหัส '+esc(A.d.me.code||'-')+' · '+esc(ROLE[A.d.me.role]||A.d.me.role)+'</div></div></div><div id="db-quota" class="faint" style="font-size:13px">'+SKi('320px','กำลังโหลดโควตาการลา…')+'</div></div></section>'+'</div>':'');   /* ของฉัน ย้ายมาคู่กับ กำลังคนวันนี้ตามแผนก (เดิมอยู่ข้างกราฟ) */
+  if(aaOld){var aaNew=$('#db-aa');if(aaNew)aaNew.parentNode.replaceChild(aaOld,aaNew)}
   aaLoad();
   if(mine)loadMine();
   loadPhotos();
@@ -49,8 +51,8 @@ function aaIc(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 function aaD(d){return (+d.slice(8,10))+' '+AA_TM[+d.slice(5,7)-1]}
 function aaAdd(d,k){var t=new Date(d+'T12:00:00Z');t.setUTCDate(t.getUTCDate()+k);return t.toISOString().slice(0,10)}
 function aaBox(){return '<section class="card aa" id="db-aa" style="margin-top:14px"><div class="aa-h"><span class="aa-ic">'+aaIc('trend')+'</span><div class="aa-ht"><h3>วิเคราะห์การเข้างาน</h3><span class="muted" id="aa-sub">กำลังโหลด…</span></div><span class="sp"></span><span class="aa-tab">12 วันล่าสุด</span><span class="aa-rg"><span class="aa-cal">'+ic('cal')+'</span><b id="aa-rgt">—</b><button class="aa-nv" id="aa-prev" aria-label="ช่วงก่อนหน้า">‹</button><button class="aa-nv" id="aa-next" aria-label="ช่วงถัดไป">›</button></span><button class="btn sm aa-dl" id="aa-dl" aria-label="ดาวน์โหลด" title="ดาวน์โหลด CSV">'+ic('dl')+'</button></div><div id="aa-body">'+SK('kpi','กำลังโหลดการวิเคราะห์…')+'</div></section>'}
-function aaLoad(force){var end=A.aaEnd||'';if(!force&&A.aa&&A.aaKey===end&&Date.now()-(A.aaAt||0)<60000){aaDraw();return}
-  if(A.aa&&A.aaKey===end)aaDraw();
+function aaLoad(force){var end=A.aaEnd||'',bx=$('#db-aa');if(!force&&A.aa&&A.aaKey===end&&Date.now()-(A.aaAt||0)<60000){if(!(bx&&bx.dataset.dk===A.aaAt+'|'+end))aaDraw();return}
+  /* 13 ธ.ค. 2569 ผู้ใช้แจ้งเอฟเฟ็กต์เล่น 2 รอบ: เดิมวาดข้อมูลเก่าก่อนแล้ววาดใหม่ทับ + หน้าภาพรวมวาดซ้ำ (ข้อมูลในเครื่อง → ข้อมูลใหม่) สร้างกล่องใหม่ → เล่นซ้ำ · ตอนนี้ไม่วาดข้อมูลเก่าทับ · กล่องเดิมคงไว้ (drawDash) */
   aCall('hrAttAnalysis',end).then(function(r){A.aa=r;A.aaKey=end;A.aaAt=Date.now();aaDraw()}).catch(function(e){var b=$('#aa-body');if(b&&!(A.aa&&A.aaKey===end))b.innerHTML='<div class="alert" style="margin:14px">โหลดการวิเคราะห์ไม่ได้ · '+esc(e.message)+'</div>'})}
 function aaBlocks(rate,bad,n){var on=rate===null?0:Math.round(n*Math.max(0,Math.min(1,(rate-85)/15))),h='';for(var i=0;i<n;i++)h+='<i class="'+(i<on?(bad?'b':'g'):'')+'" style="--k:'+i+'"></i>';return '<span class="aa-blk">'+h+'</span>'}
 function aaAnim(box,n){var b=$('#aa-body');if(!b)return;var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(rm)return;
@@ -62,7 +64,7 @@ function aaAnim(box,n){var b=$('#aa-body');if(!b)return;var rm=window.matchMedia
   $$('#aa-body .aa-c').forEach(function(c){var p=c.querySelector('.aa-pc');if(p)cnt(p,+c.dataset.i*70+250,700)});
   $$('#aa-body .aa-wr b.num, #aa-body .aa-dt b.num').forEach(function(el){cnt(el,300,900)});
   $$('#aa-body .aa-dt td.num').forEach(function(el){cnt(el,300,700)})}
-function aaDraw(){var box=$('#db-aa'),a=A.aa;if(!box||!a)return;
+function aaDraw(){var box=$('#db-aa'),a=A.aa;if(!box||!a)return;box.dataset.dk=A.aaAt+'|'+(A.aaKey||'');
   var D=a.days||[],work=D.filter(function(d){return !d.gray&&d.exp}).length-(a.live?1:0);
   $('#aa-sub').textContent='อัปเดต '+new Date(A.aaAt||Date.now()).toTimeString().slice(0,5)+' น. · '+Math.max(0,work)+' วันทำงาน'+(a.live?' + วันนี้ (ยังลงเวลาไม่ครบ)':'');
   $('#aa-rgt').textContent=aaD(a.start)+' – '+aaD(a.end)+' '+(+a.end.slice(0,4)+543);
