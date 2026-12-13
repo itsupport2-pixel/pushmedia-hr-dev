@@ -610,7 +610,7 @@ function bSearch(allowed){var q=$('#tb-q'),r=$('#tb-r');if(!q)return;var canEmp=
     r.hidden=false;$$('[data-sv]',r).forEach(function(b){b.onmousedown=function(e){e.preventDefault();go(b.dataset.sv)}});$$('[data-se]',r).forEach(function(b){b.onmousedown=function(e){e.preventDefault();go('profile',b.dataset.se)}})};
   q.oninput=draw;q.onfocus=draw;q.onblur=function(){setTimeout(function(){r.hidden=true},120)};
   q.onkeydown=function(e){if(e.key==='Escape'){q.value='';r.hidden=true;q.blur()}if(e.key==='Enter'){var f=r.querySelector('button');if(f)f.onmousedown({preventDefault:function(){}})}}}
-function go(v,id){A.view=v;fxArm(v);A.id=id||null;if(v!=='form'){A.f=null;A.err={}}closeD();render();scrollTo(0,0)}
+function go(v,id){A.view=v;A.navN=(A.navN||0)+1;fxArm(v);A.id=id||null;if(v!=='form'){A.f=null;A.err={}}closeD();render();scrollTo(0,0)}
 /* ให้หน้าตารางงาน (iframe เดียวกัน origin) สั่งเปิดเมนูได้ เช่น ตั้งค่าระบบ › ตารางงาน */
 window.hrNav=function(v,stab){if(!A.d)return;if(stab)A.stab=stab;go(v)};
 
