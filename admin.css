@@ -2969,9 +2969,9 @@ b.bad{color:#DC2626}
 @keyframes aaFade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @keyframes aaRun{from{clip-path:inset(-2px 100% -2px 0)}to{clip-path:inset(-2px 0 -2px 0)}}
 @keyframes aaPop{from{opacity:0;transform:scaleY(.2)}to{opacity:1;transform:none}}
-.aa-anim .aa-st{transform-origin:50% 100%;animation:aaUp .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 70ms)}
-.aa-anim .aa-pc{animation:aaFade .35s ease both;animation-delay:calc(var(--i,0) * 70ms + 250ms)}
-.aa-anim .aa-avg{animation:aaRun 1.2s ease-in-out both;animation-delay:.6s}
+.aa-anim .aa-st{transform-origin:50% 100%;animation:aaUp 1.1s cubic-bezier(.33,1,.68,1) both;animation-delay:calc(var(--i,0) * 110ms)}
+.aa-anim .aa-pc{animation:aaFade .5s ease both;animation-delay:calc(var(--i,0) * 110ms + 450ms)}
+.aa-anim .aa-avg{animation:aaRun 1.6s ease-in-out both;animation-delay:.9s}
 .aa-anim .aa-blk i{animation:aaPop .3s ease both;animation-delay:calc(var(--k,0) * 28ms + 300ms)}
 .aa-anim .aa-it{animation:aaFade .4s ease both}
 .aa-anim .aa-it:nth-child(2){animation-delay:.08s}.aa-anim .aa-it:nth-child(3){animation-delay:.16s}.aa-anim .aa-it:nth-child(4){animation-delay:.24s}.aa-anim .aa-it:nth-child(5){animation-delay:.32s}

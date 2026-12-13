@@ -56,12 +56,12 @@ function aaLoad(force){var end=A.aaEnd||'',bx=$('#db-aa');if(!force&&A.aa&&A.aaK
   aCall('hrAttAnalysis',end).then(function(r){A.aa=r;A.aaKey=end;A.aaAt=Date.now();aaDraw()}).catch(function(e){var b=$('#aa-body');if(b&&!(A.aa&&A.aaKey===end))b.innerHTML='<div class="alert" style="margin:14px">โหลดการวิเคราะห์ไม่ได้ · '+esc(e.message)+'</div>'})}
 function aaBlocks(rate,bad,n){var on=rate===null?0:Math.round(n*Math.max(0,Math.min(1,(rate-85)/15))),h='';for(var i=0;i<n;i++)h+='<i class="'+(i<on?(bad?'b':'g'):'')+'" style="--k:'+i+'"></i>';return '<span class="aa-blk">'+h+'</span>'}
 function aaAnim(box,n){var b=$('#aa-body');if(!b)return;var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(rm)return;
-  b.classList.remove('aa-anim');void b.offsetWidth;b.classList.add('aa-anim');clearTimeout(A.aaAnT);A.aaAnT=setTimeout(function(){b.classList.remove('aa-anim')},n*70+2200);
+  b.classList.remove('aa-anim');void b.offsetWidth;b.classList.add('aa-anim');clearTimeout(A.aaAnT);A.aaAnT=setTimeout(function(){b.classList.remove('aa-anim')},n*110+2000);   /* 13 ธ.ค. 2569 ผู้ใช้: แท่งขึ้นไวเกิน → ช้าลง (1.1 วิ · ห่างกัน 110 ms) */
   var cnt=function(el,delay,dur){var t=el.textContent,nums=t.match(/\d+(\.\d+)?/g);if(!nums)return;var parts=t.split(/\d+(?:\.\d+)?/),to=nums.map(Number),dec=nums.map(function(x){return (x.split('.')[1]||'').length});
     var fmt=function(f){var o=parts[0];for(var j=0;j<to.length;j++)o+=(to[j]*f).toFixed(dec[j])+parts[j+1];return o};el.textContent=fmt(0);
     var st=0,step=function(ts){if(!el.isConnected)return;if(!st)st=ts;var x=Math.min(1,(ts-st)/dur),e=1-Math.pow(1-x,3);el.textContent=x<1?fmt(e):t;if(x<1)requestAnimationFrame(step)};
     setTimeout(function(){requestAnimationFrame(step)},delay)};
-  $$('#aa-body .aa-c').forEach(function(c){var p=c.querySelector('.aa-pc');if(p)cnt(p,+c.dataset.i*70+250,700)});
+  $$('#aa-body .aa-c').forEach(function(c){var p=c.querySelector('.aa-pc');if(p)cnt(p,+c.dataset.i*110+450,1100)});
   $$('#aa-body .aa-wr b.num, #aa-body .aa-dt b.num').forEach(function(el){cnt(el,300,900)});
   $$('#aa-body .aa-dt td.num').forEach(function(el){cnt(el,300,700)})}
 function aaDraw(){var box=$('#db-aa'),a=A.aa;if(!box||!a)return;box.dataset.dk=A.aaAt+'|'+(A.aaKey||'');
