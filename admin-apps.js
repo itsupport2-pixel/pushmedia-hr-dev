@@ -2,12 +2,19 @@
  * กดระบบ → ขอบัตรผ่าน 60 วินาที → เปิดระบบของทีมในแท็บใหม่ · HR จัดการรายการได้จากปุ่ม "จัดการระบบ" ท้ายรายการ */
 var APPS_IC='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>';
 var APPS={list:null,manage:false},APPS_OPEN={auto:'เปิดอัตโนมัติ',embed:'ในหน้า pct',same:'แท็บเดิม',new:'แท็บใหม่'};
-function appsInit(){var w=$('#tb-apps-w');if(!w||!A.tok)return;aCall('appsMine').then(function(r){APPS.list=r.apps||[];APPS.manage=!!r.manage;appsBtn()}).catch(function(){})}
-function appsBtn(){var w=$('#tb-apps-w');if(!w)return;if(!APPS.list.length&&!APPS.manage){w.innerHTML='';return}
-  w.innerHTML='<button class="ib" id="tb-apps" aria-label="สลับระบบ" title="สลับระบบ" aria-haspopup="menu">'+APPS_IC+'</button>';$('#tb-apps').onclick=appsPop}
+/* 13 ธ.ค. 2569 ผู้ใช้: ปุ่มขึ้นทีหลังแล้วดันปุ่มอื่น (กระตุก) → วาดทันทีจากที่จำไว้ (หน่วยความจำ / localStorage ต่อผู้ใช้) แล้วค่อยถามเซิร์ฟเวอร์เงียบ ๆ · เปลี่ยนจริงเท่านั้นจึงวาดใหม่ */
+function appsKey(){return 'apx_'+((A.d&&A.d.me&&A.d.me.id)||'')}
+function appsInit(){var w=$('#tb-apps-w');if(!w||!A.tok)return;
+  if(APPS.uid!==appsKey()){APPS.uid=appsKey();APPS.list=null;APPS.manage=false;APPS.at=0}   /* เปลี่ยนผู้ใช้ = เริ่มใหม่ */
+  if(APPS.list==null){try{var c=JSON.parse(localStorage.getItem(appsKey())||'null');if(c&&Array.isArray(c.l)){APPS.list=c.l;APPS.manage=!!c.m}}catch(e){}}
+  if(APPS.list!=null)appsBtn();
+  if(Date.now()-(APPS.at||0)<60000)return;APPS.at=Date.now();
+  aCall('appsMine').then(function(r){APPS.list=r.apps||[];APPS.manage=!!r.manage;try{localStorage.setItem(appsKey(),JSON.stringify({l:APPS.list,m:APPS.manage}))}catch(e){}appsBtn()}).catch(function(){APPS.at=0})}
+function appsBtn(){var w=$('#tb-apps-w');if(!w)return;var L=APPS.list||[];if(!L.length&&!APPS.manage){if(w.innerHTML)w.innerHTML='';return}
+  if(!$('#tb-apps',w)){w.innerHTML='<button class="ib" id="tb-apps" aria-label="สลับระบบ" title="สลับระบบ" aria-haspopup="menu">'+APPS_IC+'</button>'}$('#tb-apps').onclick=appsPop}
 function appsTile(a){if(a.icon)return '<span class="apx-i apx-img"><img src="'+esc(a.icon)+'" alt=""></span>';return '<span class="apx-i" style="background:'+esc(a.color||'#1B3A6B')+'">'+esc((a.name||'?').replace(/^ระบบ\s*/,'').slice(0,1))+'</span>'}
 function appsPop(e){e.stopPropagation();var m=$('.apx');if(m)return m.remove();m=document.createElement('div');m.className='apx';m.setAttribute('role','menu');
-  m.innerHTML='<div class="apx-h">สลับระบบ</div>'+(APPS.list.length?'<div class="apx-g">'+APPS.list.map(function(a){return '<button class="apx-a" data-apx="'+esc(a.id)+'" role="menuitem">'+appsTile(a)+'<b>'+esc(a.name)+'</b>'+(a.desc?'<small>'+esc(a.desc)+'</small>':'')+'</button>'}).join('')+'</div>':'<div class="apx-e">ยังไม่มีระบบที่คุณใช้ได้</div>')+
+  m.innerHTML='<div class="apx-h">สลับระบบ</div>'+((APPS.list||[]).length?'<div class="apx-g">'+APPS.list.map(function(a){return '<button class="apx-a" data-apx="'+esc(a.id)+'" role="menuitem">'+appsTile(a)+'<b>'+esc(a.name)+'</b>'+(a.desc?'<small>'+esc(a.desc)+'</small>':'')+'</button>'}).join('')+'</div>':'<div class="apx-e">ยังไม่มีระบบที่คุณใช้ได้</div>')+
     (APPS.manage?'<button class="apx-m" id="apx-man">จัดการระบบ</button>':'');
   document.body.appendChild(m);m.onclick=function(x){x.stopPropagation()};
   $$('[data-apx]').forEach(function(b){b.onclick=function(){appsGo(b.dataset.apx,b)}});if($('#apx-man'))$('#apx-man').onclick=function(){m.remove();appsManage()};
@@ -56,7 +63,7 @@ function appsEdit(i){var a=i>=0?APPS.adm[i]:{name:'',url:'https://',desc:'',colo
   $('#apf-c').oninput=pv;$('#apf-ix').onclick=function(){a.icon='';pv()};
   $('#apf-if').onchange=function(){var f=this.files[0];this.value='';if(!f)return;if(f.size>5e6)return toast('รูปใหญ่เกิน 5 MB',1);appsIcon(f).then(function(d){a.icon=d;pv()}).catch(function(){toast('อ่านรูปไม่ได้ · ลองไฟล์ PNG หรือ JPG',1)})};
   $('#apf-x').onclick=appsMList;
-  var save=function(L,msg){var b=$('#apf-ok');busy(b,1);return aCall('appsSave',L).then(function(r){APPS.adm=r.apps;toast(msg||'บันทึกแล้ว');appsMList();appsInit()}).catch(function(x){busy(b,0);toast(x.message,1)})};
+  var save=function(L,msg){var b=$('#apf-ok');busy(b,1);return aCall('appsSave',L).then(function(r){APPS.adm=r.apps;toast(msg||'บันทึกแล้ว');appsMList();APPS.at=0;appsInit()}).catch(function(x){busy(b,0);toast(x.message,1)})};
   $('#apf-ok').onclick=function(){var n={id:a.id||'',name:$('#apf-n').value.trim(),url:$('#apf-u').value.trim(),desc:$('#apf-d').value.trim(),color:$('#apf-c').value,on:$('#apf-on').checked,icon:a.icon||'',open:$('#apf-o').value,tk:$('#apf-tk').checked,
       aud:{all:$('[name="apf-a"]:checked').value==='all',depts:$$('[data-apd]').filter(function(x){return x.checked}).map(function(x){return x.dataset.apd}),emps:a.aud.emps||[]}};
     if(!n.name)return toast('กรุณาใส่ชื่อระบบ',1);if(!n.aud.all&&!n.aud.depts.length)return toast('เลือกแผนกอย่างน้อย 1 แผนก',1);
