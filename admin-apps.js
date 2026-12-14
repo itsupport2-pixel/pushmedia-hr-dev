@@ -5,17 +5,25 @@ var APPS={list:null,manage:false},APPS_OPEN={auto:'เปิดอัตโน�
 /* 13 ธ.ค. 2569 ผู้ใช้: ปุ่มขึ้นทีหลังแล้วดันปุ่มอื่น (กระตุก) → วาดทันทีจากที่จำไว้ (หน่วยความจำ / localStorage ต่อผู้ใช้) แล้วค่อยถามเซิร์ฟเวอร์เงียบ ๆ · เปลี่ยนจริงเท่านั้นจึงวาดใหม่ */
 function appsKey(){return 'apx_'+((A.d&&A.d.me&&A.d.me.id)||'')}
 function appsInit(){var w=$('#tb-apps-w');if(!w||!A.tok)return;
-  if(APPS.uid!==appsKey()){APPS.uid=appsKey();APPS.list=null;APPS.manage=false;APPS.at=0}   /* เปลี่ยนผู้ใช้ = เริ่มใหม่ */
+  if(APPS.uid!==appsKey()){APPS.uid=appsKey();APPS.list=null;APPS.cnt=null;APPS.manage=false;APPS.at=0}   /* เปลี่ยนผู้ใช้ = เริ่มใหม่ */
   if(APPS.list==null){try{var c=JSON.parse(localStorage.getItem(appsKey())||'null');if(c&&Array.isArray(c.l)){APPS.list=c.l;APPS.manage=!!c.m}}catch(e){}}
-  if(APPS.list!=null)appsBtn();
+  /* 14 ธ.ค. 2569: ปุ่มกลับมาขึ้นทีหลัง = รายการที่จำไว้มีรูปไอคอน (≤ 40 KB/ระบบ) บันทึกไม่ลงเมื่อพื้นที่เบราว์เซอร์ใกล้เต็ม → จำจำนวนแยกเป็นก้อนเล็ก วาดปุ่ม + ตัวเลขได้ทันทีเสมอ */
+  if(APPS.list==null&&APPS.cnt==null){try{var k=JSON.parse(localStorage.getItem(appsKey()+'_n')||'null');if(k&&typeof k.n==='number'){APPS.cnt=k.n;APPS.manage=!!k.m}}catch(e){}}
+  if(APPS.list!=null||APPS.cnt!=null)appsBtn();
   if(Date.now()-(APPS.at||0)<60000)return;APPS.at=Date.now();
-  aCall('appsMine').then(function(r){APPS.list=r.apps||[];APPS.manage=!!r.manage;try{localStorage.setItem(appsKey(),JSON.stringify({l:APPS.list,m:APPS.manage}))}catch(e){}appsBtn()}).catch(function(){APPS.at=0})}
-function appsBtn(){var w=$('#tb-apps-w');if(!w)return;var L=APPS.list||[];if(!L.length&&!APPS.manage){if(w.innerHTML)w.innerHTML='';return}
+  aCall('appsMine').then(function(r){APPS.list=r.apps||[];APPS.cnt=APPS.list.length;APPS.manage=!!r.manage;appsKeep();appsBtn();
+    var p=$('.apx');if(p&&p.dataset.wait){p.remove();appsPop({stopPropagation:function(){}})}}).catch(function(){APPS.at=0})}
+function appsKeep(){var k=appsKey(),set=function(n,v){try{localStorage.setItem(n,v);return true}catch(e){return false}};
+  set(k+'_n',JSON.stringify({n:APPS.list.length,m:APPS.manage}));
+  if(!set(k,JSON.stringify({l:APPS.list,m:APPS.manage})))set(k,JSON.stringify({l:APPS.list.map(function(a){var o=Object.assign({},a);o.icon='';return o}),m:APPS.manage}))}   /* ไม่ลง = เก็บแบบไม่มีรูป (ปุ่มสลับใช้สีพื้นจนกว่าจะถามเซิร์ฟเวอร์) */
+function appsBtn(){var w=$('#tb-apps-w');if(!w)return;var L=APPS.list||{length:APPS.cnt||0};if(!L.length&&!APPS.manage){if(w.innerHTML)w.innerHTML='';return}
   if(!$('#tb-apps',w)){w.innerHTML='<button class="ib" id="tb-apps" aria-label="สลับระบบ" title="สลับระบบ" aria-haspopup="menu">'+APPS_IC+'</button>'}$('#tb-apps').onclick=appsPop;
   /* 14 ธ.ค. 2569 ผู้ใช้ขอ: ตัวเลขจำนวนระบบที่ใช้ได้บนปุ่ม */
   var b=$('#tb-apps'),n=$('.ib-n',b);if(L.length){if(!n){n=document.createElement('span');n.className='ib-n';b.appendChild(n)}n.textContent=L.length;b.setAttribute('aria-label','สลับระบบ · '+L.length+' ระบบ');b.title='สลับระบบ · '+L.length+' ระบบ'}else if(n)n.remove()}
 function appsTile(a){if(a.icon)return '<span class="apx-i apx-img"><img src="'+esc(a.icon)+'" alt=""></span>';return '<span class="apx-i" style="background:'+esc(a.color||'#1B3A6B')+'">'+esc((a.name||'?').replace(/^ระบบ\s*/,'').slice(0,1))+'</span>'}
 function appsPop(e){e.stopPropagation();var m=$('.apx');if(m)return m.remove();m=document.createElement('div');m.className='apx';m.setAttribute('role','menu');
+  if(APPS.list==null){m.dataset.wait='1';m.innerHTML='<div class="apx-h">สลับระบบ</div><div class="apx-e">กำลังโหลด…</div>';document.body.appendChild(m);m.onclick=function(x){x.stopPropagation()};
+    setTimeout(function(){document.addEventListener('click',function h(){var x=$('.apx');if(x)x.remove();document.removeEventListener('click',h)})},0);APPS.at=0;appsInit();return}   /* รู้แค่จำนวน (รายการยังไม่มา) */
   m.innerHTML='<div class="apx-h">สลับระบบ</div>'+((APPS.list||[]).length?'<div class="apx-g">'+APPS.list.map(function(a){return '<button class="apx-a" data-apx="'+esc(a.id)+'" role="menuitem">'+appsTile(a)+'<b>'+esc(a.name)+'</b>'+(a.desc?'<small>'+esc(a.desc)+'</small>':'')+'</button>'}).join('')+'</div>':'<div class="apx-e">ยังไม่มีระบบที่คุณใช้ได้</div>')+
     (APPS.manage?'<button class="apx-m" id="apx-man">จัดการระบบ</button>':'');
   document.body.appendChild(m);m.onclick=function(x){x.stopPropagation()};
