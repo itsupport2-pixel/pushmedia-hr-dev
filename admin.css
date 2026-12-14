@@ -2860,7 +2860,7 @@ tr[data-simm2]{cursor:pointer}tr[data-simm2]:hover{background:#FAFAFB}
 .lpa-kh{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.lpa-ki{width:30px;height:30px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}.lpa-ki svg{width:17px;height:17px}.lpa-reb{display:inline-flex;align-items:center;gap:6px}.lpa-reb svg{width:15px;height:15px}
 .lpa-ti{width:16px;height:16px;vertical-align:-3px;margin-right:6px}
 
-.og2-pkh{padding:8px 12px;font-size:12px;font-weight:600;color:var(--mut);background:#F6F7F9;border-top:1px solid #EEE;border-bottom:1px solid #EEE}.og2-co{font-weight:600;color:#1B3A6B}
+.og2-pkh{padding:8px 12px;font-size:12px;font-weight:600;color:var(--mut);background:#F6F7F9;border-top:1px solid #EEE;border-bottom:1px solid #EEE}.og2-pco{font-weight:600;color:#1B3A6B}
 /* ปุ่มสลับระบบของทีม (admin-apps.js · 11 ธ.ค. 2569) */
 .apx{position:fixed;right:24px;top:64px;z-index:30;background:#fff;border:1px solid #E6E6E6;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.12);padding:12px;width:320px;max-width:calc(100vw - 24px)}
 .apx-h{font-size:13px;color:#6B7280;margin:0 4px 8px}
@@ -2990,3 +2990,4 @@ b.bad{color:#DC2626}
 /* 14 ธ.ค. 2569: ของฉัน เต็มแถว (ตัดกำลังคนวันนี้ตามแผนก) · โควตาการลาเรียงเป็นคอลัมน์ ไม่ยืดยาวเต็มจอ */
 .mine #db-quota{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));column-gap:28px}
 .mine #db-quota>.faint,.mine #db-quota>span{grid-column:1/-1}
+/* 14 ธ.ค. 2569: ป้ายบริษัทในรายการเลือกพนักงาน เดิมชื่อ og2-co ชนกับกล่องบริษัทในแผนผัง (กล่องดำทับชื่อ) → og2-pco */
