@@ -2874,7 +2874,7 @@ tr[data-simm2]{cursor:pointer}tr[data-simm2]:hover{background:#FAFAFB}
 .apx-m:hover{background:#F5F7FB}
 .apx-r{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.apx-r.off{opacity:.6}
 /* 14 ธ.ค. 2569: ตัวเลขจำนวนระบบบนปุ่มสลับ + ปุ่มเลื่อนลำดับในจัดการระบบ */
-.tb .ib .ib-n{position:absolute;top:-3px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#111;color:#fff;font-size:11px;font-weight:600;line-height:18px;text-align:center;border:2px solid #fff;box-sizing:content-box}
+.tb .ib .ib-n{position:absolute;top:-3px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#E5484D;color:#fff;font-size:11px;font-weight:600;line-height:18px;text-align:center;border:2px solid #fff;box-sizing:content-box}
 .apx-mv{display:flex;flex-direction:column;gap:2px;flex:none}.apx-mv .ib-s{width:28px;height:24px;border:1px solid var(--line);border-radius:6px;background:#fff;display:grid;place-items:center;cursor:pointer;color:#141414;padding:0}.apx-mv .ib-s:disabled{opacity:.3;cursor:default}.apx-mv .ib-s:not(:disabled):hover{background:#F3F3F3}
 .apx-rb{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.apx-rb small{font-size:12px;color:#6B7280;overflow-wrap:anywhere}
 .apf-chk,.f.apf-chk{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;font-size:14px;color:var(--fg);margin:4px 0;text-align:left}
