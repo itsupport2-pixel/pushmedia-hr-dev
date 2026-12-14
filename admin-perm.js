@@ -43,6 +43,7 @@ var PRM_ROWS=[['ภาพรวม'],
   {n:'แท็บ แผนที่',ic:'dtac',sub:1,d:'ตำแหน่งเบอร์',v:'p:sim.t.mp p:sim.t.mp p:sim.t.mp p:sim.t.mp p:sim.t.mp L',e:'- - - - - -'},
   {n:'แท็บ ซิงก์ข้อมูล',ic:'dtac',sub:1,d:'ปุ่มบุ๊กมาร์ก CMP นำเข้า คีย์',v:'p:sim.t.sy p:sim.t.sy p:sim.t.sy p:sim.t.sy p:sim.t.sy L',e:'- - - - - -'},
   {n:'แท็บ คำขอเบิก SIM',ic:'dtac',sub:1,d:'ยื่นคำขอ · ทุกคนเห็นได้แม้ไม่มีสิทธิ์ SIM Monitor',v:'p:simr.v p:simr.v p:simr.v p:simr.v p:simr.v L',e:'- - - - - -'},
+  {n:'ใบเตือน',ic:'warn',d:'เห็น = เมนูใบเตือน (รายการ · ใกล้ถึงเกณฑ์) · แก้ = สร้าง ส่ง ยกเลิกใบเตือน บันทึกรับทราบแทน ตั้งหัวข้อ · พนักงานเห็นใบเตือนของตัวเองในแอป LINE',v:'p:warn.v p:warn.v p:warn.v p:warn.v p:warn.v L',e:'p:warn.e p:warn.e p:warn.e p:warn.e p:warn.e L'},
   /* 14 ธ.ค. 2569 ผู้ใช้: หาที่เพิ่มสิทธิ์โบนัสให้ผู้จัดการไม่เจอ · มีสิทธิ์ใน Perm.js (bonus.v/e/x/t) แต่ไม่มีแถวในตารางนี้ */
   {n:'โบนัสประจำปี',ic:'gift',d:'เห็น = เมนูโบนัส (หัวหน้าประเมินลูกทีมตามขั้นในรอบ · พนักงานดูผลตัวเอง) · แก้ = สร้างรอบ คัดรายชื่อ ส่งผู้บริหาร ประกาศผล',v:'p:bonus.v p:bonus.v p:bonus.v p:bonus.v p:bonus.v L',e:'p:bonus.e p:bonus.e p:bonus.e p:bonus.e p:bonus.e L'},
   {n:'ผู้บริหาร · ประเมินหัวหน้าแผนก อนุมัติ',ic:'gift',sub:1,d:'ดูผลทั้งบริษัท · อนุมัติรอบ',v:'p:bonus.x p:bonus.x p:bonus.x p:bonus.x p:bonus.x L',e:'- - - - - -'},
