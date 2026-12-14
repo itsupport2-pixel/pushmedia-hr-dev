@@ -2976,3 +2976,14 @@ b.bad{color:#DC2626}
 .aa-anim .aa-it{animation:aaFade .4s ease both}
 .aa-anim .aa-it:nth-child(2){animation-delay:.08s}.aa-anim .aa-it:nth-child(3){animation-delay:.16s}.aa-anim .aa-it:nth-child(4){animation-delay:.24s}.aa-anim .aa-it:nth-child(5){animation-delay:.32s}
 @media (prefers-reduced-motion:reduce){.aa-anim *{animation:none!important}}
+
+/* เวลาส่งแจ้งเตือนการลงเวลาใน Workflow (14 ธ.ค. 2569 · admin-wfn.js wfnAtRule) */
+.wfe-at{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg2,#F7F8FA);display:flex;flex-direction:column;gap:8px}
+.wfe-at-hd{font-weight:600;font-size:13px}.wfe-at .f{margin:0;font-size:12.5px;display:flex;flex-direction:column;gap:4px}
+.wfe-at-n{display:flex;align-items:center;gap:6px}.wfe-at-n input{width:90px}.wfe-at-n span{font-size:13px;color:var(--mut)}
+.wfe-at-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wfe-at-d{display:flex;flex-wrap:wrap;gap:4px}.wfe-at-c{min-width:38px;height:30px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-size:12.5px;cursor:pointer;color:var(--mut)}
+.wfe-at-c[aria-pressed="true"]{background:#111;border-color:#111;color:#fff}
+.wfe-at-t{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.wfe-at-ti{display:inline-flex;gap:4px;align-items:center}.wfe-at-ti input{width:110px}
+.wfe-at-h{font-size:12px;line-height:1.5}
+.wfe-at-n input{width:96px!important;flex:0 0 auto}.wfe-at-c{min-width:0;flex:1 1 0;padding:0 4px}.wfe-at-d{flex-wrap:nowrap}.wfe-at-ti input{width:112px!important}

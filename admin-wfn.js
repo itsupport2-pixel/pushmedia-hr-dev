@@ -120,3 +120,40 @@ function wfnMsHelp(){var st=function(n,t,s){return '<li><b>'+t+'</b><div class="
    st(5,'หลัง HR กดส่ง','กล่องอีเมล → ผู้บริหาร / หัวหน้าแผนก (สรุปทั้งบริษัท + PDF) · กล่อง LINE → พนักงานที่ติด Top 10 (การ์ดของใครของมัน + ปุ่มชี้แจง)')+
    st(6,'รอคำชี้แจง','พนักงานชี้แจงในแอป → หัวหน้ารับทราบในศูนย์อนุมัติ → HR รับทราบ → การ์ดผลถึงพนักงาน · ระหว่างทางแจ้งในระบบ (ศูนย์อนุมัติ + กระดิ่ง) ไม่ส่ง LINE')+'</ol>'+
    '<b>ต้องตั้งก่อนใช้จริง</b><ul><li>กล่อง <b>อีเมล</b> (ส่งถึง … อีเมล): ติ๊ก “ผู้บริหารทุกคน” / “หัวหน้าแผนกทุกแผนก” หรือเพิ่มอีเมลเอง · ตอนนี้ยังไม่มีใครได้อีเมล</li><li>กล่อง <b>เริ่มเมื่อ</b>: ตรวจวันที่/เวลา (ค่าเริ่มต้นวันที่ 1 เวลา 08:00)</li><li>กด “บันทึก” มุมขวาบน · ดูหน้าตาทุกข้อความได้ที่ปุ่ม “ดูตัวอย่างทุกรูปแบบ” ในกล่องเริ่มเมื่อ</li></ul></div>'}
+
+/* ── ตั้งเวลาแจ้งเตือนการลงเวลาแบบละเอียด (14 ธ.ค. 2569 ผู้ใช้) · แสดงใต้แต่ละทางของกล่อง "แยกตามเหตุการณ์" ใน Workflow แจ้งเตือนการลงเวลา
+ * ค่าอยู่ใน settings (nt_*) ใช้ร่วมกับรอบส่งจริง (AttNotify.js · NotifySchedule.js) · บันทึกพร้อมปุ่มบันทึกของ Workflow · ชื่อทางเปลี่ยนตามค่าที่ตั้ง */
+var WFN_AT={att_missing_in:1,att_missing_in_team:1,att_missing_out:1,att_summary:1},WFN_AT_DOW=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'],WFN_AT_REP=[0,10,15,20,30,45,60,90,120];
+function wfnAtLoad(){if(A.wfAt||A.wfAtL)return;A.wfAtL=1;aCall('attNtGet').then(function(r){A.wfAt=r.v;A.wfAt0=JSON.stringify(r.v);A.wfAtL=0;wfnAtLabels();if(WE&&$('#wfe-i'))wfInsp();if(WE)wfDraw(true)}).catch(function(e){A.wfAtL=0;toast(e.message,1)})}
+function wfnAtLbl(k){var v=A.wfAt||{},rp=function(p){var r=+v['nt_'+p+'_rep']||0;return r?' · ซ้ำทุก '+r+' นาที สูงสุด '+(+v['nt_'+p+'_max']||1)+' ครั้ง':''};
+  if(k==='att_missing_in')return 'ยังไม่ลงเวลาเข้า (หลังเวลาเข้างาน '+(v.nt_in_grace||15)+' นาที'+rp('in')+')';
+  if(k==='att_missing_in_team')return 'สรุปถึงหัวหน้า ('+String(v.nt_in_team||'09:00').split(',').join(' · ')+')';
+  if(k==='att_missing_out')return 'ยังไม่ลงเวลาออก (หลังเลิกงาน '+(v.nt_out_grace||30)+' นาที'+rp('out')+')';
+  if(k==='att_summary')return 'สรุปเวลาวันนี้ ('+(v.nt_sum_mode==='abn'?'เฉพาะวันผิดปกติ':'ลงเวลาครบ')+')';return ''}
+/* ชื่อทางที่ระบบตั้งให้ (ไม่ใช่ชื่อที่ผู้ใช้พิมพ์เอง) → เปลี่ยนตามค่า */
+function wfnAtLabels(){if(!A.wfAt||!WE||!WE.g||wfTrig()!=='att_flow')return;WE.g.nodes.forEach(function(n){if(n.type!=='switch')return;((n.cfg||{}).rules||[]).forEach(function(r){if(WFN_AT[r.value]&&(!r.label||/^(ยังไม่ลงเวลาเข้า|สรุปถึงหัวหน้า|ยังไม่ลงเวลาออก|สรุปเวลาวันนี้)( \(|$)/.test(r.label)))r.label=wfnAtLbl(r.value)})})}
+function wfnAtRule(k){if(!A.wfAt){wfnAtLoad();return '<div class="wfe-at faint">กำลังโหลดเวลาส่ง…</div>'}var v=A.wfAt;
+  var num=function(key,l,mn,mx,suf){return '<label class="f">'+l+'<span class="wfe-at-n"><input type="number" min="'+mn+'" max="'+mx+'" step="1" data-at="'+key+'" value="'+esc(v[key]||'')+'"><span>'+suf+'</span></span></label>'};
+  var sel=function(key,l,L){return '<label class="f">'+l+'<select data-at="'+key+'">'+L.map(function(o){return '<option value="'+o[0]+'"'+(String(v[key])===String(o[0])?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>'};
+  var days=function(key,l){var d=String(v[key]||'0123456');return '<div class="f"><span>'+l+'</span><div class="wfe-at-d">'+[1,2,3,4,5,6,0].map(function(x){var on=d.indexOf(String(x))>=0;return '<button type="button" class="wfe-at-c" data-atd="'+key+'" data-d="'+x+'" aria-pressed="'+on+'">'+WFN_AT_DOW[x]+'</button>'}).join('')+'</div></div>'};
+  var rep=function(p){var r=+v['nt_'+p+'_rep']||0;return '<div class="wfe-at-2">'+sel('nt_'+p+'_rep','เตือนซ้ำ',WFN_AT_REP.map(function(x){return [x,x?'ทุก '+x+' นาที':'ไม่เตือนซ้ำ']}))+(r?sel('nt_'+p+'_max','สูงสุด',[1,2,3,4,5].map(function(x){return [x,x+' ครั้ง/วัน']})):'')+'</div>'};
+  var h='';
+  if(k==='att_missing_in')h=num('nt_in_grace','ส่งหลังเวลาเข้างาน',0,240,'นาที')+rep('in')+days('nt_in_days','วันที่ส่ง')+'<div class="faint wfe-at-h">เตือนถึงคนที่ยังไม่ลงเวลาเข้า · ลงเวลาแล้ว / ลา / วันหยุด = หยุดเตือน · เตือนไม่เกิน 3 ชม. หลังเวลาเข้างาน · ไม่ส่งในวันที่ไม่ใช่วันทำงานของพนักงาน</div>';
+  else if(k==='att_missing_in_team'){var T=String(v.nt_in_team||'09:00').split(',');
+    h='<div class="f"><span>เวลาส่ง</span><div class="wfe-at-t">'+T.map(function(t,i){return '<span class="wfe-at-ti"><input type="time" data-att="'+i+'" value="'+esc(t)+'">'+(T.length>1?'<button type="button" class="btn sm" data-attx="'+i+'" aria-label="ลบเวลานี้">✕</button>':'')+'</span>'}).join('')+(T.length<4?'<button type="button" class="btn sm" id="wfe-at-ta">+ เพิ่มเวลา</button>':'')+'</div></div>'+
+      days('nt_team_days','วันที่ส่ง')+sel('nt_team_scope','รายชื่อในสรุป',[['auto','ตามสิทธิ์ดูการลงเวลา (ทีมหรือแผนก)'],['team','เฉพาะทีมของหัวหน้า']])+'<div class="faint wfe-at-h">ส่งถึงหัวหน้า / ผู้จัดการ · รายชื่อคนที่เลยเวลาเข้างานแล้วยังไม่ลงเวลา ณ เวลาที่ส่ง · ไม่มีใครค้าง = ไม่ส่ง</div>'}
+  else if(k==='att_missing_out')h=num('nt_out_grace','ส่งหลังเวลาเลิกงาน',5,600,'นาที')+rep('out')+days('nt_out_days','วันที่ส่ง (ตามวันที่ของกะ)')+'<div class="faint wfe-at-h">เฉพาะคนที่ลงเวลาเข้าแล้วยังไม่ลงเวลาออก · ลงเวลาออกแล้ว = หยุดเตือน · กะดึกดูเวลาเลิกจากตารางงาน</div>';
+  else if(k==='att_summary')h=sel('nt_sum_mode','ส่งเมื่อลงเวลาครบ',[['all','ส่งทุกครั้ง'],['abn','เฉพาะวันที่ผิดปกติ (สาย · กลับก่อน · นอกพื้นที่)']]);
+  return '<div class="wfe-at"><div class="wfe-at-hd">เวลาส่ง</div>'+h+'</div>'}
+var WFN_AT_NM={att_missing_in:'ยังไม่ลงเวลาเข้า',att_missing_in_team:'สรุปถึงหัวหน้า',att_missing_out:'ยังไม่ลงเวลาออก',att_summary:'สรุปเวลาวันนี้'};
+function wfnAtBind(n,upd){$$('#wfe-i select[data-rk="value"] option').forEach(function(o){if(WFN_AT_NM[o.value])o.textContent=WFN_AT_NM[o.value]});   /* ชื่อในตัวเลือกไม่มีตัวเลขเวลา (ตัวเลขอยู่ในแผงเวลาส่ง) */
+  if(!A.wfAt)return;var v=A.wfAt,ch=function(){WE.atDirty=JSON.stringify(v)!==A.wfAt0;wfnAtLabels();upd()};
+  $$('#wfe-i [data-at]').forEach(function(x){x.onchange=function(){v[x.dataset.at]=String(x.value).trim();ch();if(x.tagName==='SELECT')wfInsp()}});
+  $$('#wfe-i [data-atd]').forEach(function(b){b.onclick=function(){var k=b.dataset.atd,d=String(v[k]||'0123456'),x=b.dataset.d;d=d.indexOf(x)>=0?d.replace(x,''):d+x;if(!d){toast('เลือกอย่างน้อย 1 วัน',1);return}v[k]=d.split('').sort().join('');ch();wfInsp()}});
+  var tl=function(){return String(v.nt_in_team||'09:00').split(',')};
+  $$('#wfe-i [data-att]').forEach(function(x){x.onchange=function(){var L=tl();if(!/^\d\d:\d\d$/.test(x.value))return;L[+x.dataset.att]=x.value;v.nt_in_team=L.filter(function(t,i,a){return a.indexOf(t)===i}).sort().join(',');ch();wfInsp()}});
+  $$('#wfe-i [data-attx]').forEach(function(b){b.onclick=function(){var L=tl();L.splice(+b.dataset.attx,1);v.nt_in_team=L.join(',');ch();wfInsp()}});
+  if($('#wfe-at-ta'))$('#wfe-at-ta').onclick=function(){var L=tl(),last=L[L.length-1]||'09:00',m=(+last.slice(0,2)*60+ +last.slice(3)+60)%1440,t=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');if(L.indexOf(t)<0)L.push(t);v.nt_in_team=L.sort().join(',');ch();wfInsp()}}
+/* บันทึกพร้อม Workflow · เฉพาะค่าที่เปลี่ยน */
+function wfnAtSave(){if(!WE.atDirty||!A.wfAt)return Promise.resolve();var o=JSON.parse(A.wfAt0||'{}'),p={};Object.keys(A.wfAt).forEach(function(k){if(String(A.wfAt[k])!==String(o[k]))p[k]=A.wfAt[k]});if(!Object.keys(p).length){WE.atDirty=false;return Promise.resolve()}
+  return aCall('saveSettings',p).then(function(r){if(!r.ok)throw new Error('เวลาส่ง: '+Object.keys(r.errors).map(function(k){return r.errors[k]}).join(' · '));A.wfAt0=JSON.stringify(A.wfAt);WE.atDirty=false})}
