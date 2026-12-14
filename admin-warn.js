@@ -44,11 +44,21 @@ function wnDraw(){
     (rows.length?rows.map(function(w){return '<tr class="ck" data-wnopen="'+esc(w.id)+'"><td class="num">'+esc(w.no)+'</td><td><b>'+esc(w.name)+'</b><div class="faint" style="font-size:12px">'+esc([w.code,w.dept].filter(Boolean).join(' · '))+'</div></td><td>'+esc(w.topic_name)+'</td><td>'+esc(w.level)+'</td><td>'+esc(wnDates(w.dates))+'</td><td><span class="badge b-mute">'+(w.source==='wf'?'Workflow':'HR สร้าง')+'</span></td><td>'+(w.issued_at?esc(wnDt(w.issued_at)):'<span class="faint">ยังไม่ส่ง</span>')+'</td><td>'+wnSt(w)+'</td><td style="text-align:right"><button class="btn sm'+(w.status==='draft'&&wnCan()?' pri':'')+'" data-wnopen="'+esc(w.id)+'">'+(w.status==='draft'&&wnCan()?'ตรวจแล้วส่ง':'ดูใบเตือน')+'</button></td></tr>'}).join(''):'<tr><td colspan="9" class="faint" style="text-align:center;padding:28px">ไม่มีใบเตือนในช่วงนี้</td></tr>')+
     '</tbody></table></div></section>'}
 function wnNearLoad(){WN.near=null;wnNearDraw();aCall('warnNear').then(function(r){WN.near=r;if(A.view==='warn'&&WN.tab==='near')wnNearDraw()}).catch(function(e){toast(e.message,1)})}
+/* 14 ธ.ค. 2569 ผู้ใช้: เลือกได้ว่าจะดูเกณฑ์ไหน แสดงเฉพาะที่เลือก (จำในเครื่อง wn_ntp) + รูปพนักงาน */
+function wnNtpGet(){try{var v=JSON.parse(localStorage.getItem('wn_ntp')||'null');return Array.isArray(v)?v:null}catch(e){return null}}
+function wnNtpSet(v){try{if(v)localStorage.setItem('wn_ntp',JSON.stringify(v));else localStorage.removeItem('wn_ntp')}catch(e){}}
 function wnNearDraw(){var r=WN.near;wnHead(r?'รอบ '+esc(wnRound(r.ym))+' · นับถึง '+esc(wnDt(r.to))+' · ยังไม่ถึงเกณฑ์ ระบบยังไม่ออกใบเตือน':'กำลังนับ…',wnDeptSel());
   if(!r){$('#wn-body').innerHTML=wnWfNote()+SK('t','กำลังนับขาดงาน / มาสายในรอบนี้…');return}
-  var rows=r.rows.filter(function(x){var e=(A.d.employees||[]).filter(function(y){return y.id===x.employee_id})[0];return !WN.dept||(e&&e.department_id===WN.dept)});
-  $('#wn-body').innerHTML=wnWfNote()+'<section class="card"><div class="tw"><table style="min-width:860px"><thead><tr><th>พนักงาน</th><th>หัวข้อ</th><th>สะสมในรอบ</th><th>วันที่</th><th>ถึงเกณฑ์</th><th></th></tr></thead><tbody>'+
-    (rows.length?rows.map(function(x){var left=x.need-x.n;return '<tr><td><b>'+esc(x.name)+'</b><div class="faint" style="font-size:12px">'+esc([x.code,x.dept].filter(Boolean).join(' · '))+'</div></td><td>'+esc(x.topic_name)+'</td><td><b class="num">'+x.n+'</b> <span class="faint">/ '+x.need+'</span></td><td>'+esc(wnDates(x.dates))+'</td><td>'+(left>0?'<span class="badge b-warn">อีก '+left+' '+esc(x.unit)+'</span>':'<span class="badge b-bad">ถึงเกณฑ์แล้ว</span>')+'</td><td style="text-align:right">'+(wnCan()?'<button class="btn sm" data-wnmk="'+esc(x.employee_id)+'|'+esc(x.topic)+'">สร้างใบเตือน</button>':'')+'</td></tr>'}).join(''):'<tr><td colspan="6" class="faint" style="text-align:center;padding:28px">ไม่มีพนักงานที่ใกล้ถึงเกณฑ์ในรอบนี้</td></tr>')+
+  var EM={};(A.d.employees||[]).forEach(function(y){EM[y.id]=y});
+  var inD=r.rows.filter(function(x){var e=EM[x.employee_id];return !WN.dept||(e&&e.department_id===WN.dept)});
+  var TP=[],TN={},CN={};r.rows.forEach(function(x){if(!TN[x.topic]){TN[x.topic]=x.topic_name;TP.push(x.topic)}});
+  (WN.d.topics||[]).forEach(function(t){if(t.auto&&t.on&&!TN[t.k]){TN[t.k]=t.name;TP.push(t.k)}});
+  inD.forEach(function(x){CN[x.topic]=(CN[x.topic]||0)+1});
+  var sel=wnNtpGet(),on=function(k){return !sel||sel.indexOf(k)>=0};
+  var rows=inD.filter(function(x){return on(x.topic)});
+  var chips=TP.length?'<div class="sum" role="group" aria-label="เกณฑ์ที่แสดง" style="align-items:center"><span class="faint" style="font-size:13px;margin-right:4px">เกณฑ์ที่แสดง</span>'+TP.map(function(k){return '<button type="button" data-wnntp="'+esc(k)+'" aria-pressed="'+on(k)+'"><b class="num">'+(CN[k]||0)+'</b><span>'+esc(TN[k])+'</span></button>'}).join('')+'</div>':'';
+  $('#wn-body').innerHTML=wnWfNote()+chips+'<section class="card"><div class="tw"><table style="min-width:860px"><thead><tr><th>พนักงาน</th><th>หัวข้อ</th><th>สะสมในรอบ</th><th>วันที่</th><th>ถึงเกณฑ์</th><th></th></tr></thead><tbody>'+
+    (rows.length?rows.map(function(x){var left=x.need-x.n,e=EM[x.employee_id];return '<tr><td><div style="display:flex;align-items:center;gap:10px">'+(e?av(e,36):'')+'<div><b>'+esc(x.name)+'</b><div class="faint" style="font-size:12px">'+esc([x.code,x.dept].filter(Boolean).join(' · '))+'</div></div></div></td><td>'+esc(x.topic_name)+'</td><td><b class="num">'+x.n+'</b> <span class="faint">/ '+x.need+'</span></td><td>'+esc(wnDates(x.dates))+'</td><td>'+(left>0?'<span class="badge b-warn">อีก '+left+' '+esc(x.unit)+'</span>':'<span class="badge b-bad">ถึงเกณฑ์แล้ว</span>')+'</td><td style="text-align:right">'+(wnCan()?'<button class="btn sm" data-wnmk="'+esc(x.employee_id)+'|'+esc(x.topic)+'">สร้างใบเตือน</button>':'')+'</td></tr>'}).join(''):'<tr><td colspan="6" class="faint" style="text-align:center;padding:28px">'+(sel&&!TP.some(on)?'ยังไม่ได้เลือกเกณฑ์ · กดเลือกเกณฑ์ด้านบน':'ไม่มีพนักงานที่ใกล้ถึงเกณฑ์ในรอบนี้')+'</td></tr>')+
     '</tbody></table></div></section>'}
 function wnTopicDraw(){var T=WN.d.topics,cnt=WN.d.year_count||{};
   wnHead('เลือกได้ว่าจะเตือนเรื่องอะไร · หัวข้อที่ปิดจะไม่แสดงตอนสร้างใบเตือน และไม่เตือนอัตโนมัติ',wnCan()?'<button class="btn pri" id="wn-tadd">+ เพิ่มหัวข้อ</button>':'');
@@ -147,7 +157,8 @@ function wnPdf(w){wnCss();if(typeof bxLib!=='function'){toast('สร้าง P
     wnPdf.last=1;fvOpen(doc.output('datauristring').replace(/^data:application\/pdf;[^,]*,/,'data:application/pdf;base64,'),'ใบเตือน_'+String(w.no||'ร่าง').replace(/[^\w-]/g,'')+'_'+String(w.name||'').replace(/\s+/g,'_')+'.pdf')}).catch(function(e){box.remove();toast((e&&e.message)||'สร้าง PDF ไม่ได้',1)})}
 
 /* ── การกด ── */
-document.addEventListener('click',function(e){if(A.view!=='warn')return;var t=e.target.closest('[data-wntab],[data-wnst],[data-wnopen],[data-wnmk],[data-wntg],[data-wnted],#wn-new,#wn-rf,#wn-rg,#wn-tadd,#wn-wf');if(!t)return;
+document.addEventListener('click',function(e){if(A.view!=='warn')return;var t=e.target.closest('[data-wnntp],[data-wntab],[data-wnst],[data-wnopen],[data-wnmk],[data-wntg],[data-wnted],#wn-new,#wn-rf,#wn-rg,#wn-tadd,#wn-wf');if(!t)return;
+  if(t.dataset.wnntp){var k=t.dataset.wnntp,all=[].map.call(document.querySelectorAll('[data-wnntp]'),function(b){return b.dataset.wnntp}),cur=wnNtpGet()||all.slice(),i=cur.indexOf(k);if(i>=0)cur.splice(i,1);else cur.push(k);wnNtpSet(all.every(function(x){return cur.indexOf(x)>=0})?null:cur);wnNearDraw();return}
   if(t.dataset.wntab){WN.tab=t.dataset.wntab;wnDraw();if(WN.tab==='near'&&!WN.near)wnNearLoad();return}
   if(t.dataset.wnst){WN.st=t.dataset.wnst;wnDraw();return}
   if(t.dataset.wnopen){e.stopPropagation();wnView(t.dataset.wnopen);return}
