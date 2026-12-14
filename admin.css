@@ -2987,3 +2987,6 @@ b.bad{color:#DC2626}
 .wfe-at-t{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.wfe-at-ti{display:inline-flex;gap:4px;align-items:center}.wfe-at-ti input{width:110px}
 .wfe-at-h{font-size:12px;line-height:1.5}
 .wfe-at-n input{width:96px!important;flex:0 0 auto}.wfe-at-c{min-width:0;flex:1 1 0;padding:0 4px}.wfe-at-d{flex-wrap:nowrap}.wfe-at-ti input{width:112px!important}
+/* 14 ธ.ค. 2569: ของฉัน เต็มแถว (ตัดกำลังคนวันนี้ตามแผนก) · โควตาการลาเรียงเป็นคอลัมน์ ไม่ยืดยาวเต็มจอ */
+.mine #db-quota{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));column-gap:28px}
+.mine #db-quota>.faint,.mine #db-quota>span{grid-column:1/-1}
