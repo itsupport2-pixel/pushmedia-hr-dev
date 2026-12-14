@@ -12,13 +12,21 @@ function homeStart(){loadPub();const k=LS.get("home");
   homeTry(k,true)}
 /* ลองเข้าด้วยกุญแจเครื่อง · รออนุญาต = แสดงหน้ารอ แล้วลองซ้ำทุก 3 วินาที */
 let homePoll=0;
-function homeTry(k,first){call("homeLogin",k.d,k.s).then(r=>{clearTimeout(homePoll);S.relog=0;setTok(r.token);if(!first)toast("อนุญาตแล้ว · เข้าระบบ");boot()}).catch(e=>{const m=String(e&&e.message||"");
+function homeTry(k,first){call("homeLogin",k.d,k.s).then(r=>{clearTimeout(homePoll);S.relog=0;setTok(r.token);if(!first&&$("#hwv"))toast("อนุญาตแล้ว · เข้าระบบ");boot()}).catch(e=>{const m=String(e&&e.message||"");
   if(/HOME_WAIT/.test(m)){homeWaitView(k);clearTimeout(homePoll);homePoll=setTimeout(()=>homeTry(k,false),3000);return}
   clearTimeout(homePoll);
   if(/HOME_OFF/.test(m)){homeOffView();return}
   if(/HOME_EXPIRED/.test(m)){LS.del("home");homeReqView("คำขอหมดอายุ (ไม่ได้กดอนุญาตใน 10 นาที) · ขอใหม่อีกครั้ง");return}
   if(/HOME_REVOKED|HOME_DENIED/.test(m)){LS.del("home");homeReqView("เครื่องนี้ไม่ได้รับอนุญาต หรือถูกยกเลิกแล้ว · ขอใหม่อีกครั้ง");return}
-  if(first)homeReqView(m);else{clearTimeout(homePoll);homePoll=setTimeout(()=>homeTry(k,false),5000)}})}
+  /* 14 ธ.ค. 2569 ผู้ใช้: เปิดจากหน้าจอโฮมแล้วเด้งไปหน้ากรอกรหัสพนักงาน + เบอร์ใหม่ · เดิมเน็ตสะดุด/ระบบตอบช้าตอนเปิดครั้งแรก = แสดงหน้ากรอกข้อมูล (ทั้งที่กุญแจเครื่องยังใช้ได้)
+   * → กุญแจยังอยู่ แสดงหน้า "กำลังเชื่อมต่อ" แล้วลองใหม่เองทุก 5 วินาที · ข้อมูลไม่ถูกต้องจริง (HOME_REVOKED / HOME_DENIED / HOME_EXPIRED) เท่านั้นที่กลับไปหน้ากรอกข้อมูล */
+  if(first||$("#hrv"))homeRetryView(k,m);clearTimeout(homePoll);homePoll=setTimeout(()=>homeTry(k,false),5000)})}
+function homeRetryView(k,m){$("#tabbar").hidden=true;if($("#hrv")){const c=$("#hrv-n");if(c)c.textContent=String(+c.textContent+1);return}
+  $("#views").innerHTML=`<div class="view white" id="hrv">${band("Push Media Center")}<div class="pad"><div class="fcard" style="gap:12px;align-items:center;text-align:center">
+   <span class="spin" style="width:34px;height:34px;border-color:#E5E5E5;border-top-color:#111"></span><b style="font-size:17px">กำลังเชื่อมต่อระบบ…</b>
+   <span class="cap">อินเทอร์เน็ตไม่เสถียรหรือระบบตอบช้า · เครื่องนี้ยังเข้าระบบได้ ไม่ต้องกรอกข้อมูลใหม่ · ระบบลองใหม่ให้เองทุก 5 วินาที (ครั้งที่ <span id="hrv-n">1</span>)</span>
+   <button type="button" class="btn pri" id="hrv-go" style="width:100%">ลองอีกครั้งตอนนี้</button></div></div></div>`;
+  $("#hrv-go").onclick=()=>{clearTimeout(homePoll);homeTry(k,false)}}
 function homeOffView(){$("#tabbar").hidden=true;$("#views").innerHTML=`<div class="view white">${band("Push Media Center")}<div class="pad"><div class="fcard" style="gap:10px;text-align:center;align-items:center">${ic("alert")}<b style="font-size:17px">ปิดการใช้งานบนหน้าจอโฮมอยู่</b><span class="cap">HR ปิดการเข้าระบบจากไอคอนบนหน้าจอโฮมไว้ · กรุณาใช้แอปพนักงานใน LINE OA ของบริษัท</span>${location.hostname==="pct.push.co.th"?'<a class="btn pri" href="https://liff.line.me/2012235420-HusTQ3rY">เปิดในแอป LINE</a>':""}</div></div></div>`}
 /* ขั้นที่ 1: รหัสพนักงาน + เบอร์ 4 ตัวท้าย → ระบบส่งการ์ดขออนุญาตเข้า LINE */
 function homeReqView(msg){$("#tabbar").hidden=true;clearTimeout(homePoll);
