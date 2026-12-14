@@ -9,12 +9,17 @@ function appsInit(){var w=$('#tb-apps-w');if(!w||!A.tok)return;
   if(APPS.list==null){try{var c=JSON.parse(localStorage.getItem(appsKey())||'null');if(c&&Array.isArray(c.l)){APPS.list=c.l;APPS.manage=!!c.m}}catch(e){}}
   /* 14 ธ.ค. 2569: ปุ่มกลับมาขึ้นทีหลัง = รายการที่จำไว้มีรูปไอคอน (≤ 40 KB/ระบบ) บันทึกไม่ลงเมื่อพื้นที่เบราว์เซอร์ใกล้เต็ม → จำจำนวนแยกเป็นก้อนเล็ก วาดปุ่ม + ตัวเลขได้ทันทีเสมอ */
   if(APPS.list==null&&APPS.cnt==null){try{var k=JSON.parse(localStorage.getItem(appsKey()+'_n')||'null');if(k&&typeof k.n==='number'){APPS.cnt=k.n;APPS.manage=!!k.m}}catch(e){}}
+  /* 14 ธ.ค. 2569 (2): ระบบจริงยังขึ้นทีหลัง = พื้นที่ localStorage เต็มจนก้อนเล็กก็บันทึกไม่ลง → สำรองจำนวนไว้ในคุกกี้ (คนละพื้นที่กับ localStorage) */
+  if(APPS.list==null&&APPS.cnt==null){var ck=appsCk();if(ck){APPS.cnt=ck.n;APPS.manage=ck.m}}
   if(APPS.list!=null||APPS.cnt!=null)appsBtn();
   if(Date.now()-(APPS.at||0)<60000)return;APPS.at=Date.now();
   aCall('appsMine').then(function(r){APPS.list=r.apps||[];APPS.cnt=APPS.list.length;APPS.manage=!!r.manage;appsKeep();appsBtn();
     var p=$('.apx');if(p&&p.dataset.wait){p.remove();appsPop({stopPropagation:function(){}})}}).catch(function(){APPS.at=0})}
+function appsCk(n,m){var id=String((A.d&&A.d.me&&A.d.me.id)||'').replace(/[^\w-]/g,'');if(!id)return null;
+  if(n==null){var r=new RegExp('(?:^|; )apxn=([\\w-]+)\\.(\\d+)\\.([01])').exec(document.cookie||'');return r&&r[1]===id?{n:+r[2],m:r[3]==='1'}:null}
+  try{document.cookie='apxn='+id+'.'+n+'.'+(m?1:0)+'; path=/; max-age=31536000; samesite=lax'+(location.protocol==='https:'?'; secure':'')}catch(e){}return null}
 function appsKeep(){var k=appsKey(),set=function(n,v){try{localStorage.setItem(n,v);return true}catch(e){return false}};
-  set(k+'_n',JSON.stringify({n:APPS.list.length,m:APPS.manage}));
+  set(k+'_n',JSON.stringify({n:APPS.list.length,m:APPS.manage}));appsCk(APPS.list.length,APPS.manage);
   if(!set(k,JSON.stringify({l:APPS.list,m:APPS.manage})))set(k,JSON.stringify({l:APPS.list.map(function(a){var o=Object.assign({},a);o.icon='';return o}),m:APPS.manage}))}   /* ไม่ลง = เก็บแบบไม่มีรูป (ปุ่มสลับใช้สีพื้นจนกว่าจะถามเซิร์ฟเวอร์) */
 function appsBtn(){var w=$('#tb-apps-w');if(!w)return;var L=APPS.list||{length:APPS.cnt||0};if(!L.length&&!APPS.manage){if(w.innerHTML)w.innerHTML='';return}
   if(!$('#tb-apps',w)){w.innerHTML='<button class="ib" id="tb-apps" aria-label="สลับระบบ" title="สลับระบบ" aria-haspopup="menu">'+APPS_IC+'</button>'}$('#tb-apps').onclick=appsPop;
