@@ -36,7 +36,8 @@ const bxChip=s=>{const x=BX_ST[s]||[s,"c-grey"];return `<span class="chip ${x[1]
   ".bx-ta{width:100%;min-height:88px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;resize:vertical}"+
   ".bx-dl{display:flex;flex-direction:column}.bx-dl summary{display:flex;align-items:center;gap:8px;padding:9px 0;font-weight:600;font-size:14px;list-style:none;cursor:pointer}.bx-dl summary::-webkit-details-marker{display:none}.bx-dl summary span{flex:1}"+
   ".bx-mt{width:100%;border-collapse:collapse;font-size:13px}.bx-mt td,.bx-mt th{padding:7px 4px;text-align:right;border-top:1px solid #F1F4F8}.bx-mt th{font-weight:600;color:var(--text-2);font-size:12px}.bx-mt td:first-child,.bx-mt th:first-child{text-align:left}.bx-mt .z{color:#C9CED6}"+
-  ".bx-dchips{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:8px}";document.head.appendChild(st)})();
+  ".bx-dchips{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:8px}"+
+  ".bx-ls{display:flex;flex-direction:column;padding-bottom:6px}.bx-li{padding:10px 0;border-top:1px solid var(--line,#EEE)}.bx-li:first-child{border-top:0}.bx-li>div{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.bx-li b{font-size:14px;font-weight:600}.bx-li>div .cap{flex:none}.bx-li p{margin:4px 0 0;font-size:13px;color:var(--text-2,#555);overflow-wrap:anywhere}";document.head.appendChild(st)})();
 /* ---------- โหลดข้อมูล ---------- */
 function bxMineLoad(force){if(S.bx.mp&&!force)return S.bx.mp;S.bx.mp=api("bonusMine").then(r=>{S.bx.mine=r;return r}).catch(e=>{S.bx.mp=null;throw e});return S.bx.mp}
 const bxRid=()=>{const m=S.bx.mine;if(!m||!m.rounds.length)return "";const r=m.rounds.find(x=>x.todo||x.decide)||m.rounds[0];return r.id};
@@ -81,13 +82,20 @@ function bxWorkHtml(w){if(!w)return `<div class="skel" style="height:160px;borde
   /* 9 ธ.ค. 2569 ผู้ใช้: เหลือ 5 ช่อง วันทำงาน นอกพื้นที่ ขาด ลา ขอแก้เวลา · ตัดสาย ขาดวันเสาร์ */
   const t=(l,v,u,warn)=>`<div class="bx-tile"><small>${l}</small><b class="${warn&&v?"w":""}">${v}</b><i>${u}</i></div>`;
   /* 9 ธ.ค. 2569 ผู้ใช้: ปรับกล่องใหม่ (เดิม 3 คอลัมน์ เหลือช่องว่าง) · แบบเดียวกับใบสรุป G1: วันทำงานแถบน้ำเงินเต็มแถว + 4 ช่อง 2×2 */
-  let h=`<div class="bx-wk1"><small>วันทำงาน</small><span><b>${w.work}</b><i>วัน</i></span></div><div class="bx-tiles">${t("นอกพื้นที่",w.off,"วัน",1)}${t("ขาดงาน",w.abs,"วัน",1)}${t("ลา",w.lv,"วัน")}${t("แก้ไขเวลา",w.ta,"วัน")}</div>`;
+  /* 15 ธ.ค. 2569 ผู้ใช้: ตัดนอกพื้นที่ + แก้ไขเวลา · เพิ่มการลา (ประเภท เหตุผล) + การอบรมด้านล่าง */
+  let h=`<div class="bx-wk1"><small>วันทำงาน</small><span><b>${w.work}</b><i>วัน</i></span></div><div class="bx-tiles">${t("ขาดงาน",w.abs,"วัน",1)}${t("ลา",w.lv,"วัน")}</div>`;
   if(w.types.length)h+=`<div class="cap">${w.types.map(x=>esc(x.name)+" "+x.days).join(" · ")}</div>`;
   const z=v=>v?`<b>${v}</b>`:`<span class="z">–</span>`;
-  h+=`<details class="bx-dl"><summary><span>ตารางรายเดือน</span>${ic("chevD","width:18px;height:18px")}</summary><table class="bx-mt"><tr><th>เดือน</th><th>ทำงาน</th><th>นอกพื้นที่</th><th>ขาด</th><th>ลา</th><th>แก้เวลา</th></tr>${w.monthly.map(x=>`<tr><td>${BX_MO[+x.ym.slice(5,7)-1]}</td><td>${z(x.work)}</td><td>${z(x.off)}</td><td>${z(x.abs)}</td><td>${z(x.lv)}</td><td>${z(x.ta)}</td></tr>`).join("")}</table></details>`;
+  h+=`<details class="bx-dl"><summary><span>ตารางรายเดือน</span>${ic("chevD","width:18px;height:18px")}</summary><table class="bx-mt"><tr><th>เดือน</th><th>ทำงาน</th><th>ขาด</th><th>ลา</th></tr>${w.monthly.map(x=>`<tr><td>${BX_MO[+x.ym.slice(5,7)-1]}</td><td>${z(x.work)}</td><td>${z(x.abs)}</td><td>${z(x.lv)}</td></tr>`).join("")}</table></details>`;
   const dl=(t,L)=>L.length?`<details class="bx-dl"><summary><span>${t}</span><span class="chip c-grey mini" style="flex:none">${L.length}</span>${ic("chevD","width:18px;height:18px")}</summary><div class="bx-dchips">${L.join("")}</div></details>`:"";
   const ch=s=>`<span class="chip c-grey mini">${s}</span>`;
-  h+=dl("วันที่ขาดงาน",w.absDays.map(d=>ch(bxDt(d))))+dl("วันที่ลงเวลานอกพื้นที่",(w.offDays||[]).map(d=>ch(bxDt(d))))+dl("วันที่แก้ไขเวลา",w.taDays.map(x=>ch(bxDt(x[0])+(x[1]?" · "+esc(x[1]):""))));
+  const dn=v=>(Math.round(v*10)/10)+" วัน";
+  const row=(a,b,c)=>`<div class="bx-li"><div><b>${a}</b><span class="cap">${b}</span></div>${c?`<p>${c}</p>`:""}</div>`;
+  const lst=(t,L,n)=>`<details class="bx-dl"><summary><span>${t}</span><span class="chip c-grey mini" style="flex:none">${n}</span>${ic("chevD","width:18px;height:18px")}</summary><div class="bx-ls">${L.length?L.join(""):`<div class="cap" style="padding:6px 0">ไม่มีในช่วงนี้</div>`}</div></details>`;
+  const LV=w.leaves||[],TR=w.training||[];
+  h+=dl("วันที่ขาดงาน",w.absDays.map(d=>ch(bxDt(d))))
+    +lst("การลา",LV.map(x=>row(esc(x.type)+" · "+dn(x.days),bxDt(x.from)+(x.to!==x.from?" – "+bxDt(x.to):""),x.reason?"เหตุผล: "+esc(x.reason):`<span class="cap">ไม่ได้ระบุเหตุผล</span>`)),LV.length)
+    +lst("การอบรม"+(w.trainHours?" · "+w.trainHours+" ชม.":""),TR.map(x=>row(esc(x.course),[bxDt(x.date_from)+(x.date_to&&x.date_to!==x.date_from?" – "+bxDt(x.date_to):""),x.hours?x.hours+" ชม.":""].filter(Boolean).join(" · "),x.provider?esc(x.provider):"")),TR.length);
   return h}
 function bxHead(m){return `<div class="bx-card" style="align-items:center;text-align:center;padding:18px 16px">${bxAv(m.e,64)}<b style="font-size:19px">${esc(bxNm(m.e))}</b><span class="cap">${esc([m.e.emp_code,m.e.nickname,m.e.position,(m.e.dept||"")+(m.e.team?" / "+m.e.team:"")].filter(Boolean).join(" · "))}</span><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${bxChip(m.status)}${m.ppd?`<span class="chip c-grey mini">ผ่านทดลองงาน ${bxDt(m.ppd)}</span>`:""}</span></div>`}
 V.bxp=id=>{const m=bxM(id);if(!m)return bxLoadV("ประเมินโบนัส");const f=bxForm(m),x=bxDraft(m),k=Math.min(4,Math.floor(x.s.findIndex(v=>!v)/5)),can=m.can.score;
