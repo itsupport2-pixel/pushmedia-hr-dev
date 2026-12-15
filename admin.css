@@ -2997,3 +2997,17 @@ b.bad{color:#DC2626}
 .mine #db-quota{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));column-gap:28px}
 .mine #db-quota>.faint,.mine #db-quota>span{grid-column:1/-1}
 /* 14 ธ.ค. 2569: ป้ายบริษัทในรายการเลือกพนักงาน เดิมชื่อ og2-co ชนกับกล่องบริษัทในแผนผัง (กล่องดำทับชื่อ) → og2-pco */
+
+/* ทรัพย์สิน: รูปเพิ่มเติม + ดูรูปเต็มจอ (15 ธ.ค. 2569) */
+.ast-big[data-astg] img{cursor:zoom-in}
+.ast-th{display:flex;gap:8px;margin:-2px 0 12px}.ast-pic.t{width:72px;height:72px;cursor:zoom-in;border-radius:10px}
+.ast-lb{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.86);display:grid;place-items:center;padding:48px}
+.ast-lb img{max-width:100%;max-height:calc(100vh - 96px);object-fit:contain;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.ast-lbx{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;display:grid;place-items:center}.ast-lbx svg{width:20px;height:20px}
+.ast-lbn{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:26px;line-height:1;cursor:pointer}.ast-lbn.p{left:16px}.ast-lbn.n{right:16px}
+.ast-lbc{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);color:#fff;font-size:13px;background:rgba(0,0,0,.4);padding:4px 12px;border-radius:999px}
+.ast-xf{margin-top:10px}.ast-xl{display:block;font-size:13px;margin-bottom:6px}
+.ast-xg{display:flex;gap:8px;flex-wrap:wrap}
+.ast-xt{position:relative;width:84px;height:84px;border-radius:10px;overflow:hidden;background:#F3F4F6;display:grid;place-items:center}.ast-xt img{width:100%;height:100%;object-fit:cover}
+.ast-xx{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:15px;line-height:1;cursor:pointer}
+.ast-xa{width:84px;height:84px;border-radius:10px;border:1.5px dashed #C9CDD3;background:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;color:#6B7280}.ast-xa b{font-size:22px;font-weight:400;line-height:1}.ast-xa small{font-size:11.5px}
