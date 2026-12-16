@@ -3025,3 +3025,5 @@ b.bad{color:#DC2626}
 .apf-pc{display:flex;flex-direction:column;gap:4px}
 .apf-pe{display:flex;align-items:center;gap:10px;padding:6px 8px;border:1px solid var(--line);border-radius:10px}
 .apf-dl[hidden],.apf-pp[hidden],.apf-pr[hidden]{display:none}
+/* การ์ดรายชื่อย่อ (ขอบเขตโครงสร้างองค์กร · 16 ธ.ค. 2569) กดไม่ได้ */
+.og5-c.op{cursor:default}.og5-c.op:hover{background:none;box-shadow:none;transform:none;border-color:transparent}
