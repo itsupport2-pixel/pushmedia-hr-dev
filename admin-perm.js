@@ -6,7 +6,7 @@
  * แท็บ ตามเมนู: รายชื่อพิเศษ 8 รายการ · บันทึกด้วยฟังก์ชันเดิมของแต่ละเมนู (เซิร์ฟเวอร์ตรวจสิทธิ์เดิม)
  * คลาสใหม่ขึ้นต้น prm- · ฟังก์ชันขึ้นต้น prm */
 var PRM_R=[['employee','พนักงาน','ข้อมูลตัวเอง','#64748B'],['lead','หัวหน้าทีม','คนในทีม','#0EA5E9'],['manager','หัวหน้าแผนก','ทุกทีมในแผนก','#6366F1'],['exec','ผู้บริหาร','ทั้งบริษัท · ปรับได้','#A855F7'],['hr','HR','ทั้งบริษัท · ปรับได้','#EC4899'],['admin','ผู้ดูแลระบบ','ทั้งบริษัท','#141414']];
-var PRM_OPT={emp:['self','team','dept','all'],att:['none','self','team','dept','all'],leave:['none','self','team','dept','all'],approve:['none','team','dept','all'],edit:['none','self','team','dept','all'],sched:['none','team','dept','all'],asset:['none','self','team','dept','all']};
+var PRM_OPT={org:['team','dept','all'],emp:['self','team','dept','all'],att:['none','self','team','dept','all'],leave:['none','self','team','dept','all'],approve:['none','team','dept','all'],edit:['none','self','team','dept','all'],sched:['none','team','dept','all'],asset:['none','self','team','dept','all']};
 var PRM_SC={none:'—',self:'ตัวเอง',team:'ทีม',dept:'แผนก',all:'ทั้งหมด'};
 var PRM_DEF={employee:'self',lead:'team',manager:'dept',exec:'all'};
 /* รายชื่อพิเศษ · who = ได้เสมอโดยไม่ต้องอยู่ในรายชื่อ · ed = ใครแก้ได้ (เซิร์ฟเวอร์ตรวจซ้ำ) · by = เก็บเป็นรหัสพนักงาน (c) หรือรหัสภายใน (i) */
@@ -50,7 +50,7 @@ var PRM_ROWS=[['ภาพรวม'],
   {n:'ทดสอบประเมินแทน',ic:'gift',sub:1,d:'ให้คะแนน/อนุมัติแทนได้ทุกคน · บันทึก Audit Log · ต้องเห็นเมนูด้วย',v:'p:bonus.t p:bonus.t p:bonus.t p:bonus.t p:bonus.t L',e:'- - - - - -'},
   {n:'เงินเดือน',ic:'wallet',d:'งวดเงินเดือน สลิป PEAK · หรือตามรายชื่อ',v:'p:pay.v p:pay.v p:pay.v p:pay.v p:pay.v L',e:'- - - - - -'},
   ['องค์กรและระบบ'],
-  {n:'โครงสร้างองค์กร',ic:'org',d:'แผนก ทีม ตำแหน่ง ลำดับอนุมัติ',v:'p:org.v p:org.v p:org.v p:org.v p:org.v L',e:'p:org.e p:org.e p:org.e p:org.e p:org.e L'},
+  {n:'โครงสร้างองค์กร',ic:'org',d:'แผนก ทีม ตำแหน่ง ลำดับอนุมัติ',v:'p:org.v p:org.v p:org.v p:org.v p:org.v L',e:'p:org.e p:org.e p:org.e p:org.e p:org.e L',sc:'org'},
   {n:'รายงาน',ic:'rep',d:'เห็น = เมนูรายงาน + แท็บ Top 10 / สรุปรายเดือน / การลารายสัปดาห์ (อยู่ในเมนูการลา) · แก้ = สรุปประจำเดือน เตรียม ส่ง ตั้งค่า',v:'p:rep.v p:rep.v p:rep.v p:rep.v p:rep.v L',e:'p:msum.e p:msum.e p:msum.e p:msum.e p:msum.e L'},
   {n:'แผนที่การลงเวลา',ic:'rep',d:'เห็นทั้งบริษัท · หรือตามรายชื่อ',v:'p:map.v p:map.v p:map.v p:map.v p:map.v L',e:'- - - - - -'},
   {n:'ส่งประกาศ',ic:'mega',d:'ส่ง LINE ถึงพนักงานและกลุ่ม · หรือตามรายชื่อ',v:'p:lm.v p:lm.v p:lm.v p:lm.v p:lm.v L',e:'- - - - - -'},
@@ -199,17 +199,18 @@ function prmUDraw(x){var el=$('#prm-ub');if(!el)return;A.prmU={x:x,ch:{}};var e=
  * แถว = PRM_ROWS ช่องของบทบาทพนักงาน · p:key = สิทธิ์ · m:area = ขอบเขต · L = ได้เสมอ · - = ไม่มีข้อนี้
  * X = {perm:{k:{role,pos,own,lock}}, scope:{a:{role,pos,own,lock}}} · Q = ค่าที่แก้ยังไม่บันทึก {perm:{}, scope:{}} (null = ไม่ตั้ง ใช้ชั้นก่อนหน้า) */
 var PRM_MN={none:'ไม่เห็น',view:'ดูได้',edit:'แก้ไขได้'};
-function prmUrows(){return PRM_ROWS.map(function(x){return Array.isArray(x)?x:{x:x,v:x.v.split(' ')[0],e:x.e.split(' ')[0]}})}
+/* sc = ขอบเขตเสริมของแถว (16 ธ.ค. 2569 · โครงสร้างองค์กร ทั้งหมด/แผนก/ทีม · Access.js ACCESS_XAREAS) · ไม่มีในตารางบทบาท */
+function prmUrows(){return PRM_ROWS.map(function(x){return Array.isArray(x)?x:{x:x,v:x.v.split(' ')[0],e:x.e.split(' ')[0],sc:x.sc||''}})}
 function prmLv(T,k,id,upto){var P=T.X[k][id];if(!P)return k==='perm'?false:'none';if(k==='perm'&&P.lock)return true;
   var has=T.Q[k]&&Object.prototype.hasOwnProperty.call(T.Q[k],id),q=has?T.Q[k][id]:undefined,nn=function(v){return v!==null&&v!==undefined};
   var pos=T.ly==='pos'?(has?q:P.pos):P.pos,own=T.ly==='own'?(has?q:P.own):null;
   if(upto==='role')return P.role;if(upto==='pos')return nn(pos)?pos:P.role;return nn(own)?own:nn(pos)?pos:P.role}
 function prmSOn(T,s,upto){if(s==='L')return true;if(s==='-')return false;var id=s.slice(2);return s.indexOf('p:')===0?!!prmLv(T,'perm',id,upto):prmLv(T,'scope',id,upto)!=='none'}
 function prmMode(T,r,upto){return prmSOn(T,r.e,upto)?'edit':prmSOn(T,r.v,upto)?'view':'none'}
-function prmRSc(T,r,upto){var m=prmMode(T,r,upto),a='';if(m==='none')return '';if(m==='edit'&&r.e.indexOf('m:')===0)a=r.e.slice(2);else if(r.v.indexOf('m:')===0)a=r.v.slice(2);else if(r.e.indexOf('m:')===0)a=r.e.slice(2);return a?prmLv(T,'scope',a,upto):''}
-function prmIds(r){var o=[];[r.v,r.e].forEach(function(s){if(s.indexOf('p:')===0)o.push(['perm',s.slice(2)]);else if(s.indexOf('m:')===0)o.push(['scope',s.slice(2)])});return o}
+function prmRSc(T,r,upto){var m=prmMode(T,r,upto),a='';if(m==='none')return '';if(m==='edit'&&r.e.indexOf('m:')===0)a=r.e.slice(2);else if(r.v.indexOf('m:')===0)a=r.v.slice(2);else if(r.e.indexOf('m:')===0)a=r.e.slice(2);if(!a&&r.sc&&T.X.scope[r.sc])a=r.sc;return a?prmLv(T,'scope',a,upto):''}
+function prmIds(r,ve){var o=[];[r.v,r.e].forEach(function(s){if(s.indexOf('p:')===0)o.push(['perm',s.slice(2)]);else if(s.indexOf('m:')===0)o.push(['scope',s.slice(2)])});if(r.sc&&!ve&&A.prmT&&A.prmT.X.scope[r.sc])o.push(['scope',r.sc]);return o}
 function prmIsSet(T,r){return prmIds(r).some(function(t){var P=T.X[t[0]][t[1]];if(!P)return false;var q=T.Q[t[0]]&&Object.prototype.hasOwnProperty.call(T.Q[t[0]],t[1])?T.Q[t[0]][t[1]]:(T.ly==='pos'?P.pos:P.own);return q!==null&&q!==undefined})}
-function prmIsLk(T,r){var ids=prmIds(r);return !ids.length||ids.some(function(t){var P=T.X[t[0]][t[1]];return !P||P.lock})}
+function prmIsLk(T,r){var ids=prmIds(r,1);return !ids.length||ids.some(function(t){var P=T.X[t[0]][t[1]];return !P||P.lock})}
 function prmOpts(r){var o=['inh'];if(r.v!=='L'&&r.v!=='m:emp')o.push('none');if(r.v!=='-')o.push('view');if(r.e!=='-')o.push('edit');return o}
 function prmFit(a,s){var o=PRM_OPT[a]||['self','team','dept','all'],ord=['self','team','dept','all'],i=Math.max(ord.indexOf(s),0);if(o.indexOf(s)>=0&&s!=='none')return s;for(var j=i;j<ord.length;j++)if(o.indexOf(ord[j])>=0)return ord[j];return 'all'}
 function prmSetMode(T,r,m){var ids=prmIds(r);if(m==='inh'){ids.forEach(function(t){T.Q[t[0]][t[1]]=null});return}
@@ -226,7 +227,7 @@ function prmUT(el){var T=A.prmT;if(!el||!T)return;var rows=prmUrows(),own=T.ly==
     var x=r.x,set=prmIsSet(T,r),lk=prmIsLk(T,r),m=set?prmMode(T,r,'all'):'inh',em=prmMode(T,r,'all'),es=prmRSc(T,r,'all'),areas=prmIds(r).filter(function(t){return t[0]==='scope'});
     var chg=prmIds(r).some(function(t){return Object.prototype.hasOwnProperty.call(ch[t[0]],t[1])});
     var seg=lk?'<span class="faint">ปรับไม่ได้</span>':'<span class="prm-seg3 prm-seg4" data-pum="'+i+'">'+prmOpts(r).map(function(o){return '<button data-v="'+o+'" class="'+(o===m?'on m-'+o:'')+'">'+(o==='inh'?inhL:PRM_MN[o])+'</button>'}).join('')+'</span>';
-    var sc=!areas.length||em==='none'||!es?'<span class="faint">—</span>':lk?esc(PRM_SC[es]):'<select class="prm-sc2'+(set?' own':'')+'" data-pus="'+i+'" aria-label="ขอบเขต">'+(PRM_OPT[areas[0][1]]||[]).filter(function(o){return o!=='none'}).map(function(o){return '<option value="'+o+'"'+(o===es?' selected':'')+'>'+PRM_SC[o]+'</option>'}).join('')+'</select>';
+    var sc=!areas.length||em==='none'||!es?'<span class="faint">—</span>':lk||areas.some(function(t){return (T.X.scope[t[1]]||{}).lock})?esc(PRM_SC[es]):'<select class="prm-sc2'+(set?' own':'')+'" data-pus="'+i+'" aria-label="ขอบเขต">'+(PRM_OPT[areas[0][1]]||[]).filter(function(o){return o!=='none'}).map(function(o){return '<option value="'+o+'"'+(o===es?' selected':'')+'>'+PRM_SC[o]+'</option>'}).join('')+'</select>';
     return '<tr class="'+(chg?'prm-chg':set?'prm-own':'')+(x.sub?' prm-subr':'')+'"><td><span class="prm-m"><span class="prm-ic">'+ic(x.ic)+'</span><span><b>'+esc(x.n)+(set?' <em class="prm-set">ตั้งเอง</em>':'')+'</b>'+(x.d?'<small>'+esc(x.d)+'</small>':'')+'</span></span></td>'+
       (own?'<td>'+prmMini(T,r,'role')+'</td><td>'+(T.usePos?prmMini(T,r,'pos'):'<span class="faint">—</span>')+'</td>':'')+'<td>'+seg+'</td><td>'+sc+'</td><td>'+prmEf(em,es)+'</td></tr>'}).join('');
   el.innerHTML='<div class="prm-tw"><table class="prm-ut prm-u2">'+head+'<tbody>'+body+'</tbody></table></div>'+

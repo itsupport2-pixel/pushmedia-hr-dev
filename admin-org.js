@@ -158,15 +158,17 @@ function ogCoNote(){var n=coCur()?ogAct('departments').filter(ogCoOut).length:0;
 function ogNm(e){return e?esc(e.first_name+' '+(e.last_name||''))+(e.nickname?' <span class="faint">('+esc(e.nickname)+')</span>':''):''}
 /* 14 ธ.ค. 2569 ผู้ใช้: ตั้งหัวหน้าทีม/แผนก Push Codex ไม่ได้ · A.d.employees มีเฉพาะบริษัทที่เลือกอยู่ แต่แผนกใช้ร่วมกันทุกบริษัท
  * → หาคนจาก apvPool (ทุกบริษัท · HR ที่ดูทุกบริษัทได้) ด้วย เฉพาะตอนไม่พบในรายชื่อบริษัทที่เลือก */
-function ogPool(){var by={},out=[];A.d.employees.forEach(function(e){by[e.id]=e;out.push(e)});(A.d.apvPool||[]).forEach(function(p){if(!by[p.id]){by[p.id]=p;out.push(p)}});return out}
-function ogEmp(id){if(!id)return null;return A.d.employees.filter(function(e){return e.id===id})[0]||(A.d.apvPool||[]).filter(function(e){return e.id===id})[0]||null}
-function ogDeptEmps(d){return A.d.employees.filter(function(e){return ogLive(e)&&e.department_id===d})}
+/* 16 ธ.ค. 2569 ผู้ใช้: โครงสร้างองค์กรเลือกดูได้ ทั้งหมด / แผนก / ทีม · รายชื่อย่อจากเซิร์ฟเวอร์ (orgPool · ขอบเขต org) รวมกับรายชื่อพนักงานที่เห็นอยู่ · ใช้แสดงในหน้านี้เท่านั้น */
+function ogE(){var P=A.d.orgPool||[];if(!P.length)return A.d.employees;var by={};A.d.employees.forEach(function(e){by[e.id]=1});return A.d.employees.concat(P.filter(function(p){return !by[p.id]}))}
+function ogPool(){var by={},out=[];ogE().forEach(function(e){by[e.id]=e;out.push(e)});(A.d.apvPool||[]).forEach(function(p){if(!by[p.id]){by[p.id]=p;out.push(p)}});return out}
+function ogEmp(id){if(!id)return null;return ogE().filter(function(e){return e.id===id})[0]||(A.d.apvPool||[]).filter(function(e){return e.id===id})[0]||null}
+function ogDeptEmps(d){return ogE().filter(function(e){return ogLive(e)&&e.department_id===d})}
 function ogHeads(d){return ogDeptEmps(d).filter(function(e){return e.role==='manager'})}
 function ogIsPm(e){return String(org('positions',e.position_id)||'').trim().toLowerCase()==='project manager'}
-function ogPms(t){return A.d.employees.filter(function(x){return ogLive(x)&&x.team_id===t.id&&ogIsPm(x)})}
+function ogPms(t){return ogE().filter(function(x){return ogLive(x)&&x.team_id===t.id&&ogIsPm(x)})}
 function ogLead(t){var pm=ogPms(t);if(pm.length)return pm[0];var e=ogEmp(t.lead_employee_id);if(e&&ogLive(e))return e;   /* 14 พ.ย. 2569: Project Manager = หัวหน้าทีม · ทีมไม่มี PM ใช้หัวหน้าทีมเดิม */
-  return A.d.employees.filter(function(x){return ogLive(x)&&x.team_id===t.id&&x.role==='lead'})[0]||null}
-function ogMembers(t){return A.d.employees.filter(function(e){return ogLive(e)&&e.team_id===t})}
+  return ogE().filter(function(x){return ogLive(x)&&x.team_id===t.id&&x.role==='lead'})[0]||null}
+function ogMembers(t){return ogE().filter(function(e){return ogLive(e)&&e.team_id===t})}
 function ogFlow(d){return (A.d.flowDept||{})[d]||A.d.flowDefault||'lead'}
 function ogPersonFlow(e){if(e.approver2_id==='none')return 'ขั้นเดียว (ไม่มีขั้นที่ 2)';if(e.approver2_id&&e.approver2_id!=='dept'){var a=ogEmp(e.approver2_id);return 'ขั้นที่ 2: '+(a?esc(a.first_name+' '+(a.last_name||'')):'(ผู้อนุมัติลาออกแล้ว)')}return e.approval_flow?OGF[e.approval_flow]||e.approval_flow:''}
 function ogHrTxt(){var h=A.d.leaveHr||{role:'ack',over:3};return 'HR '+(h.role==='approve'?'อนุมัติ':'รับทราบ')+' เมื่อลาเกิน '+h.over+' วัน'}
@@ -377,7 +379,7 @@ function ogList(){var D=ogDepts(),q=(A.oq||'').trim().toLowerCase(),only=A.omiss
 function vOrg(){if(!A.otab||['departments','teams','tree','check'].indexOf(A.otab)>=0)A.otab='list';if(!A.oopen){A.oopen={};var f=ogAct('departments')[0];if(f)A.oopen[f.id]=1}var t=A.otab;
   var TB=[['list','แผนกและทีม'],['chart','แผนผังองค์กร'],['appr','ลำดับการอนุมัติ'],['positions','ตำแหน่งทั้งหมด'],['gps_sites','จุดลงเวลา']];
   var body=t==='list'?ogList():t==='chart'?ogDir():t==='appr'?ogAppr():t==='off'?ogOff():orgTableHtml(t);
-  return '<div class="ph"><div><h1>โครงสร้างองค์กร</h1><div class="sub">'+ogDepts().length+' แผนก · '+ogAct('teams').length+' ทีม · '+A.d.employees.filter(ogLive).length+' คน · กดชื่อแผนกเพื่อตั้งหัวหน้า ทีม และตำแหน่ง</div></div><span class="sp"></span>'+(t==='positions'||t==='gps_sites'?'<button class="btn pri" id="oa">+ เพิ่ม'+OT[t][0]+'</button>':'<button class="btn pri" data-ogadd="departments|">+ เพิ่มแผนก</button>')+'</div>'+
+  return '<div class="ph"><div><h1>โครงสร้างองค์กร</h1><div class="sub">'+ogDepts().length+' แผนก · '+ogAct('teams').length+' ทีม · '+ogE().filter(ogLive).length+' คน · กดชื่อแผนกเพื่อตั้งหัวหน้า ทีม และตำแหน่ง</div></div><span class="sp"></span>'+(t==='positions'||t==='gps_sites'?'<button class="btn pri" id="oa">+ เพิ่ม'+OT[t][0]+'</button>':'<button class="btn pri" data-ogadd="departments|">+ เพิ่มแผนก</button>')+'</div>'+
     '<div class="otab" role="tablist">'+TB.map(function(x){return '<button role="tab" data-ot="'+x[0]+'" aria-selected="'+(x[0]===t)+'">'+x[1]+'</button>'}).join('')+'</div>'+body}
 /* 14 ธ.ค. 2569 ผู้ใช้: ตั้งหัวหน้าทีมไม่ได้ (ทีมไม่มี Project Manager เช่น Push Codex มี IT Manager) → เมนูทีม ตั้งหัวหน้าทีม (orgSetHead team · ใช้เมื่อทีมไม่มี PM) */
 function ogTeamMenu(b,t){var d=t.department_id;ogMenu(b,[['เพิ่มคนเข้าทีม',function(){ogMoveForm(d,t.id)}],[ogPms(t).length?'ตั้งหัวหน้าทีม (ตอนนี้ใช้ Project Manager)':(t.lead_employee_id?'เปลี่ยนหัวหน้าทีม':'ตั้งหัวหน้าทีม'),function(){ogHeadForm('team',t.id)}],['แก้ชื่อ · คนขั้นต่ำ · ทำงานเสาร์',function(){orgForm(t,'teams')}],['รายละเอียดทั้งหมด (แสดงในตารางงาน ฯลฯ)',function(){ogPanel('t',t.id)}],['ปิดใช้ทีม',function(){ogOffAsk('teams',t.id,b)},1]])}
