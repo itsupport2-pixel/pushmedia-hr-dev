@@ -1,0 +1,43 @@
+/* Billing System · อ่านอีเมลใบเสร็จ (Cloudflare · Figma · Claude) → ส่งไฟล์ PDF เข้าระบบ Push Media HR
+ * รุ่น 1 · 18 ธ.ค. 2569
+ * วิธีติดตั้ง (ทำครั้งเดียวในบัญชีอีเมลบริษัทที่รับใบเสร็จ):
+ *   1. เปิด script.google.com › โครงการใหม่ › วางไฟล์นี้ทั้งหมดแทนโค้ดเดิม › บันทึก
+ *   2. เลือกฟังก์ชัน billMailTest › กดเรียกใช้ › อนุญาตสิทธิ์ (อ่านอีเมล + เชื่อมต่อภายนอก)
+ *      = ลองอ่านอย่างเดียว ไม่บันทึกอะไร · ดูผลที่ "บันทึกการดำเนินการ" ว่าเจออีเมลอะไร อ่านยอดได้หรือไม่
+ *   3. ผลถูกต้องแล้ว เลือกฟังก์ชัน setup › กดเรียกใช้ = ตั้งให้ทำงานทุก 1 ชั่วโมง และส่งอีเมลย้อนหลัง 45 วันเข้าระบบ
+ * Gmail ส่วนตัวที่จ่ายค่า Claude Pro: ตั้งค่า Gmail › การส่งต่อ ส่งต่อมาที่อีเมลบริษัท (กรองเฉพาะอีเมลใบเสร็จ) · ระบบจับคู่บัญชีจากอีเมลผู้รับเดิม
+ * คีย์ในไฟล์นี้ใช้ส่งใบเสร็จเข้าระบบเท่านั้น · ยกเลิกคีย์ได้ที่เมนู Billing System › ดึงบิล */
+var PMHR_URL = '__PMHR_URL__';
+var PMHR_KEY = '__PMHR_KEY__';
+var Q = 'has:attachment filename:pdf {from:cloudflare.com from:figma.com from:anthropic.com from:stripe.com} {receipt invoice ใบเสร็จ}';
+
+function setup() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'billMailRun') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('billMailRun').timeBased().everyHours(1).create();
+  billMailRun();
+}
+function billMailTest() { run_(true); }
+function billMailRun() { run_(false); }
+
+function run_(dry) {
+  var P = PropertiesService.getScriptProperties(), done = JSON.parse(P.getProperty('done') || '{}'), n = { ok: 0, dup: 0, skip: 0, err: 0 };
+  var th = GmailApp.search(Q + ' newer_than:45d', 0, 60);
+  th.forEach(function (t) {
+    t.getMessages().forEach(function (m) {
+      var id = m.getId(); if (!dry && done[id]) return;
+      var files = m.getAttachments({ includeInlineImages: false }).filter(function (a) { return /pdf/i.test(a.getContentType()) || /\.pdf$/i.test(a.getName()); })
+        .slice(0, 6).map(function (a) { return { name: a.getName(), b64: Utilities.base64Encode(a.getBytes()) }; });
+      if (!files.length) return;
+      var hd = function (h) { try { return m.getHeader(h) || ''; } catch (e) { return ''; } };
+      var body = { k: PMHR_KEY, v: 1, dry: dry, msg: id, from: m.getFrom(), to: m.getTo(), cc: m.getCc(), dto: hd('Delivered-To') + ' ' + hd('X-Forwarded-For') + ' ' + hd('X-Original-To'),
+        subject: m.getSubject(), date: m.getDate().toISOString(), text: m.getPlainBody().slice(0, 20000), files: files };
+      var r; try { r = JSON.parse(UrlFetchApp.fetch(PMHR_URL, { method: 'post', contentType: 'text/plain', payload: JSON.stringify(body), muteHttpExceptions: true }).getContentText()); } catch (e) { r = { ok: false, error: String(e) }; }
+      Logger.log((dry ? '[ลองอ่าน] ' : '') + m.getDate().toISOString().slice(0, 10) + ' · ' + m.getSubject() + ' → ' + JSON.stringify(r));
+      if (!r.ok) { n.err++; return; }
+      n[r.result === 'ok' || r.result === 'dry' ? 'ok' : r.result === 'dup' ? 'dup' : 'skip']++;
+      if (!dry) done[id] = Date.now();
+    });
+  });
+  if (!dry) { var cut = Date.now() - 90 * 864e5; Object.keys(done).forEach(function (k) { if (done[k] < cut) delete done[k]; }); P.setProperty('done', JSON.stringify(done)); }
+  Logger.log('สรุป: ' + JSON.stringify(n));
+}
