@@ -1,4 +1,4 @@
-/* ใบสรุปรอบบิล LINE OA (A4 · PDF · Excel) · ใช้ร่วมกัน 2 ที่: เมนู บิล LINE OA (admin-oab.js) และหน้าลิงก์ไฟล์ในการ์ด LINE (oab.html · ไม่ต้องเข้าสู่ระบบ)
+/* ตัวช่วยจัดรูปแบบ บิล LINE OA (OABD.my / b2 / n0 / dt / rng / chg / save) · ใช้ในเมนู admin-oab.js · 17 ธ.ค. 2569 ตัดหน้าลิงก์ใบสรุป oab.html ออก (ผู้ใช้: ส่งใบเสร็จจริงจาก LINE แทน) · ฟังก์ชัน html/pdf/xlsx เดิมไม่ได้ใช้แล้ว
  * 17 ธ.ค. 2569 · Figma หน้า 99 D12 · ข้อมูล = oabDoc() ใน app-cf/src/oab.js · ไม่พึ่ง admin-core.js
  * PDF: html2canvas + jsPDF (ตัวเดียวกับใบเตือน/ใบสรุปโบนัส) · Excel: xlsx-style.min.js (ตัวเดียวกับเงินเดือน · โหลดเมื่อกดเท่านั้น) */
 var OABD=(function(){
