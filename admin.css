@@ -3027,3 +3027,8 @@ b.bad{color:#DC2626}
 .apf-dl[hidden],.apf-pp[hidden],.apf-pr[hidden]{display:none}
 /* การ์ดรายชื่อย่อ (ขอบเขตโครงสร้างองค์กร · 16 ธ.ค. 2569) กดไม่ได้ */
 .og5-c.op{cursor:default}.og5-c.op:hover{background:none;box-shadow:none;transform:none;border-color:transparent}
+
+/* 17 ธ.ค. 2569 ไอคอนเมนู บิล LINE OA: ปกติเทาแบบเมนูอื่น (ตัวอักษรเจาะเป็นสีพื้นเมนู) · ชี้/เลือก = สีเขียว LINE จริง · ไม่ใช้ filter (เดิม grayscale+brightness ทำให้เป็นสี่เหลี่ยมขาว) */
+.side svg.oab-nic{width:20px;height:20px;flex:none}
+.side svg.oab-nic rect{fill:currentColor}.side svg.oab-nic path{fill:var(--nav,#0B0B0B)}
+.side a.on svg.oab-nic rect,.side a:hover svg.oab-nic rect{fill:#06C755}.side a.on svg.oab-nic path,.side a:hover svg.oab-nic path{fill:#fff}
