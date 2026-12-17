@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINE OA Billing Sync → ระบบ HR + Google Sheets
 // @namespace    push-media
-// @version      3.0.0
+// @version      3.0.1
 // @description  ดึงประวัติการชำระเงิน LINE OA ทุกบัญชี แล้วส่งเข้าระบบ HR (เมนู บิล LINE OA) และ Google Sheets เดิม · ดาวน์โหลดใบกำกับภาษี/ใบเสร็จ PDF จาก LINE ส่งเข้าระบบ HR เอง (รุ่น 3)
 // @match        https://manager.line.biz/*
 // @grant        GM_xmlhttpRequest
@@ -168,9 +168,11 @@
       if (gasOn()) { try { const g = await postToGas({ token: CONFIG.TOKEN, source, records, errors }); if (!g.ok) gasNote = '\nSheets: ' + (g.error || 'ส่งไม่สำเร็จ'); } catch (e) { gasNote = '\nSheets: ' + e.message; } }
 
       // 3) ใบเสร็จที่ระบบ HR ยังไม่มี
-      let rc = { ok: 0, skip: 0, fail: [] };
-      if (res.need && res.need.length) { if (force) toast(`กำลังดาวน์โหลดใบเสร็จ ${res.need.length} ใบ...`); rc = await pullReceipts(res.need); }
-      const rcNote = rc.ok || rc.fail.length ? `\nใบเสร็จ: ส่งเข้าระบบ ${rc.ok} ใบ` + (rc.fail.length ? ` · ไม่สำเร็จ ${rc.fail.length}: ${rc.fail.slice(0, 3).join(' | ')}` : '') : '';
+      let rc = { ok: 0, skip: 0, fail: [] }; const nd = Array.isArray(res.need) ? res.need.length : -1;
+      if (nd > 0) { if (force) toast(`กำลังดาวน์โหลดใบเสร็จ ${nd} ใบ...`); rc = await pullReceipts(res.need); }
+      /* 3.0.1: บอกผลใบเสร็จทุกครั้งที่กดดึงเอง (ผู้ใช้ 17 ธ.ค. 2569 ดึงแล้วไม่รู้ว่าใบเสร็จไปไหน) */
+      const rcNote = nd < 0 ? (force ? '\nใบเสร็จ: ระบบ HR ยังไม่รองรับ' : '') : (force || rc.ok || rc.fail.length) ? '\nใบเสร็จ (สคริปต์ 3.0.1): ' + (nd === 0 ? 'ครบทุกบิลแล้ว' :
+        `ต้องโหลด ${nd} · ส่งเข้าระบบ ${rc.ok}` + (rc.skip ? ` · LINE ยังไม่ออก ${rc.skip}` : '') + (rc.fail.length ? ` · ไม่สำเร็จ ${rc.fail.length}: ${rc.fail.slice(0, 3).join(' | ')}` : '')) : '';
 
       GM_setValue(LAST_KEY, Date.now());
       if (force || res.inserted || errors.length || gasNote || rcNote) {
