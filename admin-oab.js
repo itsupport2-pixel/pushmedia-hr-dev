@@ -3,7 +3,7 @@
  * แท็บ: ภาพรวม · รอบบิล · รายการชำระเงิน · ดึงบิล · ตั้งค่า · กรอบรอบบิลใช้ drawer() เดิม · oab-doc.js = ตัวช่วยจัดรูปแบบ (OABD.my/b2/dt …)
  * 17 ธ.ค. 2569 ผู้ใช้: ส่งใบกำกับภาษี/ใบเสร็จตัวจริงจาก LINE ให้บัญชี (การ์ด LINE ปุ่มละใบ + อีเมลแนบไฟล์) · ตัดใบสรุป PDF/Excel ที่ระบบสร้างออก · อัปโหลดใบเสร็จในเมนู (obUp) · สคริปต์รุ่น 3 ดาวน์โหลดใบเสร็จเอง
  * ใช้ของเดิม: SK · svxTab/svxInd · svaAv · fxHtml · ask · toast · busy · esc · คลาสใหม่ขึ้นต้น ob- เท่านั้น */
-if(location.hash==='#oab'&&typeof A!=='undefined')A.view='oab';
+(function(){var m=/^#oab(?:=(\d{4}-\d{2}))?$/.exec(location.hash||'');if(m&&typeof A!=='undefined'){A.view='oab';A.obGo=m[1]||''}})();   /* #oab=YYYY-MM = เปิดกรอบรอบบิล (การ์ด LINE กดบนคอมพิวเตอร์ · 17 ธ.ค. 2569) */
 if(typeof SVX_TABI!=='undefined'){SVX_TABI.obov=['chart','#2F6FED'];SVX_TABI.obcy=['cal','#0A6C99'];SVX_TABI.obtx=['list','#B45309'];SVX_TABI.obsy=['usage','#7A4FD6'];SVX_TABI.obst=['set','#52525B']}
 var OB_TABS=[['ov','obov','ภาพรวม'],['cy','obcy','รอบบิล'],['tx','obtx','รายการชำระเงิน'],['sy','obsy','ดึงบิล'],['st','obst','ตั้งค่า']];
 var OB_COL=['#0A6C99','#1E7A3E','#7A4FD6','#B45309','#52525B'];
@@ -34,7 +34,7 @@ function bOab(){$$('[data-obt]').forEach(function(b){b.onclick=function(){obGo({
 function obGo(t){var f=obF();f.tab=t;$$('[data-obt]').forEach(function(b){var on={obov:'ov',obcy:'cy',obtx:'tx',obsy:'sy',obst:'st'}[b.dataset.obt]===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on))});svxInd($('#ob-tabs'),1);obLoad()}
 function obLoad(){var f=obF(),b=$('#ob-body'),n=A.obN=(A.obN||0)+1;if(!b)return;b.innerHTML=SK(f.tab==='ov'?'kpi':'rows','กำลังโหลด…');
   var p=f.tab==='ov'?aCall('oabOverview'):f.tab==='cy'?aCall('oabCycles'):f.tab==='tx'?aCall('oabTx',{acc:f.acc,year:f.year,type:f.type}):f.tab==='sy'?aCall('oabSyncInfo'):aCall('oabOverview');
-  p.then(function(d){if(n!==A.obN||A.view!=='oab')return;var x=$('#ob-body');if(!x)return;({ov:obOv,cy:obCy,tx:obTx,sy:obSy,st:obSt})[f.tab](x,d)}).catch(function(e){if(n!==A.obN)return;var x=$('#ob-body');if(x)x.innerHTML='<div class="alert">'+esc(e.message)+'</div>'})}
+  p.then(function(d){if(n!==A.obN||A.view!=='oab')return;var x=$('#ob-body');if(!x)return;({ov:obOv,cy:obCy,tx:obTx,sy:obSy,st:obSt})[f.tab](x,d);if(A.obGo){var g=A.obGo;A.obGo='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}obCyOpen(g)}}).catch(function(e){if(n!==A.obN)return;var x=$('#ob-body');if(x)x.innerHTML='<div class="alert">'+esc(e.message)+'</div>'})}
 
 /* ── ภาพรวม (D1) ── */
 function obOv(b,D){var L=D.last;if(!L){b.innerHTML='<section class="card state"><b>ยังไม่มีบิลในระบบ</b><span>ติดตั้งสคริปต์ดึงบิลใน Chrome แล้วเปิด LINE OA Manager · ครั้งแรกระบบนำเข้าบิลเก่าทั้งหมดโดยไม่ส่งเข้ากลุ่ม</span><button class="btn pri" id="ob-e-sy" style="margin-top:12px">ไปหน้าดึงบิล</button></section>';$('#ob-e-sy').onclick=function(){obGo('sy')};return}
