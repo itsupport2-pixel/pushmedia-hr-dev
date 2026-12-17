@@ -1,0 +1,170 @@
+// ==UserScript==
+// @name         LINE OA Billing Sync → ระบบ HR + Google Sheets
+// @namespace    push-media
+// @version      2.0.0
+// @description  ดึงประวัติการชำระเงิน LINE OA ทุกบัญชี แล้วส่งเข้าระบบ HR (เมนู บิล LINE OA) และ Google Sheets เดิม
+// @match        https://manager.line.biz/*
+// @grant        GM_xmlhttpRequest
+// @grant        GM_getValue
+// @grant        GM_setValue
+// @grant        GM_registerMenuCommand
+// @connect      script.google.com
+// @connect      script.googleusercontent.com
+// @connect      workers.dev
+// @connect      pct.push.co.th
+// @run-at       document-idle
+// ==/UserScript==
+
+(function () {
+  'use strict';
+
+  /* ======================= CONFIG ======================= */
+  const CONFIG = {
+    PMHR_URL: '__PMHR_URL__',   // ระบบ HR (ใส่ให้แล้วตอนดาวน์โหลดจากเมนู บิล LINE OA › ดึงบิล)
+    PMHR_KEY: '__PMHR_KEY__',   // คีย์ส่วนตัว (ยกเลิกได้ในหน้าเดียวกัน)
+    GAS_URL: 'https://script.google.com/macros/s/XXXXXXXX/exec', // ← Google Sheets เดิม (คัดลอกจากสคริปต์รุ่น 1 · ไม่ใส่ = ส่งเข้าระบบ HR อย่างเดียว)
+    TOKEN: 'ใส่ SYNC_TOKEN จาก setup()',                          // ← SYNC_TOKEN ของ Sheets เดิม
+    BOTS: ['@972molxf', '@851vpmxh', '@308wsckx'],               // Push Service Center, Push Media, Push Media Center
+    AUTO_INTERVAL_H: 6,   // auto sync ไม่เกิน 1 ครั้ง / 6 ชม.
+    AUTO_PAGES: 2,        // auto: ดึง 2 หน้าล่าสุด (20 รายการ) ต่อบัญชี
+    FULL_PAGES: 99,       // manual: ดึงทั้งหมด
+  };
+  const LAST_KEY = 'oaBillingLastSync';
+  /* ====================================================== */
+
+  let running = false;
+
+  async function getJSON(path) {
+    const r = await fetch(path, { credentials: 'include', headers: { Accept: 'application/json' } });
+    if (!r.ok) throw new Error(`${path} → HTTP ${r.status}`);
+    return r.json();
+  }
+
+  async function getBotNames() {
+    try {
+      const j = await getJSON('/api/bots/recent');
+      return Object.fromEntries((j.bots || []).map(b => [b.basicSearchId, b.name]));
+    } catch (_) {
+      return {};
+    }
+  }
+
+  async function fetchHistories(botId, maxPages) {
+    const out = [];
+    for (let page = 1; page <= maxPages; page++) {
+      const j = await getJSON(`/api/bots/${encodeURIComponent(botId)}/purchase/paymentHistories?page=${page}`);
+      const h = j.histories || {};
+      out.push(...(h.list || []));
+      const totalPages = Math.ceil((h.totalCount || 0) / (h.rowsPerPage || 10));
+      if (page >= totalPages) break;
+    }
+    return out;
+  }
+
+  // ส่งเฉพาะ field ที่ใช้ — ไม่ส่งเลขบัตร
+  function slim(r, botId, botName) {
+    return {
+      botId,
+      botName,
+      channelTransactionId: r.channelTransactionId,
+      billingDate: r.billingDate,
+      paymentDateTime: r.paymentDateTime,
+      targetMonth: r.targetMonth,
+      itemStartDate: r.itemStartDate,
+      itemEndDate: r.itemEndDate,
+      itemType: r.itemType,
+      itemName: r.itemName,
+      quantity: r.quantity,
+      paidStatus: r.paidStatus,
+      taxableAmount: r.taxableAmount,
+      taxAmount: r.taxAmount,
+      taxIncludedAmount: r.taxIncludedAmount,
+      paymentAmount: r.paymentAmount,
+      couponUsedAmount: r.couponUsedAmount,
+      withholdingTaxDeductAmount: r.withholdingTaxDeductAmount,
+      paymentMethodType: r.paymentMethodType,
+      brandName: r.brandName,
+      invoiceNumber: r.invoiceNumber,
+      lineCompanyName: r.lineCompanyName,
+      currency: r.currency,
+    };
+  }
+
+  const gasOn = () => /^https:\/\/script\.google\.com\/macros\/s\/(?!XXXX)/.test(CONFIG.GAS_URL);
+  function postToGas(payload, url) {
+    return new Promise((resolve, reject) => {
+      GM_xmlhttpRequest({
+        method: 'POST',
+        url: url || CONFIG.GAS_URL,
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        data: JSON.stringify(payload),
+        timeout: 60000,
+        onload: x => {
+          try { resolve(JSON.parse(x.responseText)); }
+          catch (_) { reject(new Error(`GAS ตอบกลับไม่ใช่ JSON (HTTP ${x.status})`)); }
+        },
+        onerror: () => reject(new Error('network error')),
+        ontimeout: () => reject(new Error('timeout')),
+      });
+    });
+  }
+
+  async function sync({ force = false } = {}) {
+    if (running) return;
+    const last = GM_getValue(LAST_KEY, 0);
+    if (!force && Date.now() - last < CONFIG.AUTO_INTERVAL_H * 3600e3) return;
+
+    running = true;
+    if (force) toast('กำลังดึงบิลทุกบัญชี...');
+    try {
+      const names = await getBotNames();
+      const records = [];
+      const errors = [];
+
+      for (const id of CONFIG.BOTS) {
+        try {
+          const list = await fetchHistories(id, force ? CONFIG.FULL_PAGES : CONFIG.AUTO_PAGES);
+          list.forEach(r => records.push(slim(r, id, names[id] || id)));
+        } catch (e) {
+          errors.push(`${id}: ${e.message}`);
+        }
+      }
+      if (!records.length && errors.length) throw new Error(errors.join(' | '));
+
+      const source = force ? 'manual' : 'auto';
+      // 1) ระบบ HR (หลัก · ส่งเข้ากลุ่มผ่าน Workflow)
+      const res = await postToGas({ k: CONFIG.PMHR_KEY, v: 2, source, records, errors }, CONFIG.PMHR_URL);
+      if (!res.ok) throw new Error('ระบบ HR: ' + (res.error || 'ส่งไม่สำเร็จ'));
+      // 2) Google Sheets เดิม (เก็บไว้ก่อน · ปิดการแจ้งกลุ่มฝั่ง Apps Script แล้ว กันข้อความซ้ำ)
+      let gasNote = '';
+      if (gasOn()) { try { const g = await postToGas({ token: CONFIG.TOKEN, source, records, errors }); if (!g.ok) gasNote = '\nSheets: ' + (g.error || 'ส่งไม่สำเร็จ'); } catch (e) { gasNote = '\nSheets: ' + e.message; } }
+
+      GM_setValue(LAST_KEY, Date.now());
+      if (force || res.inserted || errors.length || gasNote) {
+        toast(`ดึงบิลแล้ว: ใหม่ ${res.inserted} · อัปเดต ${res.updated} · ทั้งหมด ${res.received}` + (res.silent && res.inserted ? '\n(นำเข้าครั้งแรก ไม่ส่งเข้ากลุ่ม)' : '') +
+          (errors.length ? `\n${errors.join('\n')}` : '') + gasNote, !!(errors.length || gasNote));
+      }
+    } catch (e) {
+      console.error('[OA Billing Sync]', e);
+      toast('ดึงบิลไม่สำเร็จ: ' + e.message, true);
+    } finally {
+      running = false;
+    }
+  }
+
+  function toast(msg, warn = false) {
+    const el = document.createElement('div');
+    el.textContent = msg;
+    Object.assign(el.style, {
+      position: 'fixed', right: '16px', bottom: '16px', zIndex: 2147483647,
+      maxWidth: '360px', padding: '10px 14px', borderRadius: '10px', whiteSpace: 'pre-line',
+      font: '13px/1.5 system-ui, sans-serif', color: '#fff',
+      background: warn ? '#b45309' : '#15803d', boxShadow: '0 6px 20px rgba(0,0,0,.25)',
+    });
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 6000);
+  }
+
+  GM_registerMenuCommand('ดึงบิล LINE OA (ทั้งหมด)', () => sync({ force: true }));
+  setTimeout(() => sync(), 4000);
+})();
