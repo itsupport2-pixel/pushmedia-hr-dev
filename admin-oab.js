@@ -1,13 +1,14 @@
 /* เมนู บิล LINE OA (17 ธ.ค. 2569 · Figma หน้า 99 D1–D8 · แบบเดียวกับ SIM Monitor)
  * ข้อมูล: ตาราง oab_* ใน D1 (app-cf/src/oab.js) · ตรวจสิทธิ์ oabAuth (app/gas/admin/Oab.js · ผู้ดูแลระบบ + oab_access)
  * แท็บ: ภาพรวม · รอบบิล · รายการชำระเงิน · ดึงบิล · ตั้งค่า · กรอบรอบบิลใช้ drawer() เดิม · oab-doc.js = ตัวช่วยจัดรูปแบบ (OABD.my/b2/dt …)
- * 17 ธ.ค. 2569 ผู้ใช้: ส่งใบกำกับภาษี/ใบเสร็จตัวจริงจาก LINE ให้บัญชี (การ์ด LINE ปุ่มละใบ + อีเมลแนบไฟล์) · ตัดใบสรุป PDF/Excel ที่ระบบสร้างออก · อัปโหลดใบเสร็จในเมนู (obUp)
+ * 17 ธ.ค. 2569 ผู้ใช้: ส่งใบกำกับภาษี/ใบเสร็จตัวจริงจาก LINE ให้บัญชี (การ์ด LINE ปุ่มละใบ + อีเมลแนบไฟล์) · ตัดใบสรุป PDF/Excel ที่ระบบสร้างออก · อัปโหลดใบเสร็จในเมนู (obUp) · สคริปต์รุ่น 3 ดาวน์โหลดใบเสร็จเอง
  * ใช้ของเดิม: SK · svxTab/svxInd · svaAv · fxHtml · ask · toast · busy · esc · คลาสใหม่ขึ้นต้น ob- เท่านั้น */
 if(location.hash==='#oab'&&typeof A!=='undefined')A.view='oab';
 if(typeof SVX_TABI!=='undefined'){SVX_TABI.obov=['chart','#2F6FED'];SVX_TABI.obcy=['cal','#0A6C99'];SVX_TABI.obtx=['list','#B45309'];SVX_TABI.obsy=['usage','#7A4FD6'];SVX_TABI.obst=['set','#52525B']}
 var OB_TABS=[['ov','obov','ภาพรวม'],['cy','obcy','รอบบิล'],['tx','obtx','รายการชำระเงิน'],['sy','obsy','ดึงบิล'],['st','obst','ตั้งค่า']];
 var OB_COL=['#0A6C99','#1E7A3E','#7A4FD6','#B45309','#52525B'];
-var OB_CSS='.ob-rl{border:1px solid var(--line,#E4E4E7);border-radius:10px;overflow:hidden}.ob-rr{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line,#E4E4E7)}.ob-rr:first-child{border-top:0}.ob-rm{flex:1;min-width:0}.ob-rm b{display:block;font-size:13.5px}.ob-rm small{display:block;color:#71717A;font-size:12px}.ob-rr .btn{flex:none}'+
+var OB_CSS='#ob-body{display:flex;flex-direction:column;gap:14px;margin-top:14px}#ob-body .card.sim-asof,#ob-body .card.sim-hero,#ob-body .card.sim-save2,#ob-body .card.sim-ch2{padding:16px 18px}'+   /* 17 ธ.ค. 2569 ผู้ใช้: การ์ดล้นกรอบ/ชิดขอบ · ระยะเดียวกับ #sim-body ของ SIM Monitor */
+  '.ob-rl{border:1px solid var(--line,#E4E4E7);border-radius:10px;overflow:hidden}.ob-rr{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line,#E4E4E7)}.ob-rr:first-child{border-top:0}.ob-rm{flex:1;min-width:0}.ob-rm b{display:block;font-size:13.5px}.ob-rm small{display:block;color:#71717A;font-size:12px}.ob-rr .btn{flex:none}'+
   '.ob-lg{display:inline-flex;flex:0 0 auto}.ob-lg svg{width:100%;height:100%}.ob-ac{display:inline-flex;align-items:center;gap:10px}.ob-ac b{display:block;font-size:13.5px}.ob-ac small{display:block;color:#71717A;font-size:12px}'+
   '.ob-grid{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;align-items:start}.ob-grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}@media(max-width:900px){.ob-grid,.ob-grid2{grid-template-columns:1fr}}'+
   '.ob-stack{display:flex;flex-direction:column-reverse;width:34px;border-radius:6px 6px 0 0;overflow:hidden;margin:0 auto}.ob-stack i{display:block;width:100%}.ob-leg{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:#52525B}.ob-leg span{display:inline-flex;align-items:center;gap:6px}.ob-leg i{width:10px;height:10px;border-radius:3px;display:inline-block}'+
@@ -55,7 +56,7 @@ function obOv(b,D){var L=D.last;if(!L){b.innerHTML='<section class="card state">
     acs.map(function(a){var d=a.prev?(a.total-a.prev)/a.prev*100:null;return '<tr><td>'+obAc(a.name,a.id)+'</td>'+(a.n?'<td class="r num">'+OABD.b2(a.plan)+'</td><td class="r num">'+OABD.b2(a.msg)+(a.qty?'<div class="faint" style="font-size:12px">'+OABD.n0(a.qty)+' ข้อความ</div>':'')+'</td><td class="r num">'+OABD.b2(a.vat)+'</td><td class="r num"><b>'+OABD.b2(a.total)+'</b></td><td>'+(d===null?'<span class="badge b-mute">ใหม่</span>':Math.abs(d)<0.05?'<span class="badge b-mute">เท่าเดิม</span>':'<span class="badge '+(d>0?'b-warn':'b-ok')+'">'+(d>0?'+':'')+d.toFixed(1)+'%</span>')+'</td>':'<td class="r ob-zero" colspan="4">—</td><td><span class="badge '+(a.on?'b-bad':'b-mute')+'">'+(a.on?'ไม่มีบิล':'ปิดแล้ว')+'</span></td>')+'</tr>'}).join('')+
     '<tr class="ob-tot"><td>รวมทุกบัญชี</td><td class="r num">'+OABD.b2(T.plan)+'</td><td class="r num">'+OABD.b2(T.msg)+'</td><td class="r num">'+OABD.b2(T.vat)+'</td><td class="r num">'+OABD.b2(T.total)+'</td><td>'+(P.total?'<span class="badge '+(dv>0?'b-warn':'b-ok')+'">'+(dv>=0?'+':'')+(dv/P.total*100).toFixed(1)+'%</span>':'')+'</td></tr></tbody></table></div>'+
     (L.missing.length?'<div class="ob-note" style="margin:0 16px 16px"><div><b>ยังไม่มีบิลรอบนี้</b>'+L.missing.map(esc).join(', ')+' · ถ้าเลิกใช้แล้ว ปิดบัญชีที่แท็บ ตั้งค่า</div></div>':'')+'</section>';
-  b.innerHTML=strip+'<div class="ob-grid" style="margin-top:14px">'+hero+exS+'</div>'+ch+tb;
+  b.innerHTML=strip+'<div class="ob-grid">'+hero+exS+'</div>'+ch+tb;
   $('#ob-ov-cy').onclick=function(){obCyOpen(L.cycle)}}
 
 /* ── รอบบิล (D2) ── */
@@ -111,8 +112,8 @@ function obSy(b,D){var adm=obCan(),K=D.keys.filter(function(k){return !k.revoked
   var steps='<section class="card"><div class="ch"><h3>วิธีดึงบิล</h3></div><div class="cb"><ol class="sim-steps">'+
     '<li><span>1</span><div>ติดตั้ง <b>Tampermonkey</b> ใน Chrome เครื่องที่เข้าสู่ระบบ LINE OA Manager ไว้</div></li>'+
     '<li><span>2</span><div>'+(adm?'กด <b>สร้างคีย์</b> ด้านล่าง แล้วกด <b>ดาวน์โหลดสคริปต์</b> (ใส่คีย์ให้แล้ว) · เปิดไฟล์ใน Chrome แล้วกดติดตั้ง':'ผู้ดูแลระบบสร้างคีย์และติดตั้งสคริปต์ให้')+'</div></li>'+
-    '<li><span>3</span><div>เปิด <code>manager.line.biz</code> สคริปต์ดึงบิล 2 หน้าล่าสุดของทุกบัญชีให้เอง (ไม่เกิน 1 ครั้งทุก 6 ชั่วโมง) · ดึงทั้งหมดได้จากไอคอน Tampermonkey</div></li>'+
-    '<li><span>4</span><div>บิลใหม่ส่งเข้ากลุ่มทันที · วันที่ '+D.cfg.sumDay+' เวลา '+esc(D.cfg.sumAt)+' ส่งสรุปทั้งรอบ · ครั้งแรกนำเข้าบิลเก่าทั้งหมดโดยไม่ส่งเข้ากลุ่ม</div></li>'+
+    '<li><span>3</span><div>เปิด <code>manager.line.biz</code> สคริปต์ดึงบิล 2 หน้าล่าสุดของทุกบัญชีให้เอง (ไม่เกิน 1 ครั้งทุก 6 ชั่วโมง) · ดึงทั้งหมดได้จากไอคอน Tampermonkey · <b>ดาวน์โหลดใบกำกับภาษี/ใบเสร็จ PDF ของบิลที่ยังไม่มีให้เองด้วย</b> (สคริปต์รุ่น 3)</div></li>'+
+    '<li><span>4</span><div>บิลใหม่ส่งเข้ากลุ่มทันที · ตั้งแต่วันที่ '+D.cfg.sumDay+' เวลา '+esc(D.cfg.sumAt)+' ส่งสรุปพร้อมใบเสร็จเมื่อใบเสร็จครบ · ครั้งแรกนำเข้าบิลเก่าทั้งหมดโดยไม่ส่งเข้ากลุ่ม</div></li>'+
     '<li><span>5</span><div>สคริปต์ยังส่งเข้า Google Sheets เดิมด้วย (เก็บไว้ก่อน) · <b>ปิดการแจ้งกลุ่มฝั่ง Apps Script เดิม</b> (ลบค่า LINE_TO) กันข้อความซ้ำ</div></li></ol></div></section>';
   var keys='<section class="card" style="padding:0"><div class="ch"><h3>คีย์สคริปต์</h3><span class="sp"></span>'+(adm?'<button class="btn sm" id="ob-kn">สร้างคีย์</button>':'')+'</div>'+
     (K.length?'<div class="ob-acs">'+K.map(function(k){return '<div class="li"><div><b>'+esc(k.label||'Chrome')+'</b><small>สร้าง '+obT(k.created)+' โดย '+esc(k.name)+' · ใช้ล่าสุด '+(k.last_at?obT(k.last_at):'ยังไม่เคย')+'</small></div>'+(adm?'<button class="btn sm" data-obkr="'+esc(k.id)+'">ยกเลิกคีย์</button>':'')+'</div>'}).join('')+'</div>':'<div class="cb faint">ยังไม่มีคีย์</div>')+'<div class="cb" id="ob-knew" hidden></div></section>';

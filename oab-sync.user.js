@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         LINE OA Billing Sync → ระบบ HR + Google Sheets
 // @namespace    push-media
-// @version      2.0.0
-// @description  ดึงประวัติการชำระเงิน LINE OA ทุกบัญชี แล้วส่งเข้าระบบ HR (เมนู บิล LINE OA) และ Google Sheets เดิม
+// @version      3.0.0
+// @description  ดึงประวัติการชำระเงิน LINE OA ทุกบัญชี แล้วส่งเข้าระบบ HR (เมนู บิล LINE OA) และ Google Sheets เดิม · ดาวน์โหลดใบกำกับภาษี/ใบเสร็จ PDF จาก LINE ส่งเข้าระบบ HR เอง (รุ่น 3)
 // @match        https://manager.line.biz/*
 // @grant        GM_xmlhttpRequest
 // @grant        GM_getValue
@@ -12,6 +12,8 @@
 // @connect      script.googleusercontent.com
 // @connect      workers.dev
 // @connect      pct.push.co.th
+// @connect      manager.line.biz
+// @connect      *
 // @run-at       document-idle
 // ==/UserScript==
 
@@ -109,6 +111,32 @@
     });
   }
 
+  /* ใบเสร็จ (รุ่น 3 · 17 ธ.ค. 2569): ระบบ HR ตอบรายการบิลที่ยังไม่มีใบเสร็จ (need) → ขอข้อมูลใบเสร็จจาก LINE OA Manager
+   * /api/bots/<บัญชี>/purchase/th/withholding/receipt/<เลขรายการ> → receiptUrl (…/download) = ไฟล์ PDF ตัวจริง → ส่งเข้าระบบ HR (/api/oab/rcpt) */
+  const b64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); };
+  const isPdf = buf => { const u = new Uint8Array(buf, 0, 5); return String.fromCharCode.apply(null, u) === '%PDF-'; };
+  function gmBin(url) {
+    return new Promise((resolve, reject) => GM_xmlhttpRequest({ method: 'GET', url: new URL(url, location.origin).href, responseType: 'arraybuffer', anonymous: false,
+      onload: r => r.status === 200 ? resolve(r.response) : reject(new Error('HTTP ' + r.status)), onerror: () => reject(new Error('ดาวน์โหลดไม่ได้')) }));
+  }
+  async function getPdf(url) {
+    try { const r = await fetch(url, { credentials: 'include' }); if (r.ok) { const buf = await r.arrayBuffer(); if (isPdf(buf)) return buf; } } catch (e) { /* ข้ามไปวิธีสำรอง */ }
+    const buf = await gmBin(url); if (!isPdf(buf)) throw new Error('ไม่ใช่ไฟล์ PDF'); return buf;
+  }
+  async function pullReceipts(need) {
+    const out = { ok: 0, skip: 0, fail: [] }, rcUrl = CONFIG.PMHR_URL.replace(/\/ingest$/, '/rcpt');
+    for (const n of (need || []).slice(0, 40)) {
+      try {
+        const info = await getJSON(`/api/bots/${encodeURIComponent(n.bot)}/purchase/th/withholding/receipt/${encodeURIComponent(n.tx)}`);
+        if (!info || !info.receiptUrl || (info.invoiceStatus && info.invoiceStatus !== 'ISSUED')) { out.skip++; continue; }
+        const buf = await getPdf(info.receiptUrl);
+        const r = await postToGas({ k: CONFIG.PMHR_KEY, v: 3, tx: n.tx, bot: n.bot, b64: b64(buf) }, rcUrl);
+        if (r.ok) out.ok++; else out.fail.push(n.tx + ': ' + (r.error || 'ส่งไม่สำเร็จ'));
+      } catch (e) { out.fail.push(n.tx + ': ' + e.message); }
+    }
+    return out;
+  }
+
   async function sync({ force = false } = {}) {
     if (running) return;
     const last = GM_getValue(LAST_KEY, 0);
@@ -133,16 +161,21 @@
 
       const source = force ? 'manual' : 'auto';
       // 1) ระบบ HR (หลัก · ส่งเข้ากลุ่มผ่าน Workflow)
-      const res = await postToGas({ k: CONFIG.PMHR_KEY, v: 2, source, records, errors }, CONFIG.PMHR_URL);
+      const res = await postToGas({ k: CONFIG.PMHR_KEY, v: 3, source, records, errors }, CONFIG.PMHR_URL);
       if (!res.ok) throw new Error('ระบบ HR: ' + (res.error || 'ส่งไม่สำเร็จ'));
       // 2) Google Sheets เดิม (เก็บไว้ก่อน · ปิดการแจ้งกลุ่มฝั่ง Apps Script แล้ว กันข้อความซ้ำ)
       let gasNote = '';
       if (gasOn()) { try { const g = await postToGas({ token: CONFIG.TOKEN, source, records, errors }); if (!g.ok) gasNote = '\nSheets: ' + (g.error || 'ส่งไม่สำเร็จ'); } catch (e) { gasNote = '\nSheets: ' + e.message; } }
 
+      // 3) ใบเสร็จที่ระบบ HR ยังไม่มี
+      let rc = { ok: 0, skip: 0, fail: [] };
+      if (res.need && res.need.length) { if (force) toast(`กำลังดาวน์โหลดใบเสร็จ ${res.need.length} ใบ...`); rc = await pullReceipts(res.need); }
+      const rcNote = rc.ok || rc.fail.length ? `\nใบเสร็จ: ส่งเข้าระบบ ${rc.ok} ใบ` + (rc.fail.length ? ` · ไม่สำเร็จ ${rc.fail.length}: ${rc.fail.slice(0, 3).join(' | ')}` : '') : '';
+
       GM_setValue(LAST_KEY, Date.now());
-      if (force || res.inserted || errors.length || gasNote) {
+      if (force || res.inserted || errors.length || gasNote || rcNote) {
         toast(`ดึงบิลแล้ว: ใหม่ ${res.inserted} · อัปเดต ${res.updated} · ทั้งหมด ${res.received}` + (res.silent && res.inserted ? '\n(นำเข้าครั้งแรก ไม่ส่งเข้ากลุ่ม)' : '') +
-          (errors.length ? `\n${errors.join('\n')}` : '') + gasNote, !!(errors.length || gasNote));
+          (errors.length ? `\n${errors.join('\n')}` : '') + gasNote + rcNote, !!(errors.length || gasNote || rc.fail.length));
       }
     } catch (e) {
       console.error('[OA Billing Sync]', e);
