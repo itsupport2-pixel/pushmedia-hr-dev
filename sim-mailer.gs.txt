@@ -16,7 +16,7 @@
  *   จากนั้นเลือกฟังก์ชัน checkSetup → Run → อนุญาตสิทธิ์ → installTrigger → Run
  */
 
-var VERSION = '1.0';
+var VERSION = '1.1';
 var DEFAULT_URL = '__PMHR_URL__';
 var LABEL = 'SIM/dtac';
 var MAX_PER_RUN = 20;
@@ -73,7 +73,7 @@ function send_(m) {
   return { threadId: thread.getId(), messageId: msg.getId(), sentAt: msg.getDate().toISOString(), from: P_('FROM_ALIAS') || me_() };
 }
 
-/* งานหลัก · ตั้งให้รันทุก 5 นาทีด้วย installTrigger */
+/* งานหลัก · ตั้งให้รันทุก 1 นาทีด้วย installTrigger */
 function run() {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(5000)) return 'มีรอบอื่นกำลังทำงาน';
@@ -119,8 +119,8 @@ function testSendToMe() {
 }
 function installTrigger() {
   removeTrigger();
-  ScriptApp.newTrigger('run').timeBased().everyMinutes(5).create();
-  return 'ตั้งให้ run ทุก 5 นาทีแล้ว';
+  ScriptApp.newTrigger('run').timeBased().everyMinutes(1).create();
+  return 'ตั้งให้ run ทุก 1 นาทีแล้ว';
 }
 function removeTrigger() {
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'run') ScriptApp.deleteTrigger(t); });
