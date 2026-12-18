@@ -12,10 +12,11 @@ function sqPh(ms){ms=String(ms||'');if(!/^66\d{8,9}$/.test(ms))return esc(ms);va
 function sqKb(n){n=+n||0;return n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'}
 function sqF(){return A.sqF||(A.sqF={box:'mine',q:''})}
 function sqEmpTxt(e){return e.n+' · '+e.c+(e.p?' · '+e.p:'')}
-function sqPeople(){return A.sqPP?Promise.resolve(A.sqPP):aCall('srPeopleList').then(function(d){A.sqPP=d.emps;return d.emps})}
+function sqPeople(){return A.sqPP?Promise.resolve(A.sqPP):aCall('srPeopleList').then(function(d){A.sqPP=d.emps;A.sqPX=d;return d.emps})}
 /* 28 พ.ย. 2569 ผู้ใช้: คำขอเบิก SIM อยู่เมนูเดียวกับ SIM Monitor (แท็บ คำขอเบิก SIM) · emb = วาดในแท็บ · sqGo = กลับมาหน้ารายการคำขอ */
 function sqGo(){if(A.view==='sim')simGo('rq');else go('simr')}
 function vSq(emb){
+  if(A.sqSet&&typeof smSetView==='function')return smSetView();
   if(A.sqEd)return '<div id="sq-root">'+SK('rows','กำลังโหลด…')+'</div>';
   var f=sqF();
   if(emb)return '<div class="sq-bar"><label class="sq-q">'+ic('search')+'<input id="sq-q" placeholder="ค้นหาเลขคำขอ โปรเจกต์ ลูกค้า ผู้ยื่น" value="'+esc(f.q)+'"></label><span class="sp"></span><button class="btn pri" id="sq-new">+ ขอเบิก SIM</button></div><div class="sq-subt" role="tablist" id="sq-tabs"></div><div id="sq-body">'+SK('rows','กำลังโหลด…')+'</div>';
@@ -23,6 +24,7 @@ function vSq(emb){
    '<div class="svx-tabs svx-tl" role="tablist" id="sq-tabs"></div>'+
    '<div class="sq-bar"><label class="sq-q">'+ic('search')+'<input id="sq-q" placeholder="ค้นหาเลขคำขอ โปรเจกต์ ลูกค้า ผู้ยื่น" value="'+esc(f.q)+'"></label></div><div id="sq-body">'+SK('rows','กำลังโหลด…')+'</div>'}
 function bSq(){
+  if(A.sqSet&&typeof smSetBoot==='function')return smSetBoot();
   if(A.sqEd)return sqEdBoot();
   var f=sqF(),t=null;
   $('#sq-new').onclick=function(){sqEdit(null)};
@@ -35,7 +37,7 @@ function sqTabs(){var b=A.sqB,f=sqF(),n=b.n||{},T=[['sqm','mine','คำขอ�
   $$('[data-sqt]').forEach(function(btn){btn.onclick=function(){f.box={sqm:'mine',sqt:'todo',sqq:'queue',sqa:'all'}[btn.dataset.sqt];sqTabs();sqLoad()}})}
 function sqLoad(){var f=sqF(),el=$('#sq-body');if(!el)return;el.innerHTML=SK('rows');
   aCall('srList',{box:f.box,q:f.q}).then(function(d){if(!$('#sq-body'))return;A.sqL=d.rows;sqDraw()}).catch(function(e){el.innerHTML='<div class="alert">'+esc(e.message)+'</div>'})}
-function sqDraw(){var L=A.sqL||[],f=sqF(),el=$('#sq-body');
+function sqDraw(){var L=A.sqL||[],f=sqF(),el=$('#sq-body');el.classList.remove('sq-fx');void el.offsetWidth;el.classList.add('sq-fx');
   if(!L.length){el.innerHTML='<section class="card state"><b>'+({mine:'ยังไม่มีคำขอ',todo:'ไม่มีคำขอที่รอคุณ',queue:'ไม่มีคำขอที่รอเปิดใช้งาน',all:'ไม่มีคำขอ'})[f.box]+'</b><span>'+(f.box==='mine'?'กด ขอเบิก SIM เพื่อเริ่ม':'รายการใหม่จะขึ้นที่นี่')+'</span></section>';return}
   el.innerHTML='<div class="card sq-tw"><table class="tbl sq-t"><thead><tr><th>เลขที่</th><th>โปรเจกต์</th><th>จุดติดตั้ง</th><th>สถานะ</th><th>ผู้ยื่น</th><th>ส่งเมื่อ</th><th>รอใคร</th></tr></thead><tbody>'+
    L.map(function(r){return '<tr data-sqo="'+esc(r.id)+'" tabindex="0"><td><b>'+esc(r.no)+'</b></td><td><b>'+esc(r.proj_no||'—')+'</b><small>'+esc(r.project||'')+(r.customer?' · '+esc(r.customer):'')+'</small></td>'+
@@ -50,7 +52,7 @@ function sqDet(d){var r=d.r,cb=$('.drw .cb');if(!cb)return;A.sqCur=d;$('.drw h3'
   cb.innerHTML='<div class="sq-dh">'+sqB(r.st)+'<span class="faint">'+esc(SQ_KIND[r.kind]||'')+'</span></div>'+
    '<div class="sq-kv"><div><small>โปรเจกต์</small><b>'+esc(r.proj_no)+'</b><span>'+esc(r.project)+'</span></div><div><small>ลูกค้า</small><b>'+esc(r.customer||'—')+'</b><span>'+(r.proj_years?esc(r.proj_years)+' ปี':'')+(r.purpose?' · '+esc(r.purpose):'')+'</span></div>'+
    '<div><small>ผู้ยื่น</small><b>'+esc(r.by)+'</b><span>'+esc(r.dept||'')+' · '+sqD(r.req_date)+'</span></div><div><small>ผู้รับผิดชอบโปรเจกต์</small><b>'+esc(r.owner_name||'—')+'</b><span>'+esc(r.owner_code||'')+'</span></div>'+
-   '<div><small>MA</small><b>'+(r.ma_end?sqD(r.ma_start)+' – '+sqD(r.ma_end):'—')+'</b><span>'+(r.ma_value!=null&&r.ma_value!==''?'฿'+Number(r.ma_value).toLocaleString('th-TH')+' ต่อปี':'')+'</span></div><div><small>ต้องการใช้</small><b>'+sqD(r.need)+'</b><span>'+esc(r.pkg||'')+'</span></div></div>'+
+   (r.ma_end?'<div><small>MA</small><b>'+sqD(r.ma_start)+' – '+sqD(r.ma_end)+'</b><span>'+(r.ma_value!=null&&r.ma_value!==''?'฿'+Number(r.ma_value).toLocaleString('th-TH')+' ต่อปี':'')+'</span></div>':'')+(r.need||r.pkg?'<div><small>ต้องการใช้</small><b>'+sqD(r.need)+'</b><span>'+esc(r.pkg||'')+'</span></div>':'')+'</div>'+
    (r.detail?'<div class="sq-dtx">'+esc(r.detail).replace(/\n/g,'<br>')+'</div>':'')+
    '<h4 class="sq-h4">จุดติดตั้ง '+d.pts.length+' จุด'+(r.n_act?' · เปิดแล้ว '+r.n_act:'')+'</h4><div class="sq-pts">'+d.pts.map(function(p){return '<div class="sq-pt'+(p.msisdn?' on':'')+'"><span class="sq-no">'+p.seq+'</span><span><b>'+esc(p.province||'ยังไม่ใส่จังหวัด')+'</b><small>'+esc([p.device,p.pkg||r.pkg,p.need_date?'ใช้ '+sqD(p.need_date):'',p.note].filter(Boolean).join(' · '))+'</small></span>'+(p.msisdn?'<span class="sq-ms"><b>'+sqPh(p.msisdn)+'</b><small>เปิด '+sqD(p.act_date)+'</small></span>':'')+'</div>'}).join('')+'</div>'+
    (r.steps.length?'<h4 class="sq-h4">ลำดับการอนุมัติ</h4><div class="sq-sps">'+stp+'</div>':'')+
@@ -92,7 +94,6 @@ function sqAct(d){var r=d.r,cb=$('.drw .cb'),td=dIso(new Date());
     if(!pts.length){toast('ยังไม่ใส่เบอร์ของจุดใด',1);return}
     busy(b,1);aCall('srActivate',{id:r.id,pts:pts}).then(function(x){toast('บันทึกเปิดใช้งาน '+pts.length+' จุดแล้ว');sqDet(x);sqRefresh()}).catch(function(e){busy(b,0);toast(e.message,1)})}}
 
-/* ── ฟอร์มขอเบิก 4 ขั้น (เต็มหน้า · จอ 1.2–1.5) ── */
 function sqEdit(id){A.sqEd={id:id||'',step:1,f:null};sqGo()}
 function sqBlank(){var me=A.sqB.me;return {kind:'new',proj_mode:'new',proj_no:'',project:'',customer:'',proj_years:'',purpose:'',owner_id:me.id==='admin'?'':me.id,n_est:1,pkg:'',need_date:'',detail:'',ma_start:'',ma_end:'',ma_value:'',steps:[{r:'approve',i:''}],pts:[{province:'',device:'',pkg:'',need_date:'',note:''}],files:[],no:'',st:'draft'}}
 function sqEdBoot(){var E=A.sqEd,root=$('#sq-root');
@@ -102,27 +103,27 @@ function sqEdBoot(){var E=A.sqEd,root=$('#sq-root');
 function sqEmpOpts(){return '<datalist id="sq-emps">'+(A.sqPP||[]).map(function(e){return '<option value="'+esc(sqEmpTxt(e))+'">'}).join('')+'</datalist>'}
 function sqEmpBy(txt){txt=String(txt||'').trim();return (A.sqPP||[]).filter(function(e){return sqEmpTxt(e)===txt})[0]||null}
 function sqEmpName(id){var e=(A.sqPP||[]).filter(function(x){return x.i===id})[0];return e?sqEmpTxt(e):''}
-function sqEdDraw(){var E=A.sqEd,f=E.f,s=E.step,root=$('#sq-root');if(!root)return;
-  var steps=['โปรเจกต์ + ประเภท','จุดติดตั้ง / เบอร์','MA + เอกสาร','ผู้อนุมัติ + ส่ง'];
+/* ── ฟอร์มขอเบิก 3 ขั้น (18 ธ.ค. 2569 · Figma 101 F1–F3 · ตัดขั้น MA + เอกสาร · ไม่ต้องใส่แพ็กเกจ) ── */
+function sqEdDraw(){var E=A.sqEd,f=E.f,root=$('#sq-root');if(!root)return;if(E.step>3)E.step=3;var s=E.step;
+  var steps=['โปรเจกต์ + ประเภท','จุดติดตั้ง','ผู้อนุมัติ + ส่ง'];
   root.innerHTML='<div class="ph"><div><button class="btn sm" id="sq-x">‹ กลับรายการ</button><h1 class="sq-eh">ขอเบิก SIM</h1><div class="sub">'+sqB(f.st)+(f.no?' <b>'+esc(f.no)+'</b>':' ยังไม่บันทึก')+'</div></div></div>'+
    '<div class="sq-stp">'+steps.map(function(t,i){return '<button class="sq-st'+(i+1===s?' on':i+1<s?' done':'')+'" data-sqgo="'+(i+1)+'"><span>'+(i+1<s?ic('check'):i+1)+'</span>'+esc(t)+'</button>'}).join('')+'</div>'+
-   '<section class="card sq-card" id="sq-form">'+[sqS1,sqS2,sqS3,sqS4][s-1]()+'</section>'+
-   '<div class="sq-foot"><button class="btn" id="sq-prev"'+(s===1?' disabled':'')+'>‹ ย้อนกลับ</button><span class="sp"></span><button class="btn" id="sq-save">บันทึกร่าง</button>'+(s<4?'<button class="btn pri" id="sq-next">ถัดไป ›</button>':'<button class="btn pri" id="sq-submit">ส่งคำขอ</button>')+'</div>'+sqEmpOpts();
-  [sqB1,sqB2,sqB3,sqB4][s-1]();
+   '<section class="card sq-card sq-fx" id="sq-form">'+[sqS1,sqS2,sqS3][s-1]()+'</section>'+
+   '<div class="sq-foot"><button class="btn" id="sq-prev"'+(s===1?' disabled':'')+'>‹ ย้อนกลับ</button><span class="sp"></span><button class="btn" id="sq-save">บันทึกร่าง</button>'+(s<3?'<button class="btn pri" id="sq-next">ถัดไป ›</button>':'<button class="btn pri" id="sq-submit">ส่งคำขอ</button>')+'</div>'+sqEmpOpts();
+  [sqB1,sqB2,sqB3][s-1]();
   $('#sq-x').onclick=function(){A.sqEd=null;sqGo()};
-  $$('[data-sqgo]').forEach(function(b){b.onclick=function(){sqRead();E.step=+b.dataset.sqgo;sqEdDraw()}});
+  var to=function(n){sqRead();if(n===3&&s<3){for(var k=1;k<3;k++){var m=sqStepErr(k);if(m){toast(m,1);E.step=k;sqEdDraw();return}}busy($('#sq-next'),1);sqSave().then(function(){E.step=3;sqEdDraw()}).catch(function(e){toast(e.message,1);sqEdDraw()});return}E.step=n;sqEdDraw()};   /* เข้าขั้น 3 = บันทึกร่างก่อน เพื่อให้เห็นผลตรวจก่อนส่ง */
+  $$('[data-sqgo]').forEach(function(b){b.onclick=function(){to(+b.dataset.sqgo)}});
   $('#sq-prev').onclick=function(){sqRead();E.step=Math.max(1,s-1);sqEdDraw()};
-  if($('#sq-next'))$('#sq-next').onclick=function(){sqRead();var m=sqStepErr(s);if(m){toast(m,1);return}if(s===3){var b=this;busy(b,1);sqSave().then(function(){E.step=4;sqEdDraw()}).catch(function(e){busy(b,0);toast(e.message,1)});return}E.step=s+1;sqEdDraw()};   /* เข้าขั้น 4 = บันทึกร่างก่อน เพื่อให้เห็นผลตรวจก่อนส่ง */
+  if($('#sq-next'))$('#sq-next').onclick=function(){sqRead();var m=sqStepErr(s);if(m){toast(m,1);return}to(s+1)};
   $('#sq-save').onclick=function(){sqRead();sqSave().then(function(){toast('บันทึกร่างแล้ว');sqEdDraw()}).catch(function(e){toast(e.message,1)})};
-  if($('#sq-submit'))$('#sq-submit').onclick=function(){var b=this;sqRead();busy(b,1);sqSave().then(function(){return aCall('srSubmit',{id:E.id})}).then(function(x){toast('ส่งคำขอ '+x.r.no+' แล้ว');A.sqEd=null;A.sqF=null;sqGo();setTimeout(function(){sqOpen(x.r.id)},300)}).catch(function(e){busy(b,0);toast(e.message,1);sqEdDraw()})}}
-function sqStepErr(s){var f=A.sqEd.f;if(s===1){if(!f.proj_no)return 'ใส่เลขที่ Project';if(!f.project)return 'ใส่ชื่อโปรเจกต์'}if(s===2){if(!f.pts.length)return 'เพิ่มจุดติดตั้งอย่างน้อย 1 จุด';var i=f.pts.findIndex(function(p){return !p.province});if(i>=0)return 'จุดที่ '+(i+1)+' ยังไม่ใส่จังหวัด'}if(s===3&&!f.ma_end)return 'ใส่วันสิ้นสุด MA';return ''}
+  if($('#sq-submit'))$('#sq-submit').onclick=function(){var b=this,m=sqApErr();if(m){toast(m,1);return}busy(b,1);sqSave().then(function(){return aCall('srSubmit',{id:E.id})}).then(function(x){toast('ส่งคำขอ '+x.r.no+' แล้ว');A.sqEd=null;A.sqF=null;sqGo();setTimeout(function(){sqOpen(x.r.id)},300)}).catch(function(e){busy(b,0);toast(e.message,1);sqEdDraw()})}}
+function sqStepErr(s){var f=A.sqEd.f;if(s===1){if(!f.proj_no)return 'ใส่เลขที่ Project';if(!f.project)return 'ใส่ชื่อโปรเจกต์'}if(s===2){if(!f.pts.length)return 'เพิ่มจุดติดตั้งอย่างน้อย 1 จุด';var i=f.pts.findIndex(function(p){return !p.province});if(i>=0)return 'จุดที่ '+(i+1)+' ยังไม่ใส่จังหวัด'}return ''}
 function sqSave(){var E=A.sqEd,f=E.f;return aCall('srSave',Object.assign({id:E.id||undefined},f,{files:undefined,no:undefined,st:undefined})).then(function(x){E.id=x.r.id;f.no=x.r.no;f.st=x.r.st;f.files=x.r.files;E.pr=x.problems;return x})}
 function sqV(id){var e=$('#'+id);return e?e.value:''}
 function sqRead(){var f=A.sqEd.f,s=A.sqEd.step;
   if(s===1){f.kind=sqV('sq-kind')||f.kind;f.proj_mode=($('input[name=sq-pm]:checked')||{}).value||f.proj_mode;f.proj_no=sqV('sq-pno').trim().toUpperCase();f.project=sqV('sq-pnm').trim();f.customer=sqV('sq-cus').trim();f.proj_years=sqV('sq-yrs').trim();f.purpose=sqV('sq-pur').trim();f.n_est=+sqV('sq-nest')||0;var o=sqEmpBy(sqV('sq-own'));f.owner_id=o?o.i:(sqV('sq-own').trim()?f.owner_id:'')}
-  if(s===2){f.pkg=sqV('sq-pkg').trim();f.need_date=sqV('sq-need');f.pts=$$('[data-sqp]').map(function(tr){var g=function(k){return (tr.querySelector('[data-k='+k+']')||{}).value||''};return {province:g('province'),device:g('device').trim(),pkg:g('pkg').trim(),need_date:g('need_date'),note:g('note').trim()}})}
-  if(s===3){f.detail=sqV('sq-dtl');f.ma_start=sqV('sq-mas');f.ma_end=sqV('sq-mae');f.ma_value=sqV('sq-mav')}
-  if(s===4){var rv=sqEmpBy(sqV('sq-rev')),ap=$$('[data-sqap]').map(function(i){var e=sqEmpBy(i.value);return e?{r:'approve',i:e.i}:null}).filter(Boolean);f.steps=(rv?[{r:'review',i:rv.i}]:[]).concat(ap.length?ap:[]);if(!ap.length)f.steps.push({r:'approve',i:''})}}
+  if(s===2){f.pts=$$('[data-sqp]').map(function(tr,i){var g=function(k){return (tr.querySelector('[data-k='+k+']')||{}).value||''},o=f.pts[i]||{};return {province:g('province'),device:g('device').trim(),pkg:o.pkg||'',need_date:g('need_date'),note:g('note').trim()}})}}
 function sqS1(){var f=A.sqEd.f,P=A.sqB.projects||[];
   return '<h3>โปรเจกต์</h3><p class="faint">ข้อมูลระดับโปรเจกต์กรอกครั้งเดียว ใช้กับทุกจุดในคำขอนี้</p>'+
    '<div class="sq-seg"><label><input type="radio" name="sq-pm" value="new"'+(f.proj_mode==='new'?' checked':'')+'>โปรเจกต์ใหม่</label><label><input type="radio" name="sq-pm" value="exist"'+(f.proj_mode==='exist'?' checked':'')+'>โปรเจกต์ที่มีอยู่ · '+P.length+'</label></div>'+
@@ -137,50 +138,62 @@ function sqB1(){$$('input[name=sq-pm]').forEach(function(r){r.onchange=function(
   var pk=$('#sq-pick');if(pk)pk.onchange=function(){var no=this.value.split(' · ')[0].trim(),p=(A.sqB.projects||[]).filter(function(x){return x.no===no})[0];if(!p)return;var f=A.sqEd.f;
     sqRead();f.proj_no=p.no;f.project=p.name||f.project;if(p.customer)f.customer=p.customer;if(p.years)f.proj_years=p.years;if(p.owner_id)f.owner_id=p.owner_id;if(p.ma_end&&!f.ma_end)f.ma_end=p.ma_end;if(p.ma_start&&!f.ma_start)f.ma_start=p.ma_start;if(f.kind==='new')f.kind='add';
     sqEdDraw();var pi=$('#sq-pinfo');if(pi)pi.textContent='โปรเจกต์นี้ใช้อยู่ '+(p.n||0)+' เบอร์'+(p.ma_end?' · MA ถึง '+sqD(p.ma_end):'')+' · ตรวจก่อนขอเพิ่ม เพื่อกันขอซ้ำ'}}
-function sqS2(){var f=A.sqEd.f,pk=(A.sqB.pkgs||[]);
+function sqS2(){var f=A.sqEd.f;
   if(f.pts.length<f.n_est&&f.pts.every(function(p){return !p.province&&!p.device&&!p.note}))while(f.pts.length<Math.min(f.n_est,200))f.pts.push({province:'',device:'',pkg:'',need_date:'',note:''});
   var miss=f.pts.map(function(p,i){return p.province?0:i+1}).filter(Boolean);
-  return '<h3>จุดติดตั้ง / เบอร์</h3><div class="sq-g2"><label class="sq-l">ทุกจุดใช้แพ็กเกจเดียวกัน<input id="sq-pkg" list="sq-pkgs" value="'+esc(f.pkg)+'" placeholder="เช่น M2M DataSim 399"><datalist id="sq-pkgs">'+pk.map(function(p){return '<option value="'+esc(p)+'">'}).join('')+'</datalist><small>ใส่แพ็กเกจรายจุดในตาราง = ใช้แทน</small></label><label class="sq-l">ต้องการใช้ทุกจุดวันที่<input id="sq-need" type="date" value="'+esc(f.need_date)+'"></label></div>'+
-   '<div class="sq-tools"><button class="btn sm" id="sq-paste">วางจาก Excel</button><span class="faint">คอลัมน์: จังหวัด · อุปกรณ์ · แพ็กเกจ · วันที่ต้องการใช้ · หมายเหตุ</span></div>'+
-   '<div class="sq-ptw"><table class="tbl sq-pe"><thead><tr><th>#</th><th>จังหวัด <i>*</i></th><th>อุปกรณ์</th><th>แพ็กเกจ</th><th>ต้องการใช้</th><th>หมายเหตุ</th><th></th></tr></thead><tbody>'+
-   f.pts.map(function(p,i){return '<tr data-sqp="'+i+'"'+(p.province?'':' class="sq-miss"')+'><td>'+(i+1)+'</td><td><select data-k="province"><option value="">เลือกจังหวัด</option>'+SQ_PROV.map(function(v){return '<option'+(p.province===v?' selected':'')+'>'+v+'</option>'}).join('')+'</select></td><td><input data-k="device" value="'+esc(p.device)+'"></td><td><input data-k="pkg" list="sq-pkgs" value="'+esc(p.pkg)+'" placeholder="'+esc(f.pkg||'')+'"></td><td><input type="date" data-k="need_date" value="'+esc(p.need_date)+'"></td><td><input data-k="note" value="'+esc(p.note)+'"></td><td><button class="btn sm" data-sqdel="'+i+'" aria-label="ลบจุดที่ '+(i+1)+'">ลบ</button></td></tr>'}).join('')+'</tbody></table></div>'+
-   '<div class="sq-tools"><button class="btn sm" id="sq-add">+ เพิ่มจุด</button><span class="sp"></span>'+(miss.length?'<span class="sq-warn">จุดที่ '+miss.slice(0,6).join(', ')+(miss.length>6?' …':'')+' ยังไม่ใส่จังหวัด</span>':'<span class="faint">'+f.pts.length+' จุด · '+new Set(f.pts.map(function(p){return p.province})).size+' จังหวัด</span>')+'</div>'}
+  return '<h3>จุดติดตั้ง</h3><p class="faint">1 แถว = 1 จุด = 1 เบอร์ · ไม่ต้องใส่แพ็กเกจ ผู้รับผิดชอบ SIM เลือกตอนแจ้ง dtac</p>'+
+   '<div class="sq-tools"><button class="btn sm" id="sq-paste">วางจาก Excel</button><span class="faint">คอลัมน์: จังหวัด · จุดติดตั้ง · วันที่ต้องการใช้ · หมายเหตุ</span></div>'+
+   '<div class="sq-ptw"><table class="tbl sq-pe"><thead><tr><th style="width:40px">#</th><th style="width:230px">จังหวัด <i>*</i></th><th>จุดติดตั้ง</th><th style="width:200px">ต้องการใช้</th><th>หมายเหตุ</th><th style="width:60px"></th></tr></thead><tbody>'+
+   f.pts.map(function(p,i){return '<tr data-sqp="'+i+'"'+(p.province?'':' class="sq-miss"')+'><td>'+(i+1)+'</td><td><select data-k="province"><option value="">เลือกจังหวัด</option>'+SQ_PROV.map(function(v){return '<option'+(p.province===v?' selected':'')+'>'+v+'</option>'}).join('')+'</select></td><td><input data-k="device" value="'+esc(p.device)+'" placeholder="ชื่อไซต์ / จุด เช่น สาขา ชั้น โซน"></td><td><input type="date" data-k="need_date" value="'+esc(p.need_date)+'"></td><td><input data-k="note" value="'+esc(p.note)+'"></td><td><button class="btn sm" data-sqdel="'+i+'" aria-label="ลบจุดที่ '+(i+1)+'">ลบ</button></td></tr>'}).join('')+'</tbody></table></div>'+
+   '<div class="sq-tools"><button class="btn sm" id="sq-add">+ เพิ่มจุด</button><span class="sp"></span>'+(miss.length?'<span class="sq-warn" id="sq-cnt">จุดที่ '+miss.slice(0,6).join(', ')+(miss.length>6?' …':'')+' ยังไม่ใส่จังหวัด</span>':'<span class="faint" id="sq-cnt">'+f.pts.length+' จุด · '+new Set(f.pts.map(function(p){return p.province})).size+' จังหวัด</span>')+'</div>'}
 function sqB2(){var f=A.sqEd.f;
   $('#sq-add').onclick=function(){sqRead();if(f.pts.length>=200){toast('ได้ไม่เกิน 200 จุด',1);return}f.pts.push({province:'',device:'',pkg:'',need_date:'',note:''});sqEdDraw()};
   $$('[data-sqdel]').forEach(function(b){b.onclick=function(){sqRead();f.pts.splice(+b.dataset.sqdel,1);sqEdDraw()}});
-  $$('[data-sqp] select').forEach(function(sel){sel.onchange=function(){this.closest('tr').classList.toggle('sq-miss',!this.value);var ms=$$('[data-sqp] select').map(function(x,i){return x.value?0:i+1}).filter(Boolean),w=$('.sq-warn')||$('.sq-tools .faint:last-child');if(w){w.className=ms.length?'sq-warn':'faint';w.textContent=ms.length?'จุดที่ '+ms.slice(0,6).join(', ')+(ms.length>6?' …':'')+' ยังไม่ใส่จังหวัด':$$('[data-sqp]').length+' จุด'}}});
-  $('#sq-paste').onclick=function(){var w=document.createElement('div');w.className='ask-w sq-ask';w.innerHTML='<div class="ask" role="dialog" aria-label="วางจาก Excel"><div class="ask-b"><h3>วางจาก Excel</h3><p>คัดลอกแถวจาก Excel มาวาง · 1 แถว = 1 จุด · คอลัมน์ จังหวัด อุปกรณ์ แพ็กเกจ วันที่ต้องการใช้ หมายเหตุ · แถวที่วางต่อท้ายจุดเดิม</p><textarea id="sq-ptx" rows="8"></textarea></div><div class="ask-f"><span class="sp"></span><button class="btn" data-x>ยกเลิก</button><button class="btn pri" data-y>เพิ่มจุด</button></div></div>';
+  $$('[data-sqp] select').forEach(function(sel){sel.onchange=function(){this.closest('tr').classList.toggle('sq-miss',!this.value);var ms=$$('[data-sqp] select').map(function(x,i){return x.value?0:i+1}).filter(Boolean),w=$('#sq-cnt');if(w){w.className=ms.length?'sq-warn':'faint';w.textContent=ms.length?'จุดที่ '+ms.slice(0,6).join(', ')+(ms.length>6?' …':'')+' ยังไม่ใส่จังหวัด':$$('[data-sqp]').length+' จุด'}}});
+  $('#sq-paste').onclick=function(){var w=document.createElement('div');w.className='ask-w sq-ask';w.innerHTML='<div class="ask" role="dialog" aria-label="วางจาก Excel"><div class="ask-b"><h3>วางจาก Excel</h3><p>คัดลอกแถวจาก Excel มาวาง · 1 แถว = 1 จุด · คอลัมน์ จังหวัด จุดติดตั้ง วันที่ต้องการใช้ หมายเหตุ · แถวที่วางต่อท้ายจุดเดิม</p><textarea id="sq-ptx" rows="8"></textarea></div><div class="ask-f"><span class="sp"></span><button class="btn" data-x>ยกเลิก</button><button class="btn pri" data-y>เพิ่มจุด</button></div></div>';
     document.body.appendChild(w);w.querySelector('textarea').focus();w.querySelector('[data-x]').onclick=function(){w.remove()};
     w.querySelector('[data-y]').onclick=function(){sqRead();var rows=w.querySelector('textarea').value.split(/\r?\n/).map(function(l){return l.split('\t')}).filter(function(c){return c.join('').trim()}),bad=0;
-      f.pts=f.pts.filter(function(p){return p.province||p.device||p.note||p.pkg});
+      f.pts=f.pts.filter(function(p){return p.province||p.device||p.note});
       rows.forEach(function(c){var pv=String(c[0]||'').trim().replace(/^จ\.\s*|^จังหวัด/,'');if(/^(กรุงเทพ|กทม)/.test(pv))pv='กรุงเทพมหานคร';if(SQ_PROV.indexOf(pv)<0){bad++;pv=''}
-        var nd=String(c[3]||'').trim(),m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(nd);if(m){var y=+m[3];if(y>2400)y-=543;nd=y+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2)}else if(!/^\d{4}-\d{2}-\d{2}$/.test(nd))nd='';
-        if(f.pts.length<200)f.pts.push({province:pv,device:String(c[1]||'').trim(),pkg:String(c[2]||'').trim(),need_date:nd,note:String(c[4]||'').trim()})});
+        var nd=String(c[2]||'').trim(),m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(nd);if(m){var y=+m[3];if(y>2400)y-=543;nd=y+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2)}else if(!/^\d{4}-\d{2}-\d{2}$/.test(nd))nd='';
+        if(f.pts.length<200)f.pts.push({province:pv,device:String(c[1]||'').trim(),pkg:'',need_date:nd,note:String(c[3]||'').trim()})});
       w.remove();f.n_est=f.pts.length;sqEdDraw();toast('เพิ่ม '+rows.length+' จุด'+(bad?' · '+bad+' จุดชื่อจังหวัดไม่ตรง เลือกใหม่':''),bad?1:0)}}}
-function sqS3(){var f=A.sqEd.f,E=A.sqEd;
-  return '<h3>รายละเอียดเพิ่มเติม + เอกสาร</h3><label class="sq-l">รายละเอียดเพิ่มเติม<textarea id="sq-dtl" rows="3" maxlength="2000">'+esc(f.detail)+'</textarea></label>'+
-   '<div class="sq-g2"><label class="sq-l">วันเริ่ม MA<input id="sq-mas" type="date" value="'+esc(f.ma_start)+'"></label><label class="sq-l"><span>วันสิ้นสุด MA <i>*</i></span><input id="sq-mae" type="date" value="'+esc(f.ma_end)+'"><small id="sq-mad">'+sqMaLen(f)+'</small></label>'+
-   '<label class="sq-l">มูลค่า MA ต่อปี · บาท · ไม่บังคับ<input id="sq-mav" type="number" min="0" value="'+esc(f.ma_value)+'"></label><div></div></div>'+
-   '<h4 class="sq-h4">เอกสาร</h4><label class="sq-drop"><input type="file" id="sq-file" accept="application/pdf,image/png,image/jpeg,image/webp,.xlsx,.docx" multiple hidden>'+ic('ul')+'<b>ลากไฟล์มาวาง หรือกดเลือกไฟล์</b><small>PDF รูป Excel Word · ใบสั่งซื้อ · สัญญา · แผนผังจุดติดตั้ง · ไฟล์ละไม่เกิน 10 MB · สูงสุด 8 ไฟล์</small></label>'+
-   '<div class="sq-fs">'+(f.files||[]).map(function(x){return '<div class="sq-f">'+ic('dl')+'<span><b>'+esc(x.name)+'</b><small>'+sqKb(x.size)+'</small></span><button class="btn sm" data-sqfd="'+esc(x.k)+'">ลบ</button></div>'}).join('')+'</div>'+(E.id?'':'<p class="faint">แนบไฟล์แล้วระบบจะบันทึกร่างให้ก่อน</p>')}
-function sqMaLen(f){if(!f.ma_start||!f.ma_end)return '';var a=new Date(f.ma_start),b=new Date(f.ma_end),m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth()+(b.getDate()>=a.getDate()?1:0);return m>0?m+' เดือน · คำนวณ':''}
-function sqB3(){var f=A.sqEd.f,E=A.sqEd;
-  ['sq-mas','sq-mae'].forEach(function(k){$('#'+k).onchange=function(){f.ma_start=sqV('sq-mas');f.ma_end=sqV('sq-mae');$('#sq-mad').textContent=sqMaLen(f)}});
-  var up=function(files){sqRead();files=[].slice.call(files||[]);if(!files.length)return;var big=files.filter(function(x){return x.size>10485760});if(big.length){toast(big[0].name+' ใหญ่เกิน 10 MB',1);return}
-    (E.id?Promise.resolve():sqSave()).then(function(){return files.reduce(function(p,file){return p.then(function(){return new Promise(function(ok,no){var rd=new FileReader();rd.onload=function(){aCall('srFileAdd',{id:E.id,name:file.name,data:rd.result}).then(ok).catch(no)};rd.onerror=function(){no(new Error('อ่านไฟล์ไม่ได้'))};rd.readAsDataURL(file)})}).then(function(x){f.files=x.r.files;f.no=x.r.no})},Promise.resolve())})
-     .then(function(){toast('แนบไฟล์แล้ว');sqEdDraw()}).catch(function(e){toast(e.message,1);sqEdDraw()})};
-  $('#sq-file').onchange=function(){up(this.files)};
-  var dz=$('.sq-drop');dz.ondragover=function(e){e.preventDefault();dz.classList.add('on')};dz.ondragleave=function(){dz.classList.remove('on')};dz.ondrop=function(e){e.preventDefault();dz.classList.remove('on');up(e.dataTransfer.files)};
-  $$('[data-sqfd]').forEach(function(b){b.onclick=function(){sqRead();aCall('srFileDel',{id:E.id,k:b.dataset.sqfd}).then(function(x){f.files=x.r.files;sqEdDraw()}).catch(function(e){toast(e.message,1)})}})}
-function sqS4(){var f=A.sqEd.f,E=A.sqEd,rv=f.steps.filter(function(x){return x.r==='review'})[0],ap=f.steps.filter(function(x){return x.r==='approve'});if(!ap.length)ap=[{r:'approve',i:''}];
-  var nP=new Set(f.pts.map(function(p){return p.province}).filter(Boolean)).size;
-  return '<div class="sq-g2 sq-s4"><div><h3>ผู้ตรวจสอบ และผู้อนุมัติ</h3>'+
-   '<label class="sq-l">ผู้ตรวจสอบ · ไม่บังคับ<input id="sq-rev" list="sq-emps" value="'+esc(rv?sqEmpName(rv.i):'')+'" placeholder="ค้นชื่อพนักงาน"></label>'+
-   ap.map(function(x,i){return '<label class="sq-l"><span>ผู้อนุมัติขั้นที่ '+(i+1)+(i===0?' <i>*</i></span>':'')+'<span class="sq-ar2"><input data-sqap="'+i+'" list="sq-emps" value="'+esc(sqEmpName(x.i))+'" placeholder="ค้นชื่อพนักงาน">'+(i>0?'<button class="btn sm" data-sqapx="'+i+'">ลบขั้น</button>':'')+'</span></label>'}).join('')+
-   (ap.length<3?'<button class="btn sm" id="sq-apadd">+ เพิ่มขั้นอนุมัติ</button>':'')+'<p class="faint">ผู้ตรวจสอบดูก่อน แล้วผู้อนุมัติทีละขั้นตามลำดับ · อนุมัติครบแล้วผู้รับผิดชอบ SIM เปิดใช้งาน</p></div>'+
-   '<div><h3>ตรวจก่อนส่ง</h3><div class="sq-kv sq-kv1"><div><small>ประเภท</small><b>'+esc(SQ_KIND[f.kind])+'</b></div><div><small>โปรเจกต์</small><b>'+esc(f.proj_no||'—')+'</b><span>'+esc(f.project)+'</span></div><div><small>ลูกค้า</small><b>'+esc(f.customer||'—')+'</b><span>'+(f.proj_years?esc(f.proj_years)+' ปี':'')+'</span></div>'+
-   '<div><small>จุดติดตั้ง</small><b>'+f.pts.length+' จุด · '+nP+' จังหวัด</b><span>'+(f.need_date?'ต้องการใช้ '+sqD(f.need_date):'')+'</span></div><div><small>แพ็กเกจ</small><b>'+esc(f.pkg||'ตามรายจุด')+'</b></div><div><small>MA</small><b>'+(f.ma_end?sqD(f.ma_start)+' – '+sqD(f.ma_end):'—')+'</b><span>'+sqMaLen(f)+'</span></div><div><small>เอกสาร</small><b>'+(f.files||[]).length+' ไฟล์</b></div></div>'+
-   (E.pr&&E.pr.length?'<div class="alert sq-pr"><b>ตรวจข้อมูลก่อนส่ง</b>'+E.pr.map(function(p){return '<div>· '+esc(p)+'</div>'}).join('')+'<small>ส่งไม่ได้จนกว่าจะครบ · กดบันทึกร่างเพื่อตรวจใหม่</small></div>':E.id?'<div class="sq-okbox">'+ic('check')+' ข้อมูลครบ ส่งได้</div>':'<p class="faint">กดบันทึกร่างเพื่อตรวจข้อมูลก่อนส่ง</p>')+'</div></div>'}
-function sqB4(){var f=A.sqEd.f;
-  if($('#sq-apadd'))$('#sq-apadd').onclick=function(){sqRead();var ap=f.steps.filter(function(x){return x.r==='approve'});if(ap.length<3){f.steps.push({r:'approve',i:''});sqEdDraw()}};
-  $$('[data-sqapx]').forEach(function(b){b.onclick=function(){sqRead();var k=+b.dataset.sqapx,n=-1;f.steps=f.steps.filter(function(x){if(x.r!=='approve')return true;n++;return n!==k});sqEdDraw()}})}
+/* ── ขั้น 3 ผู้อนุมัติ + ส่ง (Figma 101 F3): 1 DM อนุมัติ (ระบบเลือกตามแผนก · หลายคน = เลือก 1) → 2 ผู้ตรวจสอบ (บังคับ · ค้นชื่อ รหัส ตำแหน่ง) → 3 ผู้รับผิดชอบ SIM แจ้ง dtac (อัตโนมัติ) ── */
+function sqEmp(id){return (A.sqPP||[]).filter(function(e){return e.i===id})[0]||null}
+function sqAv(e,s){var p=String(e.n||'').split(' ');return av({id:e.i,first_name:p[0]||'?',last_name:p[1]||''},s)}
+function sqSub(e){return [e.p,e.d,e.c?'รหัส '+e.c:''].filter(Boolean).join(' · ')}
+function sqDms(){var me=A.sqB.me.id;return (((A.sqPX||{}).dm)||[]).filter(function(id){return id!==me&&sqEmp(id)})}
+function sqStepOf(r){var x=(A.sqEd.f.steps||[]).filter(function(s){return s.r===r})[0];return x&&x.i||''}
+function sqSetStep(r,id){var a=r==='approve'?id:sqStepOf('approve'),v=r==='review'?id:sqStepOf('review');A.sqEd.f.steps=[{r:'approve',i:a}].concat(v?[{r:'review',i:v}]:[])}
+function sqApErr(){var a=sqStepOf('approve'),v=sqStepOf('review');return !a?'ยังไม่เลือก DM ผู้อนุมัติ':!v?'ยังไม่เลือกผู้ตรวจสอบ':a===v?'DM และผู้ตรวจสอบต้องเป็นคนละคน':''}
+function sqPick(r){return '<div class="sqd-dd" data-sqdd="'+r+'"><label class="sqd-in">'+ic('search')+'<input data-sqq="'+r+'" placeholder="ค้นชื่อ รหัส หรือตำแหน่ง" autocomplete="off"></label><div class="sqd-ddl" hidden></div></div>'}
+function sqCard(e,extra){return '<div class="sqd-pc">'+sqAv(e,44)+'<div><b>'+esc(e.n)+'</b><small>'+esc(sqSub(e))+'</small></div>'+(extra||'')+'</div>'}
+function sqS3(){var f=A.sqEd.f,E=A.sqEd,ch=E.chg||(E.chg={}),dms=sqDms(),sim=((A.sqPX||{}).sim)||[],dept=A.sqB.me.dept||'';
+  if(!sqStepOf('approve')&&dms.length===1)sqSetStep('approve',dms[0]);
+  var ap=sqStepOf('approve'),rv=sqStepOf('review'),ae=sqEmp(ap),re=sqEmp(rv),tag=function(id){return sim.indexOf(id)>=0?'<span class="sqd-tag">ผู้รับผิดชอบ SIM</span>':''};
+  var dmSub,dmH;
+  if(dms.length===1&&ap===dms[0]){dmSub='DM ของแผนก '+dept;dmH=sqCard(ae,'<span class="sqd-auto">'+ic('check')+'ระบบเลือกให้ตามแผนก</span>')}
+  else if(dms.length>1){dmSub='แผนก '+dept+' มี DM '+dms.length+' คน · เลือก 1 คน';dmH='<div class="sqd-ch">'+dms.map(function(id){var e=sqEmp(id);return '<label class="sqd-pc sqd-rd'+(ap===id?' on':'')+'"><input type="radio" name="sq-dm" value="'+esc(id)+'"'+(ap===id?' checked':'')+'>'+sqAv(e,40)+'<div><b>'+esc(e.n)+'</b><small>'+esc(sqSub(e))+'</small></div></label>'}).join('')+'</div>'}
+  else{dmSub=dms.length?'DM ของแผนก '+dept:'แผนกนี้ยังไม่มี Department Manager · ค้นชื่อผู้อนุมัติ';dmH=ae&&!ch.approve?sqCard(ae,'<button class="btn sm" data-sqchg="approve">เปลี่ยน</button>'):sqPick('approve')}
+  var rvH=re&&!ch.review?sqCard(re,tag(rv)+'<button class="btn sm" data-sqchg="review">เปลี่ยน</button>'):sqPick('review');
+  var nP=new Set(f.pts.map(function(p){return p.province}).filter(Boolean)).size,nd=f.pts.map(function(p){return p.need_date}).filter(Boolean).sort()[0]||'';
+  var loc=(E.pr||[]).filter(function(p){return !/DM ผู้อนุมัติ|ผู้ตรวจสอบ|ผู้อนุมัติ/.test(p)}),am=sqApErr();if(am)loc.push(am);
+  var ar='<span class="sqd-ar">›</span>';
+  return '<div class="sq-g2 sq-s4"><div><h3>ผู้อนุมัติ และผู้ตรวจสอบ</h3><div class="sqd-ap">'+
+   '<div class="sqd-st"><h5><span class="n">1</span>DM อนุมัติ <i>*</i><em>'+esc(dmSub)+'</em></h5>'+dmH+'</div>'+
+   '<div class="sqd-st"><h5><span class="n">2</span>ผู้ตรวจสอบ <i>*</i><em>ค้นชื่อ รหัส หรือตำแหน่ง</em></h5>'+rvH+'</div>'+
+   '<div class="sqd-st sqd-st3"><h5><span class="n">3</span>แจ้ง dtac และเปิดใช้งาน<em>อัตโนมัติ</em></h5><div class="sqd-pc"><span class="sqd-dt">SIM</span><div><b>ผู้รับผิดชอบ SIM</b><small>ระบบสร้างร่างอีเมลแจ้ง dtac ให้ · กดส่ง → dtac เปิดซิม → บันทึกเบอร์ → เปิดใช้งาน</small></div></div></div></div>'+
+   '<div class="sqd-flow"><b>ขอเบิก</b>'+ar+'<b>DM อนุมัติ</b>'+ar+'<b>ตรวจสอบ</b>'+ar+'แจ้ง dtac'+ar+'dtac เปิดซิม'+ar+'เปิดใช้งาน</div></div>'+
+   '<div><h3>ตรวจก่อนส่ง</h3><div class="sq-kv sq-kv1"><div><small>ประเภท</small><b>'+esc(SQ_KIND[f.kind])+'</b></div><div><small>โปรเจกต์</small><b>'+esc(f.proj_no||'—')+'</b><span>'+esc(f.project)+'</span></div><div><small>ลูกค้า</small><b>'+esc(f.customer||'—')+'</b></div>'+
+   '<div><small>จุดติดตั้ง</small><b>'+f.pts.length+' จุด · '+nP+' จังหวัด</b><span>'+(nd?'ต้องการใช้เร็วสุด '+sqD(nd):'')+'</span></div><div><small>ลำดับ</small><b>'+esc((ae?ae.n:'ยังไม่เลือก DM')+' → '+(re?re.n:'ยังไม่เลือกผู้ตรวจสอบ')+' → แจ้ง dtac')+'</b></div></div>'+
+   (loc.length?'<div class="alert sq-pr"><b>ตรวจข้อมูลก่อนส่ง</b>'+loc.map(function(p){return '<div>· '+esc(p)+'</div>'}).join('')+'</div>':E.id?'<div class="sq-okbox">'+ic('check')+' ข้อมูลครบ ส่งได้</div>':'')+'</div></div>'}
+function sqB3(){var E=A.sqEd,ch=E.chg||(E.chg={});
+  $$('input[name=sq-dm]').forEach(function(r){r.onchange=function(){sqSetStep('approve',r.value);sqEdDraw()}});
+  $$('[data-sqchg]').forEach(function(b){b.onclick=function(){ch[b.dataset.sqchg]=1;sqEdDraw();var i=$('[data-sqq="'+b.dataset.sqchg+'"]');if(i)i.focus()}});
+  $$('[data-sqq]').forEach(function(inp){var r=inp.dataset.sqq,box=inp.closest('.sqd-dd').querySelector('.sqd-ddl'),sim=((A.sqPX||{}).sim)||[],me=A.sqB.me.id;
+    var draw=function(){var q=inp.value.trim().toLowerCase(),other=sqStepOf(r==='approve'?'review':'approve'),L=(A.sqPP||[]).filter(function(e){return e.i!==me&&e.i!==other&&(!q||(e.n+' '+e.k+' '+e.c+' '+e.p+' '+e.d).toLowerCase().indexOf(q)>=0)});
+      if(r==='review')L.sort(function(a,b){return (sim.indexOf(b.i)>=0)-(sim.indexOf(a.i)>=0)});
+      box.hidden=false;box.innerHTML=(L.length?L.slice(0,8).map(function(e){return '<div class="it" data-sqsel="'+esc(e.i)+'">'+sqAv(e,38)+'<div><b>'+esc(e.n)+(e.k?' ('+esc(e.k)+')':'')+'</b><small>'+esc(sqSub(e))+'</small></div>'+(sim.indexOf(e.i)>=0?'<span class="sqd-tag">ผู้รับผิดชอบ SIM</span>':'')+'</div>'}).join(''):'<div class="ft">ไม่พบพนักงาน</div>')+(L.length>8?'<div class="ft">แสดง 8 จาก '+L.length+' คน · พิมพ์เพิ่มเพื่อค้นให้แคบลง</div>':'<div class="ft">ไม่แสดงตัวคุณ และคนที่เลือกในอีกขั้น</div>');
+      $$('[data-sqsel]',box).forEach(function(it){it.onmousedown=function(ev){ev.preventDefault();sqSetStep(r,it.dataset.sqsel);delete ch[r];sqEdDraw()}})};
+    inp.oninput=draw;inp.onfocus=draw;inp.onblur=function(){setTimeout(function(){box.hidden=true},150)};
+    inp.onkeydown=function(ev){if(ev.key==='Escape'){box.hidden=true;if(sqStepOf(r)){delete ch[r];sqEdDraw()}}}})}
