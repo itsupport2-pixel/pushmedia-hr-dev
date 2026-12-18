@@ -16,7 +16,7 @@
  *   จากนั้นเลือกฟังก์ชัน checkSetup → Run → อนุญาตสิทธิ์ → installTrigger → Run
  */
 
-var VERSION = '1.1';
+var VERSION = '1.2';
 var DEFAULT_URL = '__PMHR_URL__';
 var LABEL = 'SIM/dtac';
 var MAX_PER_RUN = 20;
@@ -43,7 +43,9 @@ function api_(op, data) {
 function allowed_(addrs) {
   var doms = P_('ALLOWED_DOMAINS').toLowerCase().split(/[\s,;]+/).filter(String);
   if (!doms.length) throw new Error('ยังไม่ได้ตั้ง ALLOWED_DOMAINS');
-  var bad = addrs.filter(function (a) { var d = String(a).toLowerCase().split('@')[1] || ''; return !doms.some(function (x) { return d === x || d.slice(-(x.length + 1)) === '.' + x; }); });
+  /* 1.2: กล่องผู้ส่งเอง (เมลทดสอบ) ส่งได้เสมอ ไม่ต้องอยู่ใน ALLOWED_DOMAINS */
+  var self = [me_(), P_('FROM_ALIAS')].map(function (x) { return String(x || '').toLowerCase(); }).filter(String);
+  var bad = addrs.filter(function (a) { if (self.indexOf(String(a).toLowerCase()) >= 0) return false; var d = String(a).toLowerCase().split('@')[1] || ''; return !doms.some(function (x) { return d === x || d.slice(-(x.length + 1)) === '.' + x; }); });
   if (bad.length) throw new Error('ผู้รับนอกโดเมนที่อนุญาต: ' + bad.join(', '));
 }
 function list_(v) { return (Array.isArray(v) ? v : String(v || '').split(/[\s,;]+/)).map(function (a) { return String(a).trim(); }).filter(function (a) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a); }); }
