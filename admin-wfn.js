@@ -4,7 +4,7 @@ var WFN_ROLE_L={approver:'ผู้อนุมัติขั้นปัจจ
 var WFN_ROLES={leave:['approver','employee','hr','dept_head'],messenger:['requester','assignee','messengers','organizers','hr'],help_new:['hr'],monthsum:['top10','employee','leads','hr','dept_heads','execs']};
 var WFN_MAIN=[['help_new','แจ้งเข้าระบบไม่ได้'],['leave','การลา'],['messenger','งานเมสเซนเจอร์'],['monthsum','สรุปประจำเดือน'],['leave_week','สรุปการลาประจำสัปดาห์']];
 function wfnBase(t){return /^leave/.test(t)?'leave':t}
-WF_CARD.auto='ข้อความ/การ์ดเดิมของระบบ';
+WF_CARD.auto='ข้อความ/การ์ดเดิมของระบบ';WF_CARD.oab_total='การ์ดแสดงยอดรวมอย่างเดียว (ไม่แสดงยอดรายย่อย)';
 /* Workflow ของการแจ้งเตือนอื่น ๆ (10 พ.ย. 2569) · ช่องทาง "ในระบบ" = กระดิ่ง · ผู้รับ subject = ผู้รับตามเหตุการณ์ */
 function wfnSub(t,n){var T=((A.wfd||{}).trig||{})[t];if(!T||!T.multi||!n||typeof WE==='undefined'||!WE||!WE.g||WE.g.nodes.indexOf(n)<0)return t;return wfBranch(n.id)||t}   // 12 พ.ย. 2569 ทุกขั้นตอน: กล่องส่งแจ้งเตือนใช้ข้อมูลของเหตุการณ์ในทางนั้น
 function wfnSimple(t){var T=((A.wfd||{}).trig||{})[t];return T&&T.simple?T:null}
@@ -33,7 +33,7 @@ function wfnCards(trig,br,to){var b=wfnBase(trig);if(wfnSimple(trig))return ['au
   if(b==='help_new')return ['text'];
   var dec=['ok','no','back'].indexOf(br)>=0||trig==='leave_decided',onlyEmp=to.length===1&&to[0]==='employee';
   return dec?(onlyEmp?['result','text']:['result','request','text']):onlyEmp?['receipt','text']:['request','text']}
-function wfnGCards(trig,br){var b=wfnBase(trig);if(wfnSimple(trig))return ['auto','text'];if(b==='monthsum')return ['ms_ready','text'];if(b==='messenger')return {'new':['msg_job','text'],cancel:['msg_cancel','msg_status','text'],late:['msg_overdue','text']}[br]||['msg_status','text'];if(b==='help_new')return ['help','text'];return ['summary','text']}
+function wfnGCards(trig,br){var b=wfnBase(trig);if(trig==='oab_cycle')return ['auto','oab_total','text'];if(wfnSimple(trig))return ['auto','text'];if(b==='monthsum')return ['ms_ready','text'];if(b==='messenger')return {'new':['msg_job','text'],cancel:['msg_cancel','msg_status','text'],late:['msg_overdue','text']}[br]||['msg_status','text'];if(b==='help_new')return ['help','text'];return ['summary','text']}
 function wfnFields(trig,br){var b=wfnBase(trig),dp=((A.d&&A.d.org&&A.d.org.departments)||[]).map(function(d){return [d.name,d.name]});
   var F=b==='monthsum'||wfnSimple(trig)?[]:wfFields(b==='leave'?(['ok','no','back'].indexOf(br)>=0?'leave_decided':'leave_new'):trig);return F.concat([['rdept','แผนกของผู้รับ','sel',dp]])}
 function wfnInsp(n,c,trig){var b=wfnBase(trig),br=(b==='leave'||b==='messenger'||b==='monthsum')?wfBranch(n.id):'',ch=c.ch=c.ch||{},to=c.to=c.to||[];c.people=c.people||[];c.mails=c.mails||[];c.conds=c.conds||[];
