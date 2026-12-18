@@ -3032,3 +3032,11 @@ b.bad{color:#DC2626}
 .side svg.oab-nic{width:20px;height:20px;flex:none}
 .side svg.oab-nic rect{fill:currentColor}.side svg.oab-nic path{fill:var(--nav,#0B0B0B)}
 .side a.on svg.oab-nic rect,.side a:hover svg.oab-nic rect{fill:#06C755}.side a.on svg.oab-nic path,.side a:hover svg.oab-nic path{fill:#fff}
+
+/* อีเมลแจ้ง dtac · คำขอเบิก SIM (18 ธ.ค. 2569 · admin-simmail.js · Figma หน้า 101 B15) */
+.sm-row{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}.sm-row>span:first-child{color:var(--mut)}
+.sm-ol{margin:6px 0 10px;padding-left:20px;font-size:13px;line-height:1.7;color:var(--mut)}.sm-ol b{color:var(--ink,#111)}
+.sm-kb{margin:10px 0;padding:12px 14px;border:1px solid #F5D9A8;background:#FFF8EC;border-radius:10px;display:flex;flex-direction:column;gap:4px;font-size:13px}.sm-kb small{color:#7A5A1F}
+.sm-kc{display:flex;gap:8px;align-items:center;margin-top:6px}.sm-kc code{flex:1;min-width:0;overflow-wrap:anywhere;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12.5px}
+.sm-ls{display:flex;flex-direction:column;gap:8px}.sm-li{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px}.sm-li>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.sm-li b{font-size:13.5px;overflow-wrap:anywhere}.sm-li small{font-size:12px;color:var(--mut);overflow-wrap:anywhere}.sm-li .sq-b{align-self:flex-start}
+.sm-pv{width:100%;height:340px;border:1px solid var(--line);border-radius:10px;background:#fff}

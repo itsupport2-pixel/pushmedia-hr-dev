@@ -27,7 +27,7 @@ function bSq(){
   var f=sqF(),t=null;
   $('#sq-new').onclick=function(){sqEdit(null)};
   $('#sq-q').oninput=function(){clearTimeout(t);var v=this.value;t=setTimeout(function(){f.q=v;sqLoad()},250)};
-  aCall('srBoot').then(function(b){A.sqB=b;sqTabs();sqLoad()}).catch(function(e){$('#sq-body').innerHTML='<div class="alert">'+esc(e.message)+'</div>'})}
+  aCall('srBoot').then(function(b){A.sqB=b;sqTabs();sqLoad();if(b.me.sim&&typeof smBtn==='function')smBtn()}).catch(function(e){$('#sq-body').innerHTML='<div class="alert">'+esc(e.message)+'</div>'})}
 function sqTabs(){var b=A.sqB,f=sqF(),n=b.n||{},T=[['sqm','mine','คำขอของฉัน',n.mine],['sqt','todo','รออนุมัติ',n.todo]];
   if(b.me.sim)T.push(['sqq','queue','คิวเปิดใช้งาน',n.queue],['sqa','all','ทั้งหมด',null]);
   if(!T.some(function(x){return x[1]===f.box}))f.box='mine';
@@ -62,6 +62,7 @@ function sqDet(d){var r=d.r,cb=$('.drw .cb');if(!cb)return;A.sqCur=d;$('.drw h3'
   if(c.edit)ft.push('<button class="btn" id="sq-edit">แก้ไข</button>');
   if(c.submit&&!d.problems.length)ft.push('<button class="btn pri" id="sq-send">ส่งคำขอ</button>');
   if(c.decide)ft.push('<button class="btn" id="sq-no">ไม่อนุมัติ</button><button class="btn" id="sq-back">ส่งกลับแก้ไข</button><button class="btn pri" id="sq-ok">'+((r.steps[r.cur_i]||{}).r==='review'?'ตรวจแล้ว ส่งต่อ':'อนุมัติ')+'</button>');
+  if(c.activate)ft.push('<button class="btn" id="sq-mail">ส่งเมลแจ้ง dtac</button>');
   if(c.activate)ft.push('<button class="btn pri" id="sq-act">เปิดใช้งาน SIM</button>');
   var fo=$('.drw .sq-cf');if(!fo){fo=document.createElement('div');fo.className='ch sq-cf';$('.drw').appendChild(fo)}fo.innerHTML=ft.join('');fo.style.display=ft.length?'':'none';
   $$('[data-sqfg]').forEach(function(b){b.onclick=function(){sqFileOpen(r.id,b.dataset.sqfg)}});
@@ -72,7 +73,8 @@ function sqDet(d){var r=d.r,cb=$('.drw .cb');if(!cb)return;A.sqCur=d;$('.drw h3'
   if($('#sq-ok'))$('#sq-ok').onclick=function(){var b=this;busy(b,1);run('srDecide',{id:r.id,act:'ok'},'บันทึกแล้ว').then(function(){busy(b,0)})};
   if($('#sq-no'))$('#sq-no').onclick=function(){sqNoteAsk('ไม่อนุมัติ','เหตุผลที่ไม่อนุมัติ',function(v){run('srDecide',{id:r.id,act:'no',note:v},'แจ้งผู้ยื่นแล้ว')})};
   if($('#sq-back'))$('#sq-back').onclick=function(){sqNoteAsk('ส่งกลับแก้ไข','สิ่งที่ต้องแก้ไข',function(v){run('srDecide',{id:r.id,act:'back',note:v},'ส่งกลับให้ผู้ยื่นแล้ว')})};
-  if($('#sq-act'))$('#sq-act').onclick=function(){sqAct(d)}}
+  if($('#sq-act'))$('#sq-act').onclick=function(){sqAct(d)};
+  if(typeof smDet==='function')smDet(d)}
 /* ช่องใส่เหตุผล (ไม่อนุมัติ / ส่งกลับ) · ใช้ ask() เดิม + ช่องข้อความ */
 function sqNoteAsk(title,lb,done){var w=document.createElement('div');w.className='ask-w sq-ask';w.innerHTML='<div class="ask" role="dialog" aria-label="'+esc(title)+'"><div class="ask-b"><h3>'+esc(title)+'</h3><label class="sq-l">'+esc(lb)+'<textarea id="sq-note" rows="3" maxlength="500"></textarea></label></div><div class="ask-f"><span class="sp"></span><button class="btn" data-x>ยกเลิก</button><button class="btn pri" data-y>'+esc(title)+'</button></div></div>';
   document.body.appendChild(w);var ta=w.querySelector('textarea');ta.focus();
