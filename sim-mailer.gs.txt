@@ -10,7 +10,7 @@
  *   Project Settings › Script Properties
  *     SIM_API_URL      (ไม่บังคับ ถ้าดาวน์โหลดสคริปต์จากหน้า ตั้งค่าอีเมล dtac · ใส่ที่อยู่ให้แล้ว)
  *     SIM_API_KEY      กุญแจเชื่อมจากหน้า ตั้งค่าอีเมล dtac (แสดงครั้งเดียว · ห้ามส่งในแชต)
- *     ALLOWED_DOMAINS  โดเมนผู้รับที่อนุญาต คั่นด้วยจุลภาค เช่น dtac.co.th,push.co.th
+ *     ALLOWED_DOMAINS  โดเมนผู้รับที่อนุญาต คั่นด้วยจุลภาค เช่น dtac.co.th,truecorp.co.th
  *     FROM_ALIAS       (ไม่บังคับ) ที่อยู่ "ส่งในนาม" ที่เพิ่มไว้ใน Gmail แล้ว
  *     SENDER_NAME      (ไม่บังคับ) ชื่อผู้ส่ง ค่าเริ่มต้น Push Media · SIM
  *   จากนั้นเลือกฟังก์ชัน checkSetup → Run → อนุญาตสิทธิ์ → installTrigger → Run

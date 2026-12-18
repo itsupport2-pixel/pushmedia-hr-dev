@@ -3071,3 +3071,16 @@ b.bad{color:#DC2626}
 .sm-kp{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:10px}.sm-kp>div{border:1px solid var(--line);border-radius:12px;padding:12px 14px}.sm-kp small{display:block;color:#71717A;font-size:12px}.sm-kp b{display:block;font-size:24px;margin-top:2px}.sm-kp b.sm-t{font-size:14px;margin-top:8px}.sm-kp .bad{border-color:#F5CCC7;background:#FDF6F5}.sm-kp .bad b{color:#B42318}
 @media (max-width:1000px){.sm-set,.sm-2{grid-template-columns:1fr}.sm-r{grid-template-columns:1fr;gap:4px}.sm-r>span:first-child{padding-top:0}}
 .sm-r input{font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff;color:var(--fg);min-height:42px;outline:0}.sm-r input:focus{border-color:var(--fg)}.sm-r input:disabled{background:#F6F7F9;color:#71717A}
+/* แม่แบบอีเมล dtac + เขียนเมลแบบ Gmail (18 ธ.ค. 2569) */
+.sm-def{font-size:12px;color:#8A5A00;background:#FFF7E6;border:1px solid #F5DEB0;border-radius:8px;padding:6px 10px;margin:6px 0 2px}
+.sm-tl{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sm-tr{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px 14px}.sm-tr>div{flex:1;min-width:0}
+.sm-tr b{display:block;font-size:14px}.sm-tr small{display:block;color:#71717A;font-size:12px}.sm-tr .sm-ts{color:#52525B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.sm-own{display:inline-flex;font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;background:#E3F2FB;color:#0A6C99;margin-left:4px;vertical-align:2px}
+.sm-vs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}.sm-vs>small{color:#71717A;font-size:12px;margin-right:4px}.sm-vs code{font-size:12px;background:#F4F5F7;border-radius:6px;padding:2px 7px}
+.sm-vb{font:inherit;font-size:12px;background:#F4F5F7;border:1px solid transparent;border-radius:6px;padding:3px 8px;cursor:pointer}.sm-vb:hover{border-color:var(--line);background:#fff}.sm-vb:disabled{cursor:default;opacity:.6}
+.sm-pvs{font-size:12.5px;color:#52525B;margin:0 0 6px}
+.sm-kd{display:inline-flex;gap:4px;background:#F4F5F7;border-radius:10px;padding:3px;margin:10px 0 2px}.sm-kt{font:inherit;font-size:13px;border:0;background:none;border-radius:8px;padding:6px 14px;cursor:pointer;color:#52525B}.sm-kt.on{background:#fff;color:#111;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}.sm-kt:disabled{opacity:.45;cursor:not-allowed}
+.sm-gm{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;margin-top:10px}.sm-gm>label{display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid #F1F2F4;min-height:42px}
+.sm-gm>label>span{width:58px;flex:none;color:#71717A;font-size:13px}.sm-gm>label>span i{color:#C0392B;font-style:normal}.sm-gm>label input{flex:1;border:0;outline:0;font:inherit;font-size:13.5px;padding:9px 0;background:none;min-width:0}
+.sm-gm textarea{display:block;width:100%;border:0;outline:0;font:inherit;font-size:13.5px;line-height:1.7;padding:12px 14px;resize:vertical;min-height:240px;box-sizing:border-box}
+@media (max-width:1000px){.sm-tl{grid-template-columns:1fr}}
