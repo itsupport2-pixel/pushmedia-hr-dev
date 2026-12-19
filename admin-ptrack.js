@@ -42,6 +42,8 @@ var PT_CSS='.pt-h1{display:flex;align-items:center;gap:10px}.pt-try{font-size:11
   '.pt-stp .d i{background:#12703A;color:#fff}.pt-stp .c i{background:#141414;color:#fff}.pt-stp .c{font-weight:600}.pt-stp .x i{border:1.5px solid #C9C9C9;color:#8A8A8A}.pt-stp .x{color:#8A8A8A}.pt-why{display:flex;gap:8px;align-items:flex-start;background:#F6F7F9;border-radius:8px;padding:9px 11px;font-size:12.5px;color:#5F5F5F;margin:8px 0}.pt-why b{color:#1B3A6B}'+
   '.pt-lg{display:flex;flex-direction:column;gap:0;font-size:13px}.pt-lg>div{display:grid;grid-template-columns:128px 1fr;gap:10px;padding:8px 0;border-top:1px solid #F1F2F4}.pt-lg>div:first-child{border-top:0}.pt-lg span{color:#8A8A8A;font-size:12px}.pt-lg small{display:block;color:#71717A}'+
   '.pt-acc{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.pt-acc .r{display:grid;grid-template-columns:minmax(0,1fr) 110px 110px;gap:10px;align-items:center;padding:9px 14px;border-top:1px solid #F1F2F4;font-size:13.5px}.pt-acc .r:first-child{border-top:0;background:#F7F8F9;font-weight:600;font-size:12.5px;color:#52525B}.pt-acc small{display:block;color:#8A8A8A;font-size:12px}.pt-acc .r>label{display:flex;justify-content:center}'+
+  '.pt-tms{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}.pt-tms>span{font-size:12.5px;color:#71717A;margin-right:2px}.pt-tm{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:#3F3F46}.pt-tm:hover{border-color:#A1A1AA}.pt-tm.on{background:#111;border-color:#111;color:#fff;font-weight:600}.pt-tm i{font-style:normal;font-size:11.5px;opacity:.7}'+
+  '.pt-tvg{border-top:1px solid #F1F2F4;padding:10px 0}.pt-tvg:first-child{border-top:0}.pt-tvg h4{margin:0 0 8px;font-size:13.5px;display:flex;align-items:center;gap:10px}.pt-tvg h4 label{font-weight:400;font-size:12.5px;color:#52525B;display:inline-flex;gap:5px;align-items:center}.pt-tvl{display:flex;gap:8px;flex-wrap:wrap}.pt-tvl label{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer;background:#fff}'+
   '@media(max-width:760px){.pt-q{min-width:0;flex:1}.pt-col{flex-basis:210px}}';
 function ptCss(){if(!$('#pt-css')){var s=document.createElement('style');s.id='pt-css';s.textContent=PT_CSS;document.head.appendChild(s)}}
 function ptF(){return A.ptF||(A.ptF={tab:'list',yr:0,q:'',st:'',show:false,team:''})}
@@ -57,14 +59,14 @@ function ptStg(st){var c=PT_COL[st.c]||PT_COL.gray;return '<span class="pt-stg" 
 function vPtrack(){ptCss();var f=ptF(),adm=A.d&&A.d.me&&(A.d.me.role==='admin'||A.d.me.id==='admin');if(f.tab==='set'&&!adm)f.tab='list';
   return '<div class="ph"><div><h1 class="pt-h1">Project Tracklist <span class="pt-try">ทดลอง</span></h1><div class="sub">สร้างและติดตามโปรเจกต์ของบริษัท แทนชีต Project Tracklist · ช่วงทดลอง: เมนู Confirmed และตารางงานยังใช้ได้เหมือนเดิม</div></div></div>'+
     '<div class="pt-bar"><div class="pt-seg" role="tablist" id="pt-tabs"><button data-ptt="list" class="'+(f.tab==='list'?'on':'')+'">'+ptI('list',15)+'รายการ</button><button data-ptt="board" class="'+(f.tab==='board'?'on':'')+'">'+ptI('board',15)+'บอร์ดทีม</button>'+(adm?'<button data-ptt="set" class="'+(f.tab==='set'?'on':'')+'">'+ptI('set',15)+'ตั้งค่า</button>':'')+'</div><span class="sp"></span><span id="pt-tools"></span></div><div id="pt-body">'+SK('rows','กำลังโหลด…')+'</div>'}
-function bPtrack(){$$('[data-ptt]').forEach(function(b){b.onclick=function(){ptF().tab=b.dataset.ptt;$$('[data-ptt]').forEach(function(x){x.classList.toggle('on',x===b)});ptLoad()}});
+function bPtrack(){A.ptFx=1;$$('[data-ptt]').forEach(function(b){b.onclick=function(){ptF().tab=b.dataset.ptt;A.ptFx=1;$$('[data-ptt]').forEach(function(x){x.classList.toggle('on',x===b)});ptLoad()}});
   var n=A.ptN=(A.ptN||0)+1;(A.ptB?Promise.resolve(A.ptB):aCall('ptBoot')).then(function(b){if(n!==A.ptN||A.view!=='ptrack')return;A.ptB=b;var f=ptF();if(!f.yr)f.yr=b.thisYear;ptLoad()}).catch(function(e){var x=$('#pt-body');if(x)x.innerHTML='<div class="alert">'+esc(e.message)+'</div>'})}
 function ptLoad(){var f=ptF(),x=$('#pt-body');if(!x||!A.ptB)return;$('#pt-tools').innerHTML='';ptUt(null);if(f.tab==='board')return ptBoard();if(f.tab==='set')return ptSet();ptList()}
 function ptReboot(){return aCall('ptBoot').then(function(b){A.ptB=b;return b})}
 
 /* ── รายการ (ตารางแบบชีต · Figma D01–D05) ── */
-function ptList(){var f=ptF(),b=ptB(),x=$('#pt-body'),n=A.ptN=(A.ptN||0)+1;x.innerHTML=SK('rows','กำลังโหลด…');
-  aCall('ptList',{yr:f.yr,show:f.show}).then(function(d){if(n!==A.ptN||A.view!=='ptrack')return;A.ptRows=d.rows;f.show=d.show;ptListDraw()}).catch(function(e){x.innerHTML='<div class="alert">'+esc(e.message)+'</div>'})}
+function ptList(quiet){var f=ptF(),b=ptB(),x=$('#pt-body'),n=A.ptN=(A.ptN||0)+1;if(!quiet)x.innerHTML=SK('rows','กำลังโหลด…');   /* quiet = เปลี่ยนเฉพาะข้อมูล ไม่ล้างหน้า (19 ธ.ค. 2569 ผู้ใช้: กดแสดงยอดเงินแล้วโหลดหน้าใหม่ทั้งหมด เหมือนบั๊ก) */
+  return aCall('ptList',{yr:f.yr,show:f.show}).then(function(d){if(n!==A.ptN||A.view!=='ptrack')return;A.ptRows=d.rows;f.show=d.show;ptListDraw()}).catch(function(e){if(quiet){toast(e.message,1);return}x.innerHTML='<div class="alert">'+esc(e.message)+'</div>'})}
 function ptYears(){var b=ptB(),Y={};(b.years||[]).forEach(function(y){Y[y.yr]=y.n});if(!(b.thisYear in Y))Y[b.thisYear]=0;return Object.keys(Y).map(Number).sort()}
 function ptListDraw(){var f=ptF(),b=ptB(),me=b.me,x=$('#pt-body');if(!x)return;
   var q=f.q.toLowerCase(),R=(A.ptRows||[]).filter(function(r){return (!f.st||r.status===f.st)&&(!q||[r.code,r.file_name,r.client,r.grp,r.sale].join(' ').toLowerCase().indexOf(q)>=0)});
@@ -82,10 +84,11 @@ function ptListDraw(){var f=ptF(),b=ptB(),me=b.me,x=$('#pt-body');if(!x)return;
   x.innerHTML=bar+'<div class="pt-tw"><table class="pt-t"><thead><tr><th>Code</th><th>File Name</th><th>Client</th><th>Group</th><th>Sale</th><th>Status</th><th>Confirmed</th><th>ทีม</th><th>ขั้นตอน</th><th></th></tr></thead><tbody id="pt-tb">'+
     (R.length?R.map(row).join(''):'<tr><td colspan="10"><div class="pt-empty">'+((A.ptRows||[]).length?'ไม่พบโปรเจกต์ที่ค้นหา':'ยังไม่มีโปรเจกต์ในปี '+f.yr+(me.admin&&!b.total?' · ผู้ดูแลระบบนำเข้าเลข PM เดิมได้ที่แท็บ ตั้งค่า':''))+'</div></td></tr>')+'</tbody></table></div>'+
     '<div class="pt-foot"><span>ปี '+f.yr+' · '+R.length+' รายการ</span><span>กดที่ช่องเพื่อแก้ · กด Code เพื่อดูรายละเอียดและประวัติ</span>'+(f.show?'':'<span>ยอดเงินซ่อนอยู่ · ไม่ส่งตัวเลขมาที่เครื่อง</span>')+'</div>';
+  ptFxRun('list');
   $$('[data-pty]').forEach(function(bt){bt.onclick=function(){f.yr=+bt.dataset.pty;ptList()}});
   var qi=$('#pt-q');qi.oninput=function(){f.q=qi.value;clearTimeout(A.ptQT);A.ptQT=setTimeout(function(){var p=qi.selectionStart;ptListDraw();var n=$('#pt-q');n.focus();try{n.setSelectionRange(p,p)}catch(e){}},200)};
   $('#pt-st').onchange=function(){f.st=this.value;ptListDraw()};
-  if($('#pt-show'))$('#pt-show').onclick=function(){f.show=!f.show;ptList()};
+  if($('#pt-show'))$('#pt-show').onclick=function(){var bt=this;f.show=!f.show;busy(bt,1);ptList(true).then(function(){var z=$('#pt-show');if(z)busy(z,0)})};
   $('#pt-csv').onclick=ptCsv;if($('#pt-add'))$('#pt-add').onclick=ptNewRow;
   $$('#pt-tb tr[data-code]').forEach(function(tr){var code=tr.dataset.code;
     tr.querySelector('[data-ptopen]').onclick=function(){ptOpen(code)};
@@ -98,7 +101,7 @@ function ptSave(args){return aCall('ptSave',args).then(function(d){ptPut(d.row);
 function ptEdit(cell,code){var r=ptRow(code),k=cell.dataset.ed,b=ptB();if(!r||cell.querySelector('input,select'))return;
   var td=cell.parentNode,done=false,html;
   if(k==='status')html='<select>'+Object.keys(b.st).map(function(s){return '<option value="'+s+'"'+(r.status===s?' selected':'')+'>'+esc(b.st[s])+'</option>'}).join('')+'</select>';
-  else if(k==='team')html='<select><option value="">— ไม่มีทีม —</option>'+(b.teams||[]).map(function(t){return '<option value="'+esc(t.id)+'"'+(r.team===t.id?' selected':'')+'>'+esc(t.name+(t.dept?' · '+t.dept:''))+'</option>'}).join('')+'</select>';
+  else if(k==='team')html='<select><option value="">— ไม่มีทีม —</option>'+ptVisTeams().concat(r.team&&!ptVisTeams().some(function(t){return t.id===r.team})&&ptTeam(r.team)?[ptTeam(r.team)]:[]).map(function(t){return '<option value="'+esc(t.id)+'"'+(r.team===t.id?' selected':'')+'>'+esc(t.name+(t.dept?' · '+t.dept:''))+'</option>'}).join('')+'</select>';
   else if(k==='sale')html='<input list="pt-emps" value="'+esc(r.sale)+'">'+ptEmpList();
   else html='<input value="'+esc(k==='amt'?(r.amt==null?'':r.amt):r[k])+'"'+(k==='amt'?' inputmode="decimal"':'')+'>';
   var keep=td.innerHTML;td.innerHTML=html;var inp=td.querySelector('input,select');inp.focus();if(inp.select)inp.select();
@@ -116,7 +119,7 @@ function ptNewRow(){var f=ptF(),b=ptB(),tb=$('#pt-tb');if(!tb||$('#pt-newr'))ret
   var tr=document.createElement('tr');tr.id='pt-newr';tr.className='pt-new';
   tr.innerHTML='<td><div><select id="pn-co" title="บริษัท"><option value="PM">PM'+String(f.yr).slice(2)+'xxxx</option><option value="PL">PL'+String(f.yr).slice(2)+'xxxx</option></select></div></td><td><div><input id="pn-fn" placeholder="สถานที่ - งาน (Ver 1) วันที่"></div></td><td><div><input id="pn-cl" placeholder="Client"></div></td><td><div><input id="pn-gp" placeholder="Group"></div></td>'+
     '<td><div><input id="pn-sl" list="pt-emps" placeholder="Sale">'+ptEmpList()+'</div></td><td><div><select id="pn-st">'+Object.keys(b.st).map(function(s){return '<option value="'+s+'">'+esc(b.st[s])+'</option>'}).join('')+'</select></div></td>'+
-    '<td><div>'+(b.me.amt?'<input id="pn-am" inputmode="decimal" placeholder="฿">':'<span class="pt-mask">—</span>')+'</div></td><td><div><select id="pn-tm"><option value="">— ทีม —</option>'+(b.teams||[]).map(function(t){return '<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>'}).join('')+'</select></div></td>'+
+    '<td><div>'+(b.me.amt?'<input id="pn-am" inputmode="decimal" placeholder="฿">':'<span class="pt-mask">—</span>')+'</div></td><td><div><select id="pn-tm"><option value="">— ทีม —</option>'+ptVisTeams().map(function(t){return '<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>'}).join('')+'</select></div></td>'+
     '<td colspan="2"><div style="display:flex;gap:6px"><button class="btn pri sm" id="pn-ok">บันทึก</button><button class="btn sm" id="pn-x">ยกเลิก</button></div></td>';
   tb.insertBefore(tr,tb.firstChild);$('#pn-fn').focus();
   $('#pn-x').onclick=function(){tr.remove();if(!tb.children.length)ptListDraw()};
@@ -143,6 +146,24 @@ function ptCsv(){var f=ptF(),b=ptB(),R=A.ptRows||[];if(!R.length)return toast('�
   var L=[H.join(',')].concat(R.map(function(r){var t=ptTeam(r.team),st=r.status==='confirmed'&&r.team?ptStageOf(r).n:'';return [r.code,r.file_name,r.client,r.grp,r.sale,b.st[r.status]||r.status].concat(f.show?[r.amt==null?'':r.amt]:[]).concat([t?t.name:'',st]).map(q).join(',')}));
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+L.join('\n')],{type:'text/csv;charset=utf-8'}));a.download='Project-Tracklist-'+f.yr+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
 
+
+/* ── เอฟเฟ็กต์เปิดหน้า (19 ธ.ค. 2569 ผู้ใช้: "ให้มีเอฟเฟ็คเหมือนฟีเจอร์อื่น · ตัวเลขในการ์ดค่อยๆ ไล่ขึ้น · เด้งข้อมูลขึ้นตามลำดับ · บอร์ดทีมเด้งจากซ้ายไปขวา")
+ * ชุดเดียวกับ pgFx (admin-dash.js): เส้นโค้ง cubic-bezier(.2,.8,.2,1) · กล่องเลื่อนขึ้นทีละใบ · ตัวเลขนับจาก 0 · เล่นครั้งเดียวต่อการเข้าเมนู/เปลี่ยนแท็บ (ค้นหา แก้ไข ลากการ์ด ไม่เล่น) · ปิดเมื่อตั้งลดการเคลื่อนไหว
+ * ไม่แตะ pgFx / FXV ของเมนูอื่น */
+function ptFxRun(kind){if(!A.ptFx)return;A.ptFx=0;var c=$('#pt-body');if(!c||!Element.prototype.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var E='cubic-bezier(.2,.8,.2,1)',q=function(x){return [].slice.call(c.querySelectorAll(x))},up=function(e,d,y){e.animate([{opacity:0,transform:'translateY('+(y||14)+'px)'},{opacity:1,transform:'none'}],{duration:600,delay:d,easing:E,fill:'backwards'})};
+  if(kind==='board'){
+    q('.pt-bar > *').forEach(function(e,i){up(e,60*i)});
+    q('#pt-bd .pt-col').forEach(function(col,i){var d=200+110*i;col.animate([{opacity:0,transform:'translateX(-18px) translateY(10px)'},{opacity:1,transform:'none'}],{duration:650,delay:d,easing:E,fill:'backwards'});
+      [].slice.call(col.querySelectorAll('.pt-card')).forEach(function(k,j){k.animate([{opacity:0,transform:'translateY(16px) scale(.96)'},{opacity:1,transform:'none'}],{duration:560,delay:d+220+70*j,easing:E,fill:'backwards'})})});
+    up($('.pt-foot')||c,400);ptCount(q('.pt-kp b, .pt-ch .n'),1400);return}
+  if(kind==='set'){q(':scope > .card').forEach(function(e,i){up(e,90*i,18)});q('#pa-l .r').slice(0,14).forEach(function(e,i){up(e,260+35*i,8)});ptCount(q('.pt-kp b'),1200);return}
+  q(':scope > .pt-bar > *').forEach(function(e,i){up(e,50*i,10)});up($('.pt-tw')||c,120,16);
+  q('#pt-tb tr').slice(0,16).forEach(function(e,i){up(e,Math.min(260+40*i,900),10)});ptCount(q('.pt-foot > span:first-child'),1200)}
+function ptCount(els,D){var tx=[];els.forEach(function(el){var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),t;while((t=w.nextNode()))if(/\d/.test(t.nodeValue)&&!/^\s*\d{4}\s*$/.test(t.nodeValue))tx.push([t,t.nodeValue])});if(!tx.length)return;
+  var t0=performance.now();(function step(now){var p=Math.min(1,(now-t0)/D),k=1-Math.pow(1-p,3);
+    tx.forEach(function(x){x[0].nodeValue=p<1?x[1].replace(/(^|[^\d])(\d[\d,]*)(?!\d)/g,function(m,a,n){if(/^\d{4}$/.test(n)&&+n>1900)return m;var v=Math.round(+n.replace(/,/g,'')*k);return a+(n.indexOf(',')>0?v.toLocaleString('en-US'):v)}):x[1]});
+    if(p<1)requestAnimationFrame(step)})(t0)}
 /* ── หน้าต่างของเมนูนี้ (ช่องกรอกในตัว) ── */
 function ptModal(o,onOk){var w=document.createElement('div');w.className='pt-mw';w.innerHTML='<div class="pt-m'+(o.wide?' w':'')+'" role="dialog" aria-modal="true"><div class="pt-mh"><div>'+(o.head||'')+'<h3>'+esc(o.title)+'</h3>'+(o.sub?'<small>'+esc(o.sub)+'</small>':'')+'</div><span class="sp"></span><button class="pt-mb" data-x aria-label="ปิด">'+ptI('x',18)+'</button></div><div class="pt-mb2">'+o.body+'</div><div class="pt-mf">'+(o.foot?'<small>'+esc(o.foot)+'</small><span class="sp"></span>':'')+'<button class="btn" data-x>ยกเลิก</button>'+(o.ok?'<button class="btn pri" data-ok>'+o.ok+'</button>':'')+'</div></div>';
   var close=function(){document.removeEventListener('keydown',kd,true);w.remove()},kd=function(e){if(e.key==='Escape'){e.stopPropagation();close()}};document.addEventListener('keydown',kd,true);
@@ -171,22 +192,31 @@ function ptConfirmMove(r,cur,nx,after){var t=ptTeam(r.team);
     foot:'ช่วงทดลองยังไม่ส่ง LINE แจ้งทีม'},function(m){return aCall('ptMove',{code:r.code,to:nx.k,note:m.querySelector('#pm-note').value}).then(function(){toast('ส่งต่อแล้ว · '+nx.n);if(after)after()})})}
 
 /* ── บอร์ดทีม (Figma D13–D16 · ลากการ์ด D20–D21) ── */
-function ptBoard(){var f=ptF(),b=ptB(),x=$('#pt-body'),T=b.teams||[];
+/* ทีมที่แสดงในบอร์ด (19 ธ.ค. 2569 ผู้ใช้: เลือกจาก dropdown ยาวดูยาก → เลือกแผนกก่อน แล้วกดเลือกทีม · ผู้ดูแลระบบตั้งได้ว่าแสดงทีมไหน) */
+function ptVisTeams(){var b=ptB(),v=b.vis;return (b.teams||[]).filter(function(t){return !v||v.indexOf(String(t.id))>=0})}
+function ptDept(t){return (t&&t.dept)||'ไม่ระบุแผนก'}
+function ptDepts(T){var o=[];T.forEach(function(t){if(o.indexOf(ptDept(t))<0)o.push(ptDept(t))});return o}
+function ptBoard(){var f=ptF(),b=ptB(),x=$('#pt-body'),T=ptVisTeams();
   if(!T.length){x.innerHTML='<div class="card pt-empty">ยังไม่มีทีมในระบบ · ตั้งทีมได้ที่ โครงสร้างองค์กร › ทีม</div>';return}
-  if(!f.team||!ptTeam(f.team)){var mine=T.filter(function(t){return b.me.lead.indexOf(t.id)>=0})[0];f.team=(mine||T[0]).id}
+  if(!f.team||!T.some(function(t){return t.id===f.team})){var mine=T.filter(function(t){return b.me.lead.indexOf(t.id)>=0})[0];f.team=(mine||T[0]).id}
+  f.dept=ptDept(ptTeam(f.team));
   var n=A.ptN=(A.ptN||0)+1;x.innerHTML=SK('rows','กำลังโหลด…');
   aCall('ptBoard',{team:f.team}).then(function(d){if(n!==A.ptN||A.view!=='ptrack')return;A.ptBd=d;if(A.ptB.stages)A.ptB.stages[d.team]={L:d.stages};ptBoardDraw()}).catch(function(e){x.innerHTML='<div class="alert">'+esc(e.message)+'</div>'})}
 function ptBoardDraw(mark){var f=ptF(),b=ptB(),d=A.ptBd,x=$('#pt-body');if(!x||!d)return;var t=ptTeam(d.team),L=d.stages,cols=L.concat([{k:'_done',n:'ปิดงาน',c:'green',sys:1}]);
   var by={};cols.forEach(function(c){by[c.k]=[]});d.rows.forEach(function(r){var k=r.stage==='_done'?'_done':(by[r.stage]&&r.stage!=='_done'?r.stage:L[0].k);by[k].push(r)});
   var act=d.rows.filter(function(r){return r.stage!=='_done'}).length;
-  $('#pt-tools').innerHTML='<select class="pt-sel" id="pt-team">'+(b.teams||[]).map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===d.team?' selected':'')+'>ทีม '+esc(x.name)+(x.dept?' · '+esc(x.dept):'')+'</option>'}).join('')+'</select>';
+  var VT=ptVisTeams(),DP=ptDepts(VT),dept=f.dept||ptDept(t),inD=VT.filter(function(z){return ptDept(z)===dept});
+  var dsel='<select class="pt-sel" id="pt-dept" aria-label="แผนก">'+DP.map(function(z){var n=VT.filter(function(y){return ptDept(y)===z}).length;return '<option value="'+esc(z)+'"'+(z===dept?' selected':'')+'>'+esc(z)+' ('+n+' ทีม)</option>'}).join('')+'</select>';
+  var tms='<div class="pt-tms" id="pt-tms"><span>แผนก</span>'+dsel+'<span style="margin-left:10px">ทีม</span>'+inD.map(function(z){return '<button class="pt-tm'+(z.id===d.team?' on':'')+'" data-ptm="'+esc(z.id)+'">'+esc(z.name)+(b.me.lead.indexOf(z.id)>=0?' <i>หัวหน้า</i>':'')+'</button>'}).join('')+(b.me.admin&&!b.me.ro?'<button class="pt-tm" data-ptvset style="border-style:dashed;color:#71717A">'+ptI('set',13)+'ตั้งค่าทีมที่แสดง</button>':'')+'</div>';
   var card=function(r){return '<div class="pt-card'+(mark===r.code?' pt-mv':'')+'" data-code="'+esc(r.code)+'"><b>'+esc(r.code)+'</b><p>'+esc(r.file_name)+'</p><small>'+esc([r.client,r.sale].filter(Boolean).join(' · ')||'—')+(r.stage_at?' · '+ptD(r.stage_at).replace(/ \d\d:\d\d$/,''):'')+'</small></div>'};
-  x.innerHTML='<div class="pt-bar" style="margin-top:0"><span class="pt-kp">กำลังทำ <b>'+act+'</b></span><span class="pt-kp">ปิดงานแล้ว <b>'+(d.done||0)+'</b></span>'+(t&&t.leadN?'<span class="pt-kp">หัวหน้าทีม <b>'+esc(t.leadN)+'</b></span>':'')+'<span class="sp"></span>'+
+  x.innerHTML=tms+'<div class="pt-bar" style="margin-top:0"><span class="pt-kp">กำลังทำ <b>'+act+'</b></span><span class="pt-kp">ปิดงานแล้ว <b>'+(d.done||0)+'</b></span>'+(t&&t.leadN?'<span class="pt-kp">หัวหน้าทีม <b>'+esc(t.leadN)+'</b></span>':'')+'<span class="sp"></span>'+
     (d.canEdit&&!b.me.ro?'<button class="btn" id="pt-stgs">'+ptI('board',15)+'จัดการขั้นตอน <span class="pt-lead">'+ptI('shield',11)+'หัวหน้าทีม</span></button>':'<span class="pt-lockc" title="แก้ไขขั้นตอนได้เฉพาะหัวหน้าทีม">'+ptI('lock',14)+'ขั้นตอนตั้งโดยหัวหน้าทีม</span>')+'</div>'+
     '<div class="pt-bd" id="pt-bd">'+cols.map(function(c){var k=PT_COL[c.c]||PT_COL.gray;return '<div class="pt-col" data-col="'+esc(c.k)+'" style="background:'+k[2]+';--ct:'+k[1]+'"><div class="pt-ch" style="background:'+k[0]+';color:'+k[1]+'">'+(c.sys?ptI('check',14):'')+esc(c.n)+'<span class="n">'+by[c.k].length+'</span></div><div class="pt-cl">'+by[c.k].map(card).join('')+(c.sys&&d.done>by[c.k].length?'<small style="color:#8A8A8A;text-align:center;font-size:11.5px">แสดงงานปิดภายใน 30 วัน</small>':'')+'</div></div>'}).join('')+'</div>'+
     '<div class="pt-foot"><span>'+(L.length)+' ขั้นตอน · ทีม '+esc(t?t.name:'')+' กำหนดเอง</span>'+(b.me.ro?'':'<span>กดค้างที่การ์ดแล้วลากไปซ้าย/ขวาเพื่อย้ายขั้น · ย้อนกลับต้องใส่เหตุผล'+(d.canEdit?'':' · ข้ามหลายขั้นได้เฉพาะหัวหน้าทีม')+'</span>')+'<span>เฉพาะโปรเจกต์ Confirmed ที่เลือกทีมนี้</span></div>';
-  $('#pt-team').onchange=function(){f.team=this.value;ptBoard()};if($('#pt-stgs'))$('#pt-stgs').onclick=ptStagesEd;
-  $$('#pt-bd .pt-card').forEach(function(c){ptDrag(c)})}
+  $('#pt-dept').onchange=function(){f.dept=this.value;var z=ptVisTeams().filter(function(y){return ptDept(y)===f.dept}),m=z.filter(function(y){return b.me.lead.indexOf(y.id)>=0})[0];f.team=(m||z[0]).id;A.ptFx=1;ptBoard()};
+  $$('[data-ptm]').forEach(function(bt){bt.onclick=function(){if(bt.dataset.ptm===f.team)return;f.team=bt.dataset.ptm;A.ptFx=1;ptBoard()}});
+  var vs=$('[data-ptvset]');if(vs)vs.onclick=function(){f.tab='set';$$('[data-ptt]').forEach(function(x){x.classList.toggle('on',x.dataset.ptt==='set')});A.ptFx=1;ptLoad()};if($('#pt-stgs'))$('#pt-stgs').onclick=ptStagesEd;
+  $$('#pt-bd .pt-card').forEach(function(c){ptDrag(c)});ptFxRun('board')}
 /* ลากการ์ด: เมาส์ = กดแล้วขยับ 6px · นิ้ว = กดค้าง 0.4 วินาที · ลากชิดขอบ = บอร์ดเลื่อนเอง · Esc / ปล่อยนอกบอร์ด = ยกเลิก */
 function ptDrag(el){var code=el.dataset.code,st=null;
   el.addEventListener('pointerdown',function(e){if(e.button!==0||ptB().me.ro)return;var x0=e.clientX,y0=e.clientY,touch=e.pointerType!=='mouse',timer=null,live=false,id=e.pointerId;
@@ -242,6 +272,16 @@ function ptMenuPal(anchor,cur,pick){var o=$('.pt-menu');if(o)o.remove();var m=do
   var r=anchor.getBoundingClientRect();m.style.top=(r.bottom+4)+'px';m.style.left=r.left+'px';m.style.zIndex=95;var off=function(e){if(!m.contains(e.target)){m.remove();document.removeEventListener('mousedown',off,true)}};setTimeout(function(){document.addEventListener('mousedown',off,true)});
   [].forEach.call(m.querySelectorAll('[data-c]'),function(b){b.onclick=function(){m.remove();document.removeEventListener('mousedown',off,true);pick(b.dataset.c)}})}
 
+/* การ์ดตั้งค่าทีมที่แสดงในบอร์ด (ผู้ดูแลระบบ) · ไม่เลือกเลย = แสดงทุกทีม */
+function ptVisCard(){var b=ptB(),T=b.teams||[],v=b.vis,on=function(id){return !v||v.indexOf(String(id))>=0};
+  return '<div class="card" style="padding:16px 18px;margin-bottom:14px" id="pt-vis"><div style="display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:240px"><b style="font-size:15px">ทีมที่แสดงในบอร์ดทีม</b><div style="color:#71717A;font-size:12.5px;margin-top:2px">เลือกเฉพาะทีมที่ทำโปรเจกต์ · ในบอร์ดเลือกแผนกก่อนแล้วกดเลือกทีม · ไม่เลือกเลย = แสดงทุกทีม</div><div style="font-size:13px;margin-top:6px" id="pv-n"></div></div><button class="btn pri" id="pv-save">บันทึก</button></div>'+
+    ptDepts(T).map(function(dp){var L=T.filter(function(t){return ptDept(t)===dp});return '<div class="pt-tvg"><h4>'+esc(dp)+' <label><input type="checkbox" data-pvd="'+esc(dp)+'"'+(L.every(function(t){return on(t.id)})?' checked':'')+'> ทั้งแผนก</label></h4><div class="pt-tvl">'+L.map(function(t){return '<label><input type="checkbox" data-pvt="'+esc(t.id)+'" data-dp="'+esc(dp)+'"'+(on(t.id)?' checked':'')+'>'+esc(t.name)+'</label>'}).join('')+'</div></div>'}).join('')+'</div>'}
+function ptVisBind(){var cnt=function(){var all=$$('[data-pvt]'),n=all.filter(function(c){return c.checked}).length;$('#pv-n').textContent=n===all.length||!n?'แสดงทุกทีม ('+all.length+' ทีม)':'แสดง '+n+' จาก '+all.length+' ทีม';
+    $$('[data-pvd]').forEach(function(d){var L=$$('[data-pvt]').filter(function(c){return c.dataset.dp===d.dataset.pvd});d.checked=L.every(function(c){return c.checked})})};
+  $$('[data-pvd]').forEach(function(d){d.onchange=function(){$$('[data-pvt]').forEach(function(c){if(c.dataset.dp===d.dataset.pvd)c.checked=d.checked});cnt()}});
+  $$('[data-pvt]').forEach(function(c){c.onchange=cnt});cnt();
+  $('#pv-save').onclick=function(){var bt=this,all=$$('[data-pvt]'),L=all.filter(function(c){return c.checked}).map(function(c){return c.dataset.pvt});busy(bt,1);
+    aCall('ptTeamsSave',{teams:L.length===all.length?[]:L}).then(function(r){busy(bt,0);A.ptB.vis=r.vis;toast('บันทึกทีมที่แสดงแล้ว')}).catch(function(e){busy(bt,0);toast(e.message,1)})}}
 /* การ์ดนำเข้าจากชีต Project Tracklist (19 ธ.ค. 2569) · ข้อมูลมาจาก Apps Script ptSheetSync · ตรวจก่อนนำเข้า: สถานะในชีต → สถานะในระบบ */
 function ptSheetCard(sh){var b=ptB();sh=sh||{total:0};var head='<b style="font-size:15px">นำเข้าข้อมูลเดิมจากชีต Project Tracklist</b><div style="color:#71717A;font-size:12.5px;margin-top:2px">ทุกปี ทุกสถานะ · Code · File Name · Client · Group · Sale'+(sh.amtN?' · ยอดเงิน':'')+' · อ่านอย่างเดียว ไม่แก้ชีตเดิม · แถวที่นำเข้าไว้แล้วเติมเฉพาะช่องว่าง · โปรเจกต์ที่สร้างในระบบนี้ไม่ถูกแตะ</div>';
   if(!sh.total)return '<div class="card" style="padding:16px 18px;margin-bottom:14px">'+head+'<div class="pt-why" style="margin:10px 0 0">'+ptI('info',15)+'<div>ยังไม่มีข้อมูลจากชีต · ขั้นตอน: เปิด Apps Script ของระบบ HR → เลือกฟังก์ชัน <b>ptSheetSync</b> → กด Run (อ่านชีตอย่างเดียว ราว 1 นาที) แล้วกลับมาหน้านี้</div></div></div>';
@@ -252,14 +292,14 @@ function ptSheetCard(sh){var b=ptB();sh=sh||{total:0};var head='<b style="font-s
 function ptSet(){var x=$('#pt-body'),n=A.ptN=(A.ptN||0)+1;x.innerHTML=SK('rows','กำลังโหลด…');
   Promise.all([aCall('ptAccessInfo'),aCall('ptImport',{dry:1}),aCall('ptImport',{dry:1,src:'sheet'})]).then(function(r){if(n!==A.ptN||A.view!=='ptrack')return;ptSetDraw(r[0],r[1],r[2])}).catch(function(e){x.innerHTML='<div class="alert">'+esc(e.message)+'</div>'})}
 function ptSetDraw(d,im,sh){var x=$('#pt-body'),acc={},amt={},q='';d.codes.forEach(function(c){acc[c]=1});d.amt.forEach(function(c){amt[c]=1});
-  x.innerHTML=ptSheetCard(sh)+'<div class="card" style="padding:16px 18px;margin-bottom:14px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:240px"><b style="font-size:15px">นำเข้าเลข PM เดิม (ครั้งเดียว)</b><div style="color:#71717A;font-size:12.5px;margin-top:2px">จากตาราง pm_projects ที่ตารางงานใช้ (โปรเจกต์ Confirmed ของชีตเดิม + Push Logix) · อ่านอย่างเดียว ไม่แก้ของเดิม · แถวที่มีแล้วไม่ทับ</div><div style="font-size:13px;margin-top:6px">พบ '+im.total+' รายการ · รูปแบบ Code ใช้ได้ '+im.ok+(im.bad?' · ไม่รองรับ '+im.bad:'')+' · ในระบบนี้ตอนนี้ '+im.have+' โปรเจกต์</div></div><button class="btn pri" id="pt-imp">นำเข้า</button></div>'+
+  x.innerHTML=ptVisCard()+ptSheetCard(sh)+'<div class="card" style="padding:16px 18px;margin-bottom:14px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:240px"><b style="font-size:15px">นำเข้าเลข PM เดิม (ครั้งเดียว)</b><div style="color:#71717A;font-size:12.5px;margin-top:2px">จากตาราง pm_projects ที่ตารางงานใช้ (โปรเจกต์ Confirmed ของชีตเดิม + Push Logix) · อ่านอย่างเดียว ไม่แก้ของเดิม · แถวที่มีแล้วไม่ทับ</div><div style="font-size:13px;margin-top:6px">พบ '+im.total+' รายการ · รูปแบบ Code ใช้ได้ '+im.ok+(im.bad?' · ไม่รองรับ '+im.bad:'')+' · ในระบบนี้ตอนนี้ '+im.have+' โปรเจกต์</div></div><button class="btn pri" id="pt-imp">นำเข้า</button></div>'+
     '<div class="pt-why" style="margin-bottom:0">'+ptI('info',15)+'<div>ชีตเดิมให้มาเฉพาะ Code · File Name · Client · Group · PM ของโปรเจกต์ที่ Confirmed · <b>Sale และยอดเงินยังไม่มา</b> ต้องนำเข้าจากชีตโดยตรงในขั้นถัดไป (ต้องเพิ่มสคริปต์อ่านชีต A–G ใน Apps Script)</div></div></div>'+
     '<div class="card" style="padding:16px 18px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><div style="flex:1;min-width:240px"><b style="font-size:15px">ผู้ใช้ช่วงทดลอง</b><div style="color:#71717A;font-size:12.5px;margin-top:2px">ผู้ดูแลระบบเห็นทุกอย่างเสมอ · เห็นยอดเงิน = กด "แสดงยอดเงิน" ได้ (บันทึกทุกครั้ง) · ต้องเห็นเมนูก่อน</div></div><input class="pt-q" id="pa-q" type="search" placeholder="ค้นหาชื่อ / รหัส / แผนก"><button class="btn pri" id="pa-save">บันทึก</button></div><div class="pt-acc" id="pa-l"></div></div>';
   var draw=function(){var L=d.emps.filter(function(e){return !q||[e.c,e.n,e.k,e.d,e.p].join(' ').toLowerCase().indexOf(q)>=0}).sort(function(a,b){return (acc[b.c]?1:0)-(acc[a.c]?1:0)||String(a.c).localeCompare(b.c)}).slice(0,300);
     $('#pa-l').innerHTML='<div class="r"><span>พนักงาน ('+Object.keys(acc).length+' คนเห็นเมนู)</span><span style="text-align:center">เห็นเมนู</span><span style="text-align:center">เห็นยอดเงิน</span></div>'+L.map(function(e){return '<div class="r"><div>'+esc(e.n)+(e.k?' ('+esc(e.k)+')':'')+'<small>'+esc([e.c,e.p,e.d].filter(Boolean).join(' · '))+'</small></div><label><input type="checkbox" data-a="'+esc(e.c)+'"'+(acc[e.c]?' checked':'')+'></label><label><input type="checkbox" data-m="'+esc(e.c)+'"'+(amt[e.c]?' checked':'')+(acc[e.c]?'':' disabled')+'></label></div>'}).join('');
     $$('#pa-l [data-a]').forEach(function(c){c.onchange=function(){if(c.checked)acc[c.dataset.a]=1;else{delete acc[c.dataset.a];delete amt[c.dataset.a]}draw()}});
     $$('#pa-l [data-m]').forEach(function(c){c.onchange=function(){if(c.checked)amt[c.dataset.m]=1;else delete amt[c.dataset.m]}})};
-  draw();$('#pa-q').oninput=function(){q=this.value.toLowerCase();draw()};
+  draw();ptVisBind();ptFxRun('set');$('#pa-q').oninput=function(){q=this.value.toLowerCase();draw()};
   $('#pa-save').onclick=function(){var b=this;busy(b,1);aCall('ptAccessSave',Object.keys(acc),Object.keys(amt)).then(function(r){busy(b,0);d=r;toast('บันทึกแล้ว · คนที่เพิ่มต้องโหลดหน้าใหม่จึงเห็นเมนู')}).catch(function(e){busy(b,0);toast(e.message,1)})};
   if($('#pt-simp'))$('#pt-simp').onclick=function(){var b=this;ask({title:'นำเข้าข้อมูลจากชีต '+sh.total+' แถว ?',desc:'เพิ่มใหม่ '+sh.add+' · เติมช่องว่างของแถวที่นำเข้าไว้ '+sh.fill+' · ไม่เปลี่ยน '+sh.keep+' · ไม่แก้ชีตเดิม ไม่ทับโปรเจกต์ที่สร้างในระบบนี้',buttons:[{k:'no',label:'ยกเลิก'},{k:'yes',label:'นำเข้า',cls:'pri'}]}).then(function(z){if(z!=='yes')return;busy(b,1);
     aCall('ptImport',{src:'sheet'}).then(function(r){toast('เพิ่ม '+r.add+' · เติม '+r.fill+' รายการ');return ptReboot().then(ptSet)}).catch(function(e){busy(b,0);toast(e.message,1)})})};
