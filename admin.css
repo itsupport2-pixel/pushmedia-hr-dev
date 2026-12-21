@@ -3087,5 +3087,15 @@ b.bad{color:#DC2626}
 .sm-fl{display:flex;flex-direction:column;gap:8px;margin-top:12px}.sm-fi{display:flex;align-items:center;gap:8px;border:1px solid #F5CCC7;background:#FDF6F5;border-radius:10px;padding:10px 12px}.sm-fi>div{flex:1;min-width:0}.sm-fi b{display:block;font-size:13px}.sm-fi small{display:block;color:#71717A;font-size:12px}.sm-fi em{display:block;font-style:normal;color:#B42318;font-size:12px;overflow-wrap:anywhere}
 .lqh-sat{display:block;color:var(--ink-3,#71717A);margin-top:2px}
 /* 21 ธ.ค. 2569 ปุ่ม HR ยกเลิกใบลา Humansoft (พนักงานยกเลิกการลาจริง) · hot = ใบระบบเดิมวันเดียวกันถูกยกเลิก */
-.lqh-vd{display:block;margin:6px 0 0 auto;padding:3px 9px;border:1px solid #E3E3E3;border-radius:7px;background:#fff;color:#5F5F5F;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap}
-.lqh-vd:hover{border-color:#C0392B;color:#C0392B;background:#FCE8E6}.lqh-vd.hot{border-color:#F3C3BE;color:#C0392B}
+.lqh-tb .lqh-vd{-webkit-appearance:none;appearance:none;display:flex;align-items:center;gap:4px;width:max-content;height:24px;margin:6px 0 0 auto;padding:0 10px 0 8px;border:1px solid #E4E4E7;border-radius:999px;background:#fff;color:#52525B;font:inherit;font-size:11.5px;font-weight:600;line-height:1;cursor:pointer;white-space:nowrap;box-shadow:none;transition:background .15s,color .15s,border-color .15s}
+.lqh-tb .lqh-vd svg{flex:none;opacity:.8}.lqh-tb .lqh-vd.hot{background:#FEF3F2;border-color:#FBD5D0;color:#B42318}
+.lqh-tb .lqh-vd:hover{background:#FEE4E2;border-color:#F8B4AC;color:#B42318}.lqh-tb .lqh-vd:focus-visible{outline:2px solid #1B3A6B;outline-offset:2px}
+/* 21 ธ.ค. 2569 ลงเวลา › รายบุคคล › แสดงแผนที่ (HR/ผู้ดูแล) */
+.ip-mapb{display:inline-flex;align-items:center;gap:6px}
+.ipm-sum{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:10px;font-size:13px;color:#3F3F46}.ipm-sum span{display:inline-flex;align-items:center;gap:6px}
+.ipm-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#15803D;flex:none}.ipm-dot.o{background:#1D4ED8}.ipm-dot.x{background:#C2410C}
+.ipm-map{height:420px;border:1px solid #E3E3E3;border-radius:12px;overflow:hidden;background:#F4F4F5}
+.ipm-pin span{display:block;width:18px;height:18px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.ipm-ls{margin-top:12px;border:1px solid #EFEFEF;border-radius:12px;max-height:300px;overflow:auto}
+.ipm-it{display:grid;grid-template-columns:14px 110px 80px 1fr;align-items:center;gap:8px;width:100%;padding:9px 12px;border:0;border-bottom:1px solid #EFEFEF;background:#fff;font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.ipm-it:last-child{border-bottom:0}.ipm-it:hover{background:#F8F8F8}.ipm-it.on{background:#EEF2F8}.ipm-it .faint{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
