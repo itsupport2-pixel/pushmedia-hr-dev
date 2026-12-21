@@ -124,7 +124,7 @@ function ptListDraw(){var f=ptF(),b=ptB(),me=b.me,x=$('#pt-body');if(!x)return;p
   var blk=function(n){var pp=NR?n*100/NR:0,full=Math.round(pp/10),h='';for(var i=0;i<10;i++)h+='<em class="'+(i<full?'on':(i===0&&n>0?'lo':''))+'"></em>';return '<span class="pt-blk" aria-hidden="true">'+h+'</span>'};
   var rg=NR?nCf/NR:0,C=2*Math.PI*24;
   var kpi='<div class="pt-sum"><div class="pt-sl"><button class="pt-sk" data-ptk=""><span>Total Project</span><b>'+fmt(NR)+'</b></button>'+
-    '<button class="pt-sk pt-scf'+(f.st==='confirmed'?' on':'')+'" data-ptk="confirmed" title="กรองเฉพาะ Confirmed"><svg width="60" height="60" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="24" fill="none" stroke="#EEF0F3" stroke-width="6"/><circle cx="30" cy="30" r="24" fill="none" stroke="#12703A" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+(C*rg).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 30 30)"/><text x="30" y="34" text-anchor="middle" font-size="11.5" font-weight="700" fill="#12703A">'+pc(nCf).replace('.0%','%')+'</text></svg><div><span>Confirmed</span><b>'+fmt(nCf)+'</b></div></button></div>'+
+    '<button class="pt-sk pt-scf'+(f.st==='confirmed'?' on':'')+'" data-ptk="confirmed" title="กรองเฉพาะ Confirmed"><svg width="60" height="60" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="24" fill="none" stroke="#EEF0F3" stroke-width="6"/><circle class="pt-rg" cx="30" cy="30" r="24" fill="none" stroke="#12703A" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+(C*rg).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 30 30)"/><text class="pt-rgt" x="30" y="34" text-anchor="middle" font-size="11.5" font-weight="700" fill="#12703A">'+pc(nCf).replace('.0%','%')+'</text></svg><div><span>Confirmed</span><b>'+fmt(nCf)+'</b></div></button></div>'+
     '<div class="pt-sg">'+(GK.length?GK.map(function(g){return '<button class="pt-sr'+(f.g===g?' on':'')+'" data-ptg="'+esc(g)+'" title="กรอง Group '+esc(g)+'"><b>'+esc(g)+'</b><i>'+fmt(GA[g])+'</i><small>'+pc(GA[g])+'</small>'+blk(GA[g])+'</button>'}).join(''):'<span class="pt-sr0">ยังไม่มี Group</span>')+'</div></div>';
   var SL={};(A.ptRows||[]).forEach(function(r){var z=String(r.sale||'').trim();if(z)SL[z]=(SL[z]||0)+1});var SLK=Object.keys(SL).sort(function(p,q){return SL[q]-SL[p]||(p<q?-1:1)});if(f.sale&&SLK.indexOf(f.sale)<0)f.sale='';
   A.ptSL=SLK.map(function(z){return [z,SL[z]]});A.ptSTC=stc;
@@ -147,7 +147,7 @@ function ptListDraw(){var f=ptF(),b=ptB(),me=b.me,x=$('#pt-body');if(!x)return;p
   $('#pt-fst').onclick=function(){ptDdMenu(this,[['','ทั้งหมด',(A.ptRows||[]).length,'']].concat((A.ptSTC.quote?['quote']:[]).concat(Object.keys(b.st)).map(function(k){return [k,ptStN(k),A.ptSTC[k]||0,k]})),f.st,stSet,0)};
   $('#pt-fsl').onclick=function(){ptDdMenu(this,[['','ทั้งหมด',(A.ptRows||[]).length,'']].concat(A.ptSL.map(function(x){return [x[0],x[0],x[1],'']})),f.sale,function(v){f.sale=v;ddSet('#pt-fsl',v,v||'ทั้งหมด');ptListRows(true)},A.ptSL.length>8)};
   if(f.st)ddSet('#pt-fst',f.st,ptStN(f.st));if(f.sale)ddSet('#pt-fsl',f.sale,f.sale);
-  ptCount($$('.pt-sum .pt-sk b'),900);   /* 20 ธ.ค. 2569 ผู้ใช้: ตัวเลขการ์ดสรุปค่อย ๆ เพิ่ม */
+  {var fk=A.ptN+'|'+f.yr;if(A.ptSumK!==fk){A.ptSumK=fk;ptSumFx()}}   /* เอฟเฟ็กต์เล่นครั้งเดียวต่อการเปิดหน้า/เปลี่ยนปี (ไม่เล่นซ้ำตอนรีเฟรชข้อมูล) */
   var qi=$('#pt-q');qi.oninput=function(){f.q=qi.value;clearTimeout(A.ptQT);A.ptQT=setTimeout(function(){ptListRows(true)},160)};
   $$('[data-ptg]').forEach(function(bt){bt.onclick=function(){var v=bt.dataset.ptg;f.g=bt.closest('.pt-sum')&&f.g===v?'':v;$$('[data-ptg]').forEach(function(z){z.classList.toggle('on',z.dataset.ptg===f.g&&(!!f.g||!z.closest('.pt-sum')))});ptListRows(true)}});
   if($('#pt-show'))$('#pt-show').onclick=function(){var bt=this;f.show=!f.show;busy(bt,1);ptList(true).then(function(){var z=$('#pt-show');if(z)busy(z,0)})};
@@ -404,6 +404,13 @@ function ptFxRun(kind){if(!A.ptFx)return;A.ptFx=0;var c=$('#pt-body');if(!c||!El
   if(kind==='set'){q(':scope > .card').forEach(function(e,i){up(e,90*i,18)});q('#pa-l .r').slice(0,14).forEach(function(e,i){up(e,260+35*i,8)});ptCount(q('.pt-kp b'),1200);return}
   q(':scope > .pt-bar > *').forEach(function(e,i){up(e,50*i,10)});up($('.pt-tw')||c,120,16);
   q('#pt-tb tr').slice(0,16).forEach(function(e,i){up(e,Math.min(260+40*i,900),10)});ptCount(q('.pt-foot > span:first-child'),1200)}
+/* 21 ธ.ค. 2569 ผู้ใช้: เปิดหน้าแล้ว ตัวเลขค่อยขึ้น → วงแหวน Confirmed หมุน → กราฟช่องของ Group วิ่งทีละแถว ตามลำดับ */
+function ptSumFx(){var s=$('.pt-sum');if(!s||!Element.prototype.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;var E='cubic-bezier(.22,1,.36,1)';
+  ptCount($$('.pt-sk b, .pt-sr i',s),900);
+  var rg=s.querySelector('.pt-rg'),tt=s.querySelector('.pt-rgt');if(rg){var da=rg.getAttribute('stroke-dasharray'),C=da.split(' ')[1];rg.animate([{strokeDasharray:'0 '+C},{strokeDasharray:da}],{duration:900,delay:450,easing:E,fill:'backwards'})}
+  if(tt){var fin=tt.textContent,v=parseFloat(fin)||0,dec=/\./.test(fin),t0=performance.now()+450;tt.textContent='0%';(function st(now){var p=Math.max(0,Math.min(1,(now-t0)/900)),k=1-Math.pow(1-p,3);tt.textContent=p<1?(v*k).toFixed(dec?1:0)+'%':fin;if(p<1)requestAnimationFrame(st)})(performance.now())}
+  $$('.pt-sr',s).forEach(function(r,ri){var d0=1150+ri*120,sm=r.querySelector('small');if(sm)sm.animate([{opacity:0},{opacity:1}],{duration:300,delay:d0,fill:'backwards'});
+    $$('.pt-blk em.on, .pt-blk em.lo',r).forEach(function(e,bi){e.animate([{backgroundColor:'#EEF0F3',transform:'scaleY(.45)'},{backgroundColor:getComputedStyle(e).backgroundColor,transform:'scaleY(1)'}],{duration:280,delay:d0+bi*45,easing:E,fill:'backwards'})})})}
 function ptCount(els,D){var tx=[];els.forEach(function(el){var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),t;while((t=w.nextNode()))if(/\d/.test(t.nodeValue)&&!/^\s*\d{4}\s*$/.test(t.nodeValue))tx.push([t,t.nodeValue])});if(!tx.length)return;
   var t0=performance.now();(function step(now){var p=Math.min(1,(now-t0)/D),k=1-Math.pow(1-p,3);
     tx.forEach(function(x){x[0].nodeValue=p<1?x[1].replace(/(^|[^\d])(\d[\d,]*)(?!\d)/g,function(m,a,n){if(/^\d{4}$/.test(n)&&+n>1900)return m;var v=Math.round(+n.replace(/,/g,'')*k);return a+(n.indexOf(',')>0?v.toLocaleString('en-US'):v)}):x[1]});
