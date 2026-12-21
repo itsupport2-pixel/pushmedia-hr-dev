@@ -278,8 +278,12 @@ function ptEmpList(){return '<datalist id="pt-emps">'+(ptB().emps||[]).map(funct
 var PT_STD={confirmed:'ได้งานแล้ว · ขึ้นบอร์ดทีม',canceled:'เลข Code ไม่ขาดช่วง · ขีดฆ่าชื่อ'};
 function ptStMenu(cell,r){var b=ptB(),o=$('.pt-stm');if(o){var same=o.dataset.c===r.code;o.remove();if(same)return}var m=document.createElement('div');m.className='pt-stm';m.dataset.c=r.code;
   m.innerHTML='<div class="pt-stmh">เปลี่ยนสถานะ · '+esc(r.code)+'</div>'+Object.keys(b.st).map(function(k){var on=r.status===k;return '<button data-v="'+k+'" class="'+(on?'on':'')+'"><span class="pt-st s-'+k+'"><i></i>'+esc(ptStN(k))+'</span>'+(PT_STD[k]?'<small>'+esc(PT_STD[k])+'</small>':'')+''+(on?ptI('check',16):'<s></s>')+'</button>'}).join('');
-  document.body.appendChild(m);var a=cell.getBoundingClientRect(),top=a.bottom+6;if(top+m.offsetHeight>innerHeight-8)top=Math.max(8,a.top-m.offsetHeight-6);m.style.top=top+'px';m.style.left=Math.max(8,Math.min(innerWidth-m.offsetWidth-8,a.left))+'px';
-  var close=function(){m.remove();document.removeEventListener('mousedown',off,true);document.removeEventListener('keydown',ek,true);removeEventListener('scroll',close,true)};
+  document.body.appendChild(m);var sp=null;   /* 21 ธ.ค. 2569 ผู้ใช้: เมนูต้องเด้งลงด้านล่างเสมอ (เดิมพลิกขึ้นบนเมื่อแถวอยู่ล่างจอ) · ที่ไม่พอ = เลื่อนหน้าให้แถวขึ้นก่อน · ยังไม่พอ = เมนูเลื่อนในตัว */
+  var a=cell.getBoundingClientRect(),need=m.offsetHeight+14;if(innerHeight-a.bottom<need&&cell.scrollIntoView){cell.scrollIntoView({block:'nearest'});var up=function(by){for(var el=cell.parentElement;by>0&&el;el=el===document.body?null:el.parentElement){var t0=cell.getBoundingClientRect().top,tg=el===document.body?document.scrollingElement:el;tg.scrollTop+=by;by-=Math.round(t0-cell.getBoundingClientRect().top)}return by};
+    var want=Math.min(need-(innerHeight-cell.getBoundingClientRect().bottom),Math.max(0,cell.getBoundingClientRect().top-90)),left=up(want);
+    if(left>0){sp=document.createElement('div');sp.className='pt-stsp';sp.style.height=(left+8)+'px';var pb=$('#pt-body')||document.body;pb.appendChild(sp);up(left)}a=cell.getBoundingClientRect()}
+  var top=a.bottom+6;m.style.top=top+'px';m.style.maxHeight=Math.max(160,innerHeight-top-8)+'px';m.style.overflowY='auto';m.style.left=Math.max(8,Math.min(innerWidth-m.offsetWidth-8,a.left))+'px';
+  var close=function(){m.remove();if(sp)sp.remove();document.removeEventListener('mousedown',off,true);document.removeEventListener('keydown',ek,true);removeEventListener('scroll',close,true)};
   var off=function(e){if(!m.contains(e.target)&&!cell.contains(e.target))close()},ek=function(e){if(e.key==='Escape')close()};
   setTimeout(function(){document.addEventListener('mousedown',off,true);document.addEventListener('keydown',ek,true);addEventListener('scroll',close,true)});
   [].forEach.call(m.querySelectorAll('[data-v]'),function(bt){bt.onclick=function(){var v=bt.dataset.v;close();if(v===r.status)return;
