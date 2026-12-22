@@ -287,9 +287,10 @@ function ptStMenu(cell,r){var b=ptB(),o=$('.pt-stm');if(o){var same=o.dataset.c=
     var want=Math.min(need-(innerHeight-cell.getBoundingClientRect().bottom),Math.max(0,cell.getBoundingClientRect().top-90)),left=up(want);
     if(left>0){sp=document.createElement('div');sp.className='pt-stsp';sp.style.height=(left+8)+'px';var pb=$('#pt-body')||document.body;pb.appendChild(sp);up(left)}a=cell.getBoundingClientRect()}
   var top=a.bottom+6;m.style.top=top+'px';m.style.maxHeight=Math.max(160,innerHeight-top-8)+'px';m.style.overflowY='auto';m.style.left=Math.max(8,Math.min(innerWidth-m.offsetWidth-8,a.left))+'px';
-  var close=function(){m.remove();if(sp)sp.remove();document.removeEventListener('mousedown',off,true);document.removeEventListener('keydown',ek,true);removeEventListener('scroll',close,true)};
+  var rp=function(e){if(e&&e.target&&e.target.nodeType===1&&m.contains(e.target))return;var c=cell.getBoundingClientRect(),t=c.bottom+6;m.style.top=t+'px';m.style.maxHeight=Math.max(160,innerHeight-t-8)+'px';m.style.left=Math.max(8,Math.min(innerWidth-m.offsetWidth-8,c.left))+'px'};   /* 22 ธ.ค. 2569 ผู้ใช้: เลื่อนหน้าแล้วเมนูต้องไม่ปิด · ปิดเมื่อคลิกที่ว่างเท่านั้น · เลื่อน = เมนูตามแถว */
+  var close=function(){m.remove();if(sp)sp.remove();document.removeEventListener('mousedown',off,true);document.removeEventListener('keydown',ek,true);removeEventListener('scroll',rp,true);removeEventListener('resize',rp)};
   var off=function(e){if(!m.contains(e.target)&&!cell.contains(e.target))close()},ek=function(e){if(e.key==='Escape')close()};
-  setTimeout(function(){document.addEventListener('mousedown',off,true);document.addEventListener('keydown',ek,true);addEventListener('scroll',close,true)});
+  setTimeout(function(){document.addEventListener('mousedown',off,true);document.addEventListener('keydown',ek,true);addEventListener('scroll',rp,true);addEventListener('resize',rp)});
   [].forEach.call(m.querySelectorAll('[data-v]'),function(bt){bt.onclick=function(){var v=bt.dataset.v;close();if(v===r.status)return;
     var go2=function(){ptSave({code:r.code,ver:r.ver,status:v}).then(function(){toast('บันทึกแล้ว');ptListRows(false)}).catch(function(e){toast(e.message,1)})};
     if(v==='canceled')return ask({title:'ยกเลิกโปรเจกต์ '+r.code+' ?',desc:'ลบไม่ได้ เลข Code ไม่ขาดช่วง · เปลี่ยนกลับได้ภายหลัง และมีประวัติทุกครั้ง',tone:'warn',buttons:[{k:'no',label:'ไม่ยกเลิก'},{k:'yes',label:'ยกเลิกโปรเจกต์',cls:'pri'}]}).then(function(z){if(z==='yes')go2()});go2()}})}
