@@ -695,10 +695,18 @@ function ptAwaitDraw(d){var box=$('#pt-await');if(!box)return;box.dataset.dept=d
     (d.rows.length>6?'<button class="pt-awm" data-awall>'+(all?'แสดงน้อยลง':'ดูทั้งหมด '+d.rows.length+' โปรเจกต์')+ptI('chev',14)+'</button>':'')+'</div>'+
     '<div class="pt-awb"><div class="pt-awl">'+L.map(function(r){var n=wd(r);return '<div class="pt-awi" data-code="'+esc(r.code)+'"><div class="pt-awin"><div class="pt-awt"><b>'+esc(r.code)+'</b>'+(r.grp?'<span class="pd-chip">'+esc(r.grp)+'</span>':'')+'</div>'+(r.conf?'<span class="pt-awd">'+ptI('cal',12)+'Confirmed '+esc(ptDs(r.conf))+'</span>':'')+'<p data-awopen>'+esc(r.file_name)+'</p></div>'+
       '<div class="pt-awr">'+(n!=null?'<span class="pt-aww'+(n>=14?' hot':'')+'">'+ptI('clock',12)+(n?'<span>รอ</span> '+n+' <span>วัน</span>':'<span>วันนี้</span>')+'</span>':'')+(d.can?'<button class="btn pd-nav" data-awpick>'+ptI('users',14)+'เลือกทีม</button>':'')+'</div></div>'}).join('')+'</div></div></div>';
+  ptAwFx(box,d.dept);
   var ma=box.querySelector('[data-awall]');if(ma)ma.onclick=function(){box.dataset.all=all?'':'1';ptAwaitDraw(d)};
   [].forEach.call(box.querySelectorAll('.pt-awi'),function(it){var r=d.rows.filter(function(x){return x.code===it.dataset.code})[0];if(!r)return;
     it.querySelector('[data-awopen]').onclick=function(){ptOpen(r.code)};
     var pk=it.querySelector('[data-awpick]');if(pk)pk.onclick=function(){ptTeamPick(r,null,it,function(){A.ptAw={};ptBoard()})}})}
+/* 22 ธ.ค. 2569 ผู้ใช้: กดมาแล้วกล่องรอเลือกทีมไม่มีเอฟเฟ็กต์ → กล่องค่อย ๆ ขยายลง + การ์ดขึ้นทีละใบ · เล่นรอบเดียวต่อแผนก (วาดซ้ำ/ข้อมูลอัปเดตไม่เล่นซ้ำ) · กด ดูทั้งหมด = เฉพาะการ์ดที่เพิ่มเข้ามา */
+function ptAwFx(box,dept){var w=box.querySelector('.pt-aw');if(!w||!w.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){box.dataset.fx=dept;return}
+  var E='cubic-bezier(.2,.7,.2,1)',C=[].slice.call(box.querySelectorAll('.pt-awi'));
+  if(box.dataset.fx!==dept){box.dataset.fx=dept;box.dataset.fxn=C.length;var h=w.offsetHeight;
+    w.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:420,easing:E});
+    C.forEach(function(c,i){c.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:380,delay:160+Math.min(i,11)*50,easing:E,fill:'backwards'})});return}
+  var n0=+box.dataset.fxn||0;box.dataset.fxn=C.length;C.slice(n0).forEach(function(c,i){c.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:340,delay:Math.min(i,11)*35,easing:E,fill:'backwards'})})}
 /* วาดเฉพาะปุ่มแผนก/ทีม (สถานะที่เลือก) */
 function ptBoardChips(){var f=ptF(),fl=$('#pt-bfilt');if(!fl)return;fl.innerHTML=ptBoardFilt(f.team);ptBoardFiltBind();ptAwaitLoad()}
 function ptBoardFilt(team){var f=ptF(),b=ptB(),VT=ptVisTeams(),DP=ptDepts(VT),dept=f.dept||ptDept(ptTeam(team)),inD=VT.filter(function(z){return ptDept(z)===dept});
@@ -952,7 +960,7 @@ function ptSet(){var x=$('#pt-body'),n=A.ptN=(A.ptN||0)+1;x.innerHTML=SK('rows',
 function ptSetDraw(d,im){var x=$('#pt-body'),acc={},amt={},dl={},E={};d.codes.forEach(function(c){acc[c]=1});d.amt.forEach(function(c){amt[c]=1});(d.del||[]).forEach(function(c){dl[c]=1});d.emps.forEach(function(e){E[e.c]=e});
   x.innerHTML=ptStCard(A.ptMg)+ptColsCard()+ptPosCard(A.ptPi)+ptVisCard()+ptXCard()+
     ptCard('pt-pm','hist','นำเข้าเลข PM เดิม (ครั้งเดียว)','จากตาราง pm_projects ที่ตารางงานใช้ (โปรเจกต์ Confirmed ของชีตเดิม + Push Logix) · อ่านอย่างเดียว ไม่แก้ของเดิม · แถวที่มีแล้วไม่ทับ','<button class="btn pri" id="pt-imp">นำเข้า</button>',
-      '<div style="font-size:13px;margin-top:10px">พบ '+im.total+' รายการ · รูปแบบ Code ใช้ได้ '+im.ok+(im.bad?' · ไม่รองรับ '+im.bad:'')+' · ในระบบนี้ตอนนี้ '+im.have+' โปรเจกต์</div>')+ptAccCard();
+      '<div style="font-size:13px;margin-top:10px">พบ '+im.total+' รายการ · รูปแบบ Code ใช้ได้ '+im.ok+(im.bad?' · ไม่รองรับ '+im.bad:'')+(im.outYr?' · ข้ามปีนอก 2023–2026 '+im.outYr:'')+' · ในระบบนี้ตอนนี้ '+im.have+' โปรเจกต์ · นำเข้าเฉพาะปี 2023–2026</div>')+ptAccCard();
   var sv=$('#pa-save'),dirty=function(){sv.disabled=false};
   var draw=function(){var L=Object.keys(acc).sort(function(a,b){return String(a).localeCompare(b)});$('#pa-n').innerHTML='<b>'+L.length+'</b> คน';
     $('#pa-l').innerHTML='<div class="r"><span>ผู้ใช้ ('+L.length+' คนเห็นเมนู)</span><span style="text-align:center">เห็นยอดเงิน</span><span style="text-align:center">ลบโปรเจกต์ได้</span><span style="text-align:center">นำออก</span></div>'+(L.length?L.map(function(c){var e=E[c]||{c:c,n:'รหัส '+c+' (ไม่พบในพนักงานปัจจุบัน)'};
@@ -968,5 +976,5 @@ function ptSetDraw(d,im){var x=$('#pt-body'),acc={},amt={},dl={},E={};d.codes.fo
   sg.onmousedown=function(e){var b=e.target.closest('[data-pa]');if(b){e.preventDefault();pick(b.dataset.pa)}};qi.onblur=function(){setTimeout(function(){sg.hidden=true},120)};
   draw();ptStBind();ptColsBind();ptPosBind();ptVisBind();ptXBind();ptFxRun('set');
   sv.onclick=function(){var b=this;busy(b,1);aCall('ptAccessSave',Object.keys(acc),Object.keys(amt).filter(function(c){return acc[c]}),Object.keys(dl).filter(function(c){return acc[c]})).then(function(r){busy(b,0);b.disabled=true;d=r;toast('บันทึกแล้ว · คนที่เพิ่มต้องโหลดหน้าใหม่จึงเห็นเมนู')}).catch(function(e){busy(b,0);toast(e.message,1)})};
-  $('#pt-imp').onclick=function(){var b=this;ask({title:'นำเข้าเลข PM เดิม '+im.ok+' รายการ ?',desc:'เข้าสู่ Project Tracklist เท่านั้น · ไม่แก้ตารางงาน / Confirmed เดิม · แถวที่มีแล้วไม่ทับ',buttons:[{k:'no',label:'ยกเลิก'},{k:'yes',label:'นำเข้า',cls:'pri'}]}).then(function(z){if(z!=='yes')return;busy(b,1);
+  $('#pt-imp').onclick=function(){var b=this;ask({title:'นำเข้าเลข PM เดิม '+im.ok+' รายการ ?',desc:'เฉพาะปี 2023–2026 · เข้าสู่ Project Tracklist เท่านั้น · ไม่แก้ตารางงาน / Confirmed เดิม · แถวที่มีแล้วไม่ทับ',buttons:[{k:'no',label:'ยกเลิก'},{k:'yes',label:'นำเข้า',cls:'pri'}]}).then(function(z){if(z!=='yes')return;busy(b,1);
     aCall('ptImport',{}).then(function(r){toast('นำเข้า '+r.add+' รายการ'+(r.skip?' · มีแล้ว '+r.skip:''));A.ptC={};return ptReboot().then(ptSet)}).catch(function(e){busy(b,0);toast(e.message,1)})})}}
