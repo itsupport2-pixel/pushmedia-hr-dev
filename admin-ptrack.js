@@ -664,7 +664,7 @@ function ptConfirmMove(r,cur,nx,after){var t=ptTeam(r.team);
     body:'<div class="pt-ft"><div><small>ขั้นปัจจุบัน</small><b>'+esc(cur.n)+'</b></div>'+ptI('arrow',18)+'<div class="n"><small>ขั้นถัดไป</small><b>'+esc(nx.n)+'</b></div></div><div style="font-weight:600;font-size:13.5px">กดยืนยันแล้ว ระบบจะทำให้เอง</div><div class="pt-dl">'+
       '<div><i>'+ptI('hist',15)+'</i><div><b>บันทึกว่าเสร็จขั้นนี้</b><small>เวลาและผู้กด · ดูย้อนหลังได้ในประวัติ</small></div></div><div><i>'+ptI('board',15)+'</i><div><b>ย้ายการ์ดในบอร์ดทีม</b><small>'+esc(cur.n)+' → '+esc(nx.n)+' · ทุกคนในทีมเห็นทันที</small></div></div>'+
       '<div><i>'+ptI('cal',15)+'</i><div><b>เริ่มนับเวลาของขั้นถัดไป</b><small>ดูได้ว่าแต่ละขั้นใช้เวลากี่วัน</small></div></div></div><label class="l">หมายเหตุถึงขั้นถัดไป (ไม่บังคับ)</label><textarea id="pm-note" rows="2" placeholder="เช่น ของเข้าคลังแล้ว · เข้าหน้างานได้หลัง 22:00"></textarea>',
-    foot:'ช่วงทดลองยังไม่ส่ง LINE แจ้งทีม'},function(m){return aCall('ptMove',{code:r.code,to:nx.k,note:m.querySelector('#pm-note').value}).then(function(){toast('ส่งต่อแล้ว · '+nx.n);if(after)after()})})}
+    foot:'ยังไม่ส่ง LINE แจ้งทีม'},function(m){return aCall('ptMove',{code:r.code,to:nx.k,note:m.querySelector('#pm-note').value}).then(function(){toast('ส่งต่อแล้ว · '+nx.n);if(after)after()})})}
 
 /* ── บอร์ดทีม (Figma D13–D16 · ลากการ์ด D20–D21) ── */
 /* ทีมที่แสดงในบอร์ด (19 ธ.ค. 2569 ผู้ใช้: เลือกจาก dropdown ยาวดูยาก → เลือกแผนกก่อน แล้วกดเลือกทีม · ผู้ดูแลระบบตั้งได้ว่าแสดงทีมไหน) */
@@ -810,7 +810,7 @@ function ptColsBind(){var E=A.ptColE,s=$('#pc-s'),sv=$('#pc-save');if(!s)return;
   sv.onclick=function(){busy(sv,1);aCall('ptColsSave',{order:E.order,hide:E.hide}).then(function(r){busy(sv,0);sv.disabled=true;A.ptB.cols=r.cols;A.ptC={};toast('บันทึกคอลัมน์แล้ว · มีผลกับทุกคน')}).catch(function(e){busy(sv,0);toast(e.message,1)})}}
 /* ตำแหน่งที่ดึงเข้าโปรเจกต์อัตโนมัติ (Figma D11 ขวา) · ค่ากลาง + รายทีม · เพิ่มทีละตำแหน่ง */
 function ptPosCard(pi){if(!pi||!pi.rows)return '';A.ptPE=null;
-  return ptCard('pt-pos','users','ตำแหน่งที่ดึงเข้าโปรเจกต์อัตโนมัติ','เมื่อเลือกทีมให้โปรเจกต์ ระบบดึงคนในทีมตามตำแหน่งที่เพิ่มไว้ · ตั้งแยกรายทีมได้ · ทีมที่ยังไม่ตั้งใช้ค่ากลาง · แจ้งเตือน LINE ยังไม่ส่งในช่วงทดลอง',
+  return ptCard('pt-pos','users','ตำแหน่งที่ดึงเข้าโปรเจกต์อัตโนมัติ','เมื่อเลือกทีมให้โปรเจกต์ ระบบดึงคนในทีมตามตำแหน่งที่เพิ่มไว้ · ตั้งแยกรายทีมได้ · ทีมที่ยังไม่ตั้งใช้ค่ากลาง · ยังไม่ส่งแจ้งเตือน LINE',
     '<span class="ptg-sum" id="pp-n"></span><button class="btn pri" id="pp-save" disabled>บันทึก</button>',
     '<div class="ptp-bar"><label>ตั้งค่าของ<select class="ptg-sel" id="pp-team">'+ptPosOpts()+'</select></label><span id="pp-st"></span></div><div id="pp-body"></div>')}
 function ptPosOpts(){var T=ptB().teams||[],tc=(A.ptPi&&A.ptPi.teams)||{},cur=A.ptPE?A.ptPE.team:'';
@@ -944,7 +944,7 @@ function ptStBind(){if(!$('#pt-stl'))return;var E=A.ptStE,sv=$('#pts-save'),dirt
         function(w){var mv={};$$('[data-mv]',w).forEach(function(z){mv[z.dataset.mv]=z.value});return put(mv)})}).catch(function(e){toast(e.message,1)})};
   var mg=$('#pts-mgo');if(mg)mg.onclick=function(){ask({title:'แปลงสถานะเดิม "เสนอราคา" ?',desc:'เปลี่ยนตามตารางด้านบน · บันทึกในประวัติทุกรายการ · เปลี่ยนรายโปรเจกต์ภายหลังได้',buttons:[{k:'no',label:'ยกเลิก'},{k:'yes',label:'แปลงสถานะ',cls:'pri'}]}).then(function(z){if(z!=='yes')return;busy(mg,1);
     aCall('ptStatusMigrate',{}).then(function(d){busy(mg,0);A.ptBC={};toast('แปลงแล้ว '+(d.done||0)+' โปรเจกต์');var w=$('#pts-mg');if(w)w.remove()}).catch(function(e){busy(mg,0);toast(e.message,1)})})}}
-function ptAccCard(){return ptCard('pt-acc','shield','ผู้ใช้ช่วงทดลอง','ผู้ดูแลระบบเห็นทุกอย่างเสมอ · คนในรายการเห็นเมนูนี้ · เห็นยอดเงิน = กด "แสดงยอดเงิน" ได้ (บันทึกทุกครั้ง) · ลบโปรเจกต์ได้ = เมนู … › ลบโปรเจกต์',
+function ptAccCard(){return ptCard('pt-acc','shield','ผู้มีสิทธิ์รายคน','ผู้ดูแลระบบเห็นทุกอย่างเสมอ · คนในรายการเห็นเมนูนี้ (เพิ่มตามบทบาท/ตำแหน่งได้ที่ ตั้งค่า › บทบาทและสิทธิ์) · เห็นยอดเงิน = กด "แสดงยอดเงิน" ได้ (บันทึกทุกครั้ง) · ลบโปรเจกต์ได้ = เมนู … › ลบโปรเจกต์',
   '<span class="ptg-sum" id="pa-n"></span><button class="btn pri" id="pa-save" disabled>บันทึก</button>',
   '<div class="pta-add"><label class="pt-qw">'+ptI('plus',16)+'<input class="pt-q" id="pa-q" type="search" placeholder="เพิ่มผู้ใช้ · พิมพ์ชื่อ ชื่อเล่น รหัส หรือแผนก" autocomplete="off"></label><div class="pta-sug" id="pa-sug" hidden></div></div><div class="pt-acc" id="pa-l" style="margin-top:12px"></div>')}
 function ptSet(){var x=$('#pt-body'),n=A.ptN=(A.ptN||0)+1;x.innerHTML=SK('rows','กำลังโหลด…');
@@ -956,7 +956,7 @@ function ptSetDraw(d,im){var x=$('#pt-body'),acc={},amt={},dl={},E={};d.codes.fo
   var sv=$('#pa-save'),dirty=function(){sv.disabled=false};
   var draw=function(){var L=Object.keys(acc).sort(function(a,b){return String(a).localeCompare(b)});$('#pa-n').innerHTML='<b>'+L.length+'</b> คน';
     $('#pa-l').innerHTML='<div class="r"><span>ผู้ใช้ ('+L.length+' คนเห็นเมนู)</span><span style="text-align:center">เห็นยอดเงิน</span><span style="text-align:center">ลบโปรเจกต์ได้</span><span style="text-align:center">นำออก</span></div>'+(L.length?L.map(function(c){var e=E[c]||{c:c,n:'รหัส '+c+' (ไม่พบในพนักงานปัจจุบัน)'};
-      return '<div class="r" data-pa-r="'+esc(c)+'"><div>'+esc(e.n)+(e.k?' ('+esc(e.k)+')':'')+'<small>'+esc([e.c,e.p,e.d].filter(Boolean).join(' · '))+'</small></div><label><input type="checkbox" data-m="'+esc(c)+'"'+(amt[c]?' checked':'')+'></label><label><input type="checkbox" data-dl="'+esc(c)+'"'+(dl[c]?' checked':'')+'></label><label><button class="ptp-x" data-ax="'+esc(c)+'" title="นำออกจากผู้ใช้ช่วงทดลอง" aria-label="นำ '+esc(e.n)+' ออก">'+ptI('x',15)+'</button></label></div>'}).join(''):'<div class="r"><div class="ptg-mut">ยังไม่มีผู้ใช้ · เพิ่มจากช่องด้านบน</div></div>');
+      return '<div class="r" data-pa-r="'+esc(c)+'"><div>'+esc(e.n)+(e.k?' ('+esc(e.k)+')':'')+'<small>'+esc([e.c,e.p,e.d].filter(Boolean).join(' · '))+'</small></div><label><input type="checkbox" data-m="'+esc(c)+'"'+(amt[c]?' checked':'')+'></label><label><input type="checkbox" data-dl="'+esc(c)+'"'+(dl[c]?' checked':'')+'></label><label><button class="ptp-x" data-ax="'+esc(c)+'" title="นำออกจากผู้มีสิทธิ์รายคน" aria-label="นำ '+esc(e.n)+' ออก">'+ptI('x',15)+'</button></label></div>'}).join(''):'<div class="r"><div class="ptg-mut">ยังไม่มีผู้ใช้ · เพิ่มจากช่องด้านบน</div></div>');
     $$('#pa-l [data-dl]').forEach(function(c){c.onchange=function(){if(c.checked)dl[c.dataset.dl]=1;else delete dl[c.dataset.dl];dirty()}});
     $$('#pa-l [data-m]').forEach(function(c){c.onchange=function(){if(c.checked)amt[c.dataset.m]=1;else delete amt[c.dataset.m];dirty()}});
     $$('#pa-l [data-ax]').forEach(function(b){b.onclick=function(){var c=b.dataset.ax;delete acc[c];delete amt[c];delete dl[c];dirty();draw()}})};
