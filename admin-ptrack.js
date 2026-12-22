@@ -436,6 +436,10 @@ function ptQvTab(code,b,x){var r=ptRow(code),me=ptB().me,Q=A.ptQ=A.ptQ||{},d=Q[c
       (E.n==='new'?aCall('ptQvAdd',a):aCall('ptQvEdit',Object.assign(a,{n:E.n}))).then(function(z){done(z,E.n==='new'?'เพิ่ม Ver '+z.added+' แล้ว':'บันทึก Ver '+E.n+' แล้ว')}).catch(function(e){err(e,ok)})};
     er.querySelector('[data-qx]').onclick=cancel;er.querySelector('[data-qok]').onclick=save;er.onkeydown=function(e){if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();save()}else if(e.key==='Escape'){e.stopPropagation();cancel()}};
     var dl=er.querySelector('[data-qdel]');if(dl)dl.onclick=function(){ask({title:'ลบ Ver '+E.n+' ?',desc:'ลบได้เฉพาะเวอร์ชันที่ไม่มีแถวไหนเลือก · บันทึกประวัติ',tone:'warn',icon:'del',buttons:[{k:'no',label:'ยกเลิก'},{k:'yes',label:'ลบเวอร์ชัน',cls:'pri'}]}).then(function(k){if(k!=='yes')return;busy(dl,1);aCall('ptQvEdit',{code:code,n:E.n,del:1,show:sh}).then(function(z){done(z,'ลบ Ver '+E.n+' แล้ว')}).catch(function(e){err(e,dl)})})}}}
+function ptQvAddDlg(r){var me=ptB().me;
+  ptModal({title:'เพิ่มเวอร์ชัน',sub:r.code+' · เลข PM เดิม · ไม่มีแถวใหม่',ok:'บันทึกเวอร์ชัน',body:'<label class="l">ชื่อเอกสาร (File Name)</label><input type="text" id="pq2-n" value="'+esc(ptQvName(r.file_name))+'"><label class="l">วันที่</label><input type="date" id="pq2-d" value="'+ptToday()+'">'+(me.amt?'<label class="l">ยอด (฿)</label><input type="text" id="pq2-a" inputmode="decimal">':'')},
+    function(w){var q=function(s){return w.querySelector(s)},a={code:r.code,name:q('#pq2-n').value.trim(),d:q('#pq2-d').value};if(!a.name){toast('ใส่ชื่อเวอร์ชันก่อน',1);return false}var ai=q('#pq2-a');if(ai&&ai.value.trim()!=='')a.amt=ai.value.trim();
+      return aCall('ptQvAdd',a).then(function(z){toast('เพิ่ม Ver '+z.added+' แล้ว');A.ptC={};ptQvRows(z.rows);ptOpen(r.code)})})}
 /* Confirmed → เลือกเวอร์ชันที่ลูกค้าเลือก (Figma 108 C) · go(n) คืน Promise */
 function ptQvAsk(r,go){aCall('ptQv',{code:r.code,show:!!ptF().show}).then(function(d){var cur=d.cur||(d.V[0]||{}).n;
   ptModal({title:'ลูกค้าเลือกเวอร์ชันไหน?',sub:r.code+' · '+(r.file_name||''),ok:'ยืนยัน Confirmed',body:'<div id="pq-opts">'+d.V.map(function(v){return '<label class="pt-qo'+(v.n===cur?' on':'')+'"><input type="radio" name="pq" value="'+v.n+'"'+(v.n===cur?' checked':'')+'><span><b>Ver '+v.n+'</b><small>'+esc((v.d?ptD(v.d)+' · ':'')+(v.name||''))+'</small></span><span class="a">'+(d.show?esc(ptNum(v.amt)||'—'):v.has_amt?'••••••':'—')+'</span></label>'}).join('')+'</div><small style="color:#6B7280">ยอด Confirmed = ยอดของเวอร์ชันที่เลือก · เปลี่ยนภายหลังได้ที่แท็บ "เวอร์ชัน"</small>',
@@ -509,7 +513,7 @@ function ptDetail(d){var r=d.row,b=ptB(),me=b.me,t=ptTeam(r.team),x=$('#pt-body'
   $('#pd-back').onclick=ptBack;$$('[data-pdt]').forEach(function(bt){bt.onclick=function(){o.tab=bt.dataset.pdt;$$('[data-pdt]').forEach(function(z){z.classList.toggle('on',z===bt)});ptDetailTab(d)}});
   var am=$('#pd-amt');if(am)am.onclick=function(){o.show=true;ptOpen(r.code)};
   var ed=$('#pd-edit');if(ed)ed.onclick=function(){ptEditInfo(r,d.show)};
-  var vb=$('#pd-ver');if(vb)vb.onclick=function(){ptVer(r.code)};
+  var vb=$('#pd-ver');if(vb)vb.onclick=function(){ptQvAddDlg(r)};   /* 22 ธ.ค. 2569 หน้ารายละเอียด: เพิ่มเวอร์ชันแบบใหม่ (เลข PM เดิม) · เดิม ptVer สร้างแถว -N */
   var t0=$('#pd-team0');if(t0)t0.onclick=function(){var tb=$('#pd-team');if(tb)tb.click();else toast('กำลังโหลด…')};
   var nb=$('#pd-next');if(nb)nb.onclick=function(){ptConfirmMove(r,cur,nx,function(){A.ptC={};ptOpen(r.code)})}}
 function ptDetailTab(d){var o=A.ptOpen,b=ptB(),x=$('#pd-tb');if(!x)return;var k=o.tab;
