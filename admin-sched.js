@@ -10,9 +10,9 @@ function vPlanner(){return '<div id="plf-slot" class="plf plf-slot" role="region
 /* 20 พ.ย. 2569 ผู้ใช้: "หน้าตาเหมือนเดิม แต่ความเร็วและเอฟเฟ็คเป็นแบบใหม่" → ใช้หน้าเดิม (planner.html) ตัวจริง ไม่มีหน้าใหม่/ปุ่มสลับ
  * โหลดกรอบเตรียมไว้หลังเข้าระบบ (เบื้องหลัง) แล้วเก็บไว้ที่ body ไม่สร้างใหม่ทุกครั้งที่กดเมนู (เดิม render() ล้างหน้า = โหลดหน้าเดิม 1.1 MB ใหม่ทุกครั้ง)
  * กดเมนู = วางกรอบทับช่อง #plf-slot ในหน้า + เอฟเฟ็กต์ (fxFrame) + เช็กข้อมูลใหม่ทันที (หน้าเดิม _pollForChanges) · ออกจากเมนู = ซ่อน + หยุดเช็กทุก 30 วิ
- * เปลี่ยนผู้ใช้ / บริษัท / ภาษา = สร้างกรอบใหม่ · ออกจากระบบ = ลบกรอบ */
+ * เปลี่ยนผู้ใช้ / ภาษา = สร้างกรอบใหม่ (เปลี่ยนบริษัท = กรอบเดิม) · ออกจากระบบ = ลบกรอบ */
 var PLK = { fr: null, key: '', shown: false, ro: null };
-function plkKey() { return [A.tok || '', (window.coBr && coBr() ? coBr().id : ''), (window.hrLang ? hrLang() : ''), PLANNER_V].join('|'); }
+function plkKey() { return [A.tok || '', (window.hrLang ? hrLang() : ''), PLANNER_V].join('|'); }   /* 22 ธ.ค. 2569 ผู้ใช้แจ้ง: เปลี่ยนบริษัทตอนเปิดตารางงานแล้วกระตุก → ไม่นับบริษัท (planner.html ไม่ส่งบริษัทไปกรอง งานเท่ากันทุกบริษัท) */
 function plkHost() { var h = document.getElementById('plf-host'); if (!h) { h = document.createElement('div'); h.id = 'plf-host'; h.setAttribute('aria-hidden', 'true'); document.body.appendChild(h); } return h; }
 function plkMake() {
   var k = plkKey(); if (PLK.fr && PLK.key === k) return PLK.fr;
