@@ -319,8 +319,9 @@ function ptNewRow(){var f=ptF(),b=ptB(),tb=$('#pt-tb');if(!tb||$('#pt-newr'))ret
   tr.innerHTML='<td><div><select id="pn-co" title="บริษัท"><option value="PM">PM'+String(f.yr).slice(2)+'xxxx</option><option value="PL">PL'+String(f.yr).slice(2)+'xxxx</option></select></div></td>'+(function(){var V=ptCols(),N={file_name:'<td><div><input id="pn-fn" placeholder="สถานที่ - งาน (Ver 1) วันที่"></div></td>',client:'<td><div><input id="pn-cl" placeholder="Client"></div></td>',sale:'<td><div><input id="pn-sl" placeholder="Sale" autocomplete="off"></div></td>',grp:'<td><div><input id="pn-gp" placeholder="Group"></div></td>',team:ptNewTm(),
       status:'<td><div><select id="pn-st">'+Object.keys(b.st).map(function(s){return '<option value="'+s+'">'+esc(ptStN(s))+'</option>'}).join('')+'</select></div></td>',
       amt:'<td><div>'+(b.me.amt?'<input id="pn-am" inputmode="decimal" placeholder="฿">':'<span class="pt-mask">—</span>')+'</div></td>'};
-    return V.map(function(k){return N[k]}).join('')+(V.indexOf('team')<0?ptNewTm():'')})()+
-    '<td colspan="2"><div style="display:flex;gap:6px"><button class="btn pri sm" id="pn-ok">บันทึก</button><button class="btn sm" id="pn-x">ยกเลิก</button></div></td>';
+    /* 22 ธ.ค. 2569 ผู้ใช้: กดเพิ่มโปรเจกต์แล้วหัวตารางไม่เต็มแถว → จำนวนช่องต้องเท่าหัวตาราง (Code + คอลัมน์ + ช่องท้าย) · ทีมซ่อน = ใส่ตัวเลือกทีมในช่องท้าย */
+    return V.map(function(k){return N[k]}).join('')})()+
+    '<td><div style="display:flex;gap:6px;align-items:center">'+(ptCols().indexOf('team')<0?ptNewTm().replace(/^<td><div>|<\/div><\/td>$/g,''):'')+'<button class="btn pri sm" id="pn-ok">บันทึก</button><button class="btn sm" id="pn-x">ยกเลิก</button></div></td>';
   tb.insertBefore(tr,tb.firstChild);[['#pn-fn','file_name'],['#pn-cl','client'],['#pn-gp','grp'],['#pn-sl','sale']].forEach(function(x){var i=$(x[0]);if(!i)return;i.setAttribute('autocomplete','off');ptSug(i,ptSugSrc(x[1]))});$('#pn-fn').focus();
   $('#pn-x').onclick=function(){tr.remove();if(!tb.children.length)ptListRows(false)};
   var save=function(){var fn=$('#pn-fn').value.trim();if(!fn){toast('ใส่ File Name ก่อน',1);$('#pn-fn').focus();return}
