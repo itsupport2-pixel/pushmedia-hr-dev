@@ -305,6 +305,8 @@ var VA_IC='<svg class="va-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="
 function coCur(){if(ss('hr_va'))return '';var v=store('hr_co')||ss('hr_co')||'';if(!v)return '';if(A.d&&(!A.d.coSwitch||!coList().some(function(c){return c.id===v})))return '';return v}
 /* 22 ธ.ค. 2569 แยกข้อมูล 3 บริษัท (Figma 110): สลับได้เฉพาะบริษัทที่มีสิทธิ์ (A.d.coOk) · "ทุกบริษัท" เฉพาะคนที่ได้ครบ · เซิร์ฟเวอร์ตัดสินซ้ำ (Access.js coApply_) */
 function coList(){var ok=A.d&&A.d.coOk,L=(A.d&&A.d.companies)||[];return ok?L.filter(function(c){return ok.indexOf(c.id)>=0}):L}
+/* 22 ธ.ค. 2569 เฟส 3: ป้ายบอกว่ากำลังตั้งค่าของบริษัทไหน (ทุกบริษัท = บริษัทแรก ตามเซิร์ฟเวอร์ coSetCo_) */
+function coSetBar(){var L=(A.d&&A.d.companies)||[];if(L.length<2)return'';var c=coCur()||'',o=L.filter(function(x){return x.id===c})[0]||L[0];return'<div class="co-setbar">กำลังตั้งค่าของ <b>'+esc(o.short||o.name||o.id)+'</b><span>แต่ละบริษัทตั้งแยกกัน · เปลี่ยนบริษัทที่มุมบน</span></div>'}
 function coAllOk(){return coList().length>=((A.d&&A.d.companies)||[]).length}   // ก่อนโหลด A.d ส่งค่าที่จำไว้ (เซิร์ฟเวอร์ตรวจบทบาทเอง)
 /* จำบริษัทที่เลือก (8 ธ.ค. 2569: กดสลับแล้วกลับเป็นทุกบริษัท = พื้นที่เก็บข้อมูลเบราว์เซอร์เต็ม บันทึกไม่ลง) · บันทึกไม่ลง = ล้างแคชที่โหลดใหม่ได้เอง (ตารางงาน) แล้วบันทึกอีกครั้ง */
 function coKeep(v){ss('hr_co',null);store('hr_co',v);if(v==null||store('hr_co')===v)return;

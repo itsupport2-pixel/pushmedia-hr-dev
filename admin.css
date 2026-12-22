@@ -235,6 +235,7 @@ td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}tr
 .wfe-top{height:62px;flex:none;background:var(--sf,#fff);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 16px}
 .wfe-top input{height:38px;min-width:260px;border:1px solid transparent;border-radius:9px;padding:0 10px;font:inherit;font-size:16px;font-weight:600;background:transparent;color:inherit}.wfe-top input:hover,.wfe-top input:focus{border-color:var(--line);background:var(--sf2,#F6F7F9);outline:none}
 .wfe-top .evs{display:inline-flex}.wfe-on{display:flex;align-items:center;gap:8px;font-size:14px;white-space:nowrap}
+.wfe-co{height:34px;border:1px solid var(--line);border-radius:9px;padding:0 8px;font:inherit;font-size:13.5px;background:var(--sf,#fff);color:inherit}   /* 22 ธ.ค. 2569 บริษัทของ Workflow */
 .wfe-iss{height:30px;padding:0 12px;border-radius:999px;border:1px solid #F5C77E;background:#FFF6E5;color:#9A5B00;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
 .wfe-b{flex:1;display:flex;min-height:0}
 .wfe-pal{width:250px;flex:none;background:var(--sf,#fff);border-right:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:6px;overflow:auto}
@@ -3100,3 +3101,4 @@ b.bad{color:#DC2626}
 .ipm-ls{margin-top:12px;border:1px solid #EFEFEF;border-radius:12px;max-height:300px;overflow:auto}
 .ipm-it{display:grid;grid-template-columns:14px 110px 80px 1fr;align-items:center;gap:8px;width:100%;padding:9px 12px;border:0;border-bottom:1px solid #EFEFEF;background:#fff;font:inherit;font-size:13px;text-align:left;cursor:pointer}
 .ipm-it:last-child{border-bottom:0}.ipm-it:hover{background:#F8F8F8}.ipm-it.on{background:#EEF2F8}.ipm-it .faint{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.co-setbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:9px 14px;border:1px solid #d6deea;border-radius:10px;background:#f5f8fc;font-size:13.5px;color:#334}.co-setbar b{color:#1b3a6b}.co-setbar span{color:#778;font-size:12.5px}   /* 22 ธ.ค. 2569 ป้ายตั้งค่าของบริษัท */

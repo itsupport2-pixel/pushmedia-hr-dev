@@ -1024,7 +1024,7 @@ function ptAccCard(){return ptCard('pt-acc','shield','ผู้มีสิท�
 function ptSet(){var x=$('#pt-body'),n=A.ptN=(A.ptN||0)+1;x.innerHTML=SK('rows','กำลังโหลด…');
   Promise.all([aCall('ptAccessInfo'),aCall('ptImport',{dry:1}),aCall('ptPosInfo').catch(function(){return null}),ptB().me.admin?aCall('ptStatusMigrate',{dry:1}).catch(function(){return null}):null]).then(function(r){if(n!==A.ptN||A.view!=='ptrack')return;A.ptPi=r[2];A.ptMg=r[3];ptSetDraw(r[0],r[1])}).catch(function(e){x.innerHTML='<div class="alert">'+esc(e.message)+'</div>'})}
 function ptSetDraw(d,im){var x=$('#pt-body'),acc={},amt={},dl={},E={};d.codes.forEach(function(c){acc[c]=1});d.amt.forEach(function(c){amt[c]=1});(d.del||[]).forEach(function(c){dl[c]=1});d.emps.forEach(function(e){E[e.c]=e});
-  x.innerHTML=ptStCard(A.ptMg)+ptColsCard()+ptPosCard(A.ptPi)+ptVisCard()+ptXCard()+
+  x.innerHTML=coSetBar()+ptStCard(A.ptMg)+ptColsCard()+ptPosCard(A.ptPi)+ptVisCard()+ptXCard()+
     ptCard('pt-pm','hist','นำเข้าเลข PM เดิม (ครั้งเดียว)','จากตาราง pm_projects ที่ตารางงานใช้ (โปรเจกต์ Confirmed ของชีตเดิม + Push Logix) · อ่านอย่างเดียว ไม่แก้ของเดิม · แถวที่มีแล้วไม่ทับ','<button class="btn pri" id="pt-imp">นำเข้า</button>',
       '<div style="font-size:13px;margin-top:10px">พบ '+im.total+' รายการ · รูปแบบ Code ใช้ได้ '+im.ok+(im.bad?' · ไม่รองรับ '+im.bad:'')+(im.outYr?' · ข้ามปีนอก 2023–2026 '+im.outYr:'')+' · ในระบบนี้ตอนนี้ '+im.have+' โปรเจกต์ · นำเข้าเฉพาะปี 2023–2026</div>')+ptAccCard();
   var sv=$('#pa-save'),dirty=function(){sv.disabled=false};
