@@ -3101,6 +3101,16 @@ b.bad{color:#DC2626}
 .ip-gm:hover{background:#f4f4f5;text-decoration:underline}
 .ip-gm svg{width:13px;height:13px;flex:none}
 @media print{.ip-gmc{display:none}}
+.ipg-drw>.ch h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}.ipg-sub{flex-basis:100%;font-size:13px;font-weight:400;color:#71717A}
+#ipg{display:flex;flex-direction:column;gap:14px}
+.ipg-tabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:#F4F4F5}
+.ipg-tab{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 10px;border:0;border-radius:9px;background:transparent;color:#52525B;font:inherit;font-size:13.5px;font-weight:500;cursor:pointer}
+.ipg-tab svg{width:14px;height:14px}.ipg-tab.on{background:#fff;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}.ipg-tab.on.i{color:#15803D}.ipg-tab.on.o{color:#1D4ED8}.ipg-tab.on.x{color:#C2410C}
+.ipg-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ipg-map{position:relative;height:360px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#E8EEF3}.ipg-map iframe{width:100%;height:100%;border:0;display:block}
+.ipg-open{position:absolute;right:12px;bottom:12px;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;background:#fff;border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.15);color:#111;font-size:14px;font-weight:500;text-decoration:none}.ipg-open:hover{background:#f4f4f5}
+.ipg-h{margin:4px 0 0;font-size:15px}
+.ipg-dl{display:flex;flex-direction:column}.ipg-r{display:flex;gap:12px;padding:11px 0;border-top:1px solid #F0F0F2;font-size:14px}.ipg-r:first-child{border-top:0}.ipg-r>span{flex:0 0 140px;color:#71717A}.ipg-r>b{font-weight:500}
 .ipm-sum{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:10px;font-size:13px;color:#3F3F46}.ipm-sum span{display:inline-flex;align-items:center;gap:6px}
 .ipm-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#15803D;flex:none}.ipm-dot.o{background:#1D4ED8}.ipm-dot.x{background:#C2410C}
 .ipm-map{height:420px;border:1px solid #E3E3E3;border-radius:12px;overflow:hidden;background:#F4F4F5}
