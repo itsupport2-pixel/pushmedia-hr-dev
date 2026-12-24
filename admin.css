@@ -3094,6 +3094,13 @@ b.bad{color:#DC2626}
 .lqh-tb .lqh-vd:hover{background:#FEE4E2;border-color:#F8B4AC;color:#B42318}.lqh-tb .lqh-vd:focus-visible{outline:2px solid #1B3A6B;outline-offset:2px}
 /* 21 ธ.ค. 2569 ลงเวลา › รายบุคคล › แสดงแผนที่ (HR/ผู้ดูแล) */
 .ip-mapb{display:inline-flex;align-items:center;gap:6px}
+.ip-mapb.on{background:#111;color:#fff;border-color:#111}
+.ip-gmc{white-space:nowrap}
+.ip-gm{display:inline-flex;align-items:center;gap:4px;margin:2px 6px 2px 0;padding:3px 9px;border-radius:99px;font-size:12.5px;text-decoration:none;border:1px solid var(--line);background:#fff;color:#15803D}
+.ip-gm.o{color:#1D4ED8}.ip-gm.x{color:#C2410C}
+.ip-gm:hover{background:#f4f4f5;text-decoration:underline}
+.ip-gm svg{width:13px;height:13px;flex:none}
+@media print{.ip-gmc{display:none}}
 .ipm-sum{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:10px;font-size:13px;color:#3F3F46}.ipm-sum span{display:inline-flex;align-items:center;gap:6px}
 .ipm-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#15803D;flex:none}.ipm-dot.o{background:#1D4ED8}.ipm-dot.x{background:#C2410C}
 .ipm-map{height:420px;border:1px solid #E3E3E3;border-radius:12px;overflow:hidden;background:#F4F4F5}
