@@ -33,13 +33,14 @@ const curV=()=>cur().split(":")[0];
 const lvRepaint=()=>{if(["leave","lvsum","lvdetail","approve","apdetail","quota","myreqs","home","req","sched"].includes(curV()))repaint()};
 
 /* ---------- ฟอร์มขอลา ---------- */
-function newLeaveForm(edit){const i=L.info,t0=i.types[0];
+/* 24 ธ.ค. 2569 ผู้ใช้ขอ: ยื่นลาใหม่ไม่เลือกประเภทให้ · ต้องกดเลือกเอง (แก้ไขคำขอเดิมยังใช้ประเภทเดิม) */
+function newLeaveForm(edit){const i=L.info;
   L.f=edit?{edit_id:edit.id,type_id:edit.type_id,a:edit.days[0].date,b:edit.days[edit.days.length-1].date,parts:Object.fromEntries(edit.days.map(x=>[x.date,x.part])),reason:edit.reason,substitute_id:"",mon:edit.days[0].date.slice(0,7),pick:0,doc_no:edit.doc_no||"",photos:[],ph:false,oldFiles:edit.files||0}
-    :{type_id:t0?t0.id:"",a:null,b:null,parts:{},reason:"",substitute_id:"",mon:i.today.slice(0,7),pick:0,doc_no:"",photos:[],ph:true,oldFiles:0};L.pv=null}
+    :{type_id:"",a:null,b:null,parts:{},reason:"",substitute_id:"",mon:i.today.slice(0,7),pick:0,doc_no:"",photos:[],ph:true,oldFiles:0};L.pv=null}
 const offDay=s=>{const i=L.info;return !!i.holidays.find(h=>h.date===s)||i.workDays.indexOf(DT(s).getDay())<0};
 function fDays(f){if(!f.a)return [];const o=[];for(let s=f.a;s<=(f.b||f.a);s=addD(s,1))if(!offDay(s))o.push({date:s,part:f.parts[s]||"full"});return o}
 function reqObj(){const f=L.f;return {type_id:f.type_id,date_from:f.a,date_to:f.b||f.a,parts:f.parts,reason:f.reason,substitute_id:f.substitute_id,edit_id:f.edit_id||"",doc_no:f.doc_no||"",...(f.ph?{photos:f.photos||[]}:{})}}
-function runPreview(){clearTimeout(L.pvT);const f=L.f;if(!f||!f.a){L.pv=null;return}
+function runPreview(){clearTimeout(L.pvT);const f=L.f;if(!f||!f.a||!f.type_id){L.pv=null;return}
   L.pvT=setTimeout(()=>{api("previewLeave",reqObj()).then(p=>{L.pv=p;if(curV()==="leave")paintLeaveChecks()}).catch(()=>{})},250)}
 function cal(f){const [y,m]=f.mon.split("-").map(Number),first=new Date(y,m-1,1),start=addD(ISO(first),-first.getDay()),dim=new Date(y,m,0).getDate(),cells=Math.ceil((first.getDay()+dim)/7)*7,i=L.info;
   const minMon=i.today.slice(0,7)<=f.mon&&false;
@@ -176,7 +177,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)r
   if(d.lvday){const s=d.lvday;if(!f.a||f.pick===0||s<f.a){f.a=s;f.b=s;f.pick=1}else{f.b=s;f.pick=0}f.reason=($("#lr")||{}).value||f.reason;repaint();runPreview();return}
   if(d.lvpart){const [s,p]=d.lvpart.split("|");f.parts[s]=p;t.parentNode.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===t));runPreview();return}
   if(d.lvnext!==undefined){f.reason=$("#lr").value.trim();const sb=$("#lsub");f.substitute_id=sb?sb.value:"";
-    if(!f.a){toast("เลือกวันลาในปฏิทิน");return}if(!f.reason){const el=$("#lr");el.classList.add("err");const m=$("#lr-e");m.hidden=false;m.textContent="กรุณาระบุเหตุผล";el.focus();return}
+    if(!f.type_id){toast("เลือกประเภทการลา");const se=$("#lvsel");if(se){se.scrollIntoView({behavior:"smooth",block:"center"});se.focus()}return}if(!f.a){toast("เลือกวันลาในปฏิทิน");return}if(!f.reason){const el=$("#lr");el.classList.add("err");const m=$("#lr-e");m.hidden=false;m.textContent="กรุณาระบุเหตุผล";el.focus();return}
     t.disabled=true;t.innerHTML='<span class="spin"></span>กำลังตรวจสอบ…';
     api("previewLeave",reqObj()).then(p=>{L.pv=p;t.disabled=false;t.textContent="ตรวจสอบก่อนส่ง";if(p.errors.length){paintLeaveChecks();toast(p.errors[0]);$("#lvchk").scrollIntoView({behavior:"smooth",block:"center"});return}go("lvsum")}).catch(er2=>{t.disabled=false;t.textContent="ตรวจสอบก่อนส่ง";toast(er2.message)});return}
   if(d.lvsend!==undefined){t.disabled=true;t.innerHTML='<span class="spin"></span>กำลังส่ง…';
