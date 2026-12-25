@@ -70,7 +70,10 @@ var LQ_IC={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l
 function lqI(k,sz){return '<svg width="'+(sz||16)+'" height="'+(sz||16)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+LQ_IC[k]+'</svg>'}
 function lqTk(n){n=String(n||'');return /พักร้อน|พักผ่อน/.test(n)?{c:'vac',i:'sun'}:/ป่วย/.test(n)?{c:'sick',i:'sick'}:/กิจ/.test(n)?{c:'biz',i:'bag'}:{c:'oth',i:'cal'}}
 function lqHistDraw(){var H=A.lqH,g=H.g,r=g.row,cb=$('.drw .cb');if(!cb)return;var TN={};g.types.forEach(function(t){TN[t.id]=t.name});
-  var L=(g.leaves||[]).filter(function(x){return H.t==='all'||x.type_id===H.t}),act=function(x){return x.status!=='no'&&x.status!=='cancel'};
+  var act=function(x){return x.status!=='no'&&x.status!=='cancel'};
+  /* 25 ธ.ค. 2569 ผู้ใช้: "ทำไมบางใบลาต้องมี 2 ใบ ทำให้งง" → ซ่อนใบระบบเดิม (AA-) ที่ยกเลิกเพราะซ้ำกับใบ Humansoft (ช่วงวันทับกัน) · ปุ่มแสดงเมื่อต้องการ · ข้อมูลไม่เปลี่ยน */
+  var hsL=(g.leaves||[]).filter(function(y){return y.src==='hs'}),aaDup=function(x){return x.src==='aa'&&!act(x)&&hsL.some(function(y){return y.from<=x.to&&y.to>=x.from})};
+  var L0=(g.leaves||[]).filter(function(x){return H.t==='all'||x.type_id===H.t}),nAA=L0.filter(aaDup).length,L=H.aa?L0:L0.filter(function(x){return !aaDup(x)});
   var rng=function(x){if(!x.from)return '—';return x.from===x.to||!x.to?lqThD(x.from):lqThD(x.from).replace(/ \d{4}$/,'')+' – '+lqThD(x.to)};
   var half=function(x){return x.half.length?'<small class="lqh-half">'+x.half.map(function(h){var p=h.split('|');return (p[1]==='am'?'ครึ่งเช้า':'ครึ่งบ่าย')+(x.from!==x.to?' '+(+p[0].slice(8,10))+' '+lqThD(p[0]).split(' ')[1]:'')}).join(' · ')+'</small>':''};
   var src={hs:['นำเข้าจาก Humansoft','imp'],aa:['นำเข้าจากระบบเดิม','imp'],new:['ยื่นในระบบใหม่','app']};
@@ -82,6 +85,7 @@ function lqHistDraw(){var H=A.lqH,g=H.g,r=g.row,cb=$('.drw .cb');if(!cb)return;v
   var tot=g.types.reduce(function(a,t){return a+((r.cells[t.id]||{}).used||0)},0)+(g.leaves||[]).filter(function(x){return act(x)&&x.status!=='wait'}).reduce(function(a2,x){return a2+(x.sat||0)},0);
   cb.innerHTML='<div class="lq-hd">'+av(lqEmp(r),44)+'<div><b>'+esc(r.name)+(r.nick?' <span class="faint">'+esc(r.nick)+'</span>':'')+'</b><small>'+esc(r.code)+' · '+esc(r.dept||'—')+(r.team?' · '+esc(r.team):'')+' · ปี '+(g.year+543)+'</small></div></div>'+
    '<div class="lqh-ks"><button type="button" class="lqh-c lt-all'+(H.t==='all'?' on':'')+'" data-lqht="all"><span class="lqh-h"><span class="lqh-ic">'+lqI('all')+'</span>ทุกประเภท</span><b>'+lqNum(tot)+' <span>วัน</span></b><small class="faint">'+(g.leaves||[]).filter(act).length+' ใบ</small></button>'+g.types.map(card).join('')+'</div>'+
+   (nAA?'<div class="lqh-aa"><span class="faint">'+(H.aa?'แสดง':'ซ่อน')+'ใบระบบเดิมที่ยกเลิกเพราะซ้ำกับใบ Humansoft '+nAA+' ใบ</span><button type="button" class="lqh-ab" id="lqh-aa" aria-pressed="'+!!H.aa+'">'+(H.aa?'ซ่อน':'แสดง')+'</button></div>':'')+
    (L.length?Object.keys(by).sort().reverse().map(function(m){var mm=m==='-'?'ไม่มีวันที่':['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'][+m.slice(5,7)-1]+' '+(+m.slice(0,4)+543);
      var sum=by[m].filter(act).reduce(function(a,x){return a+x.days},0);
      return '<div class="lqh-m"><span class="lqh-mi">'+lqI('cal',14)+'</span><b>'+mm+'</b><span class="lqh-mc">'+by[m].length+' ใบ · '+lqNum(sum)+' วัน</span></div><table class="lqh-tb"><tbody>'+by[m].map(function(x){var st=LQ_ST[x.status]||[x.status||'—','b-mute'],k=lqTk(TN[x.type_id]),sr=src[x.src];
@@ -89,6 +93,7 @@ function lqHistDraw(){var H=A.lqH,g=H.g,r=g.row,cb=$('.drw .cb');if(!cb)return;v
   var ft=lqFoot();ft.innerHTML='<span class="faint lq-fn">นับเฉพาะวันในปี '+(g.year+543)+' · ใบที่ไม่อนุมัติ/ยกเลิกแสดงจาง ไม่นับ</span><button class="btn" id="lqh-x">ปิด</button><button class="btn pri" id="lqh-q">'+(g.canEdit?'แก้โควตา':'ดูโควตา')+'</button>';
   $('#lqh-x').onclick=closeD;$('#lqh-q').onclick=function(){$('.drw').classList.remove('wide');var h=$('.drw .ch h3');if(h)h.textContent='โควตาการลา';lqForm(g)};
   $$('[data-lqht]').forEach(function(b){b.onclick=function(){H.t=b.dataset.lqht;lqHistDraw()}});
+  if($('#lqh-aa'))$('#lqh-aa').onclick=function(){H.aa=!H.aa;lqHistDraw()};
   $$('[data-lqed]').forEach(function(b){b.onclick=function(){var x=(g.leaves||[]).filter(function(y){return y.id===b.dataset.lqed})[0];if(x)lqEdLv(x)}});
   $$('[data-lqdl]').forEach(function(b){b.onclick=function(){var x=(g.leaves||[]).filter(function(y){return y.id===b.dataset.lqdl})[0];if(x)lqDelLv(x)}});
   $$('[data-lqvd]').forEach(function(b){b.onclick=function(){var x=(g.leaves||[]).filter(function(y){return y.id===b.dataset.lqvd})[0];if(!x)return;
