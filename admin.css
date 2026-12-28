@@ -3229,7 +3229,12 @@ html:has(#sxa-body){scrollbar-gutter:stable}
 .sxa-bm{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;cursor:pointer}.sxa-bm small{display:block;color:var(--mut)}.sxa-bm em{font-style:normal;color:var(--mut);font-size:12px}
 /* เอฟเฟ็กต์ (เรียบ ไม่เด้ง) */
 .sxa-main.sxa-in{animation:sxaIn .2s ease}
-.sxa-grow .sxa-ba{animation:sxaW .4s ease-out}.sxa-grow .sxa-arc{animation:sxaArc .4s ease-out}
+.sxa-enter .sxa-main>*{animation:sxaIn .5s cubic-bezier(.2,.7,.2,1) both}.sxa-enter .sxa-main>*:nth-child(2){animation-delay:.08s}.sxa-enter .sxa-main>*:nth-child(3){animation-delay:.16s}.sxa-enter .sxa-main>*:nth-child(4){animation-delay:.24s}.sxa-enter .sxa-main>*:nth-child(5){animation-delay:.32s}.sxa-enter .sxa-main>*:nth-child(n+6){animation-delay:.4s}
+.sxa-enter .sxa-k{animation:sxaIn .45s cubic-bezier(.2,.7,.2,1) both}.sxa-enter .sxa-k:nth-child(2){animation-delay:.05s}.sxa-enter .sxa-k:nth-child(3){animation-delay:.1s}.sxa-enter .sxa-k:nth-child(4){animation-delay:.15s}.sxa-enter .sxa-k:nth-child(5){animation-delay:.2s}
+.sxa-enter .sxa-ba,.sxa-chg .sxa-ba{animation:sxaW .7s cubic-bezier(.2,.7,.2,1) .2s both}.sxa-enter .sxa-arc,.sxa-chg .sxa-arc{animation:sxaArc .8s cubic-bezier(.2,.7,.2,1) .2s both}
+.sxa-enter .sxa-sp,.sxa-chg .sxa-sp{transform-origin:left center;animation:sxaSx .7s cubic-bezier(.2,.7,.2,1) .25s both}.sxa-enter .sxa-bub,.sxa-chg .sxa-bub{animation:sxaBub .45s cubic-bezier(.2,.8,.3,1.2) .35s both}
+.sxa-chg .sxa-main{animation:sxaIn .3s ease both}
+@keyframes sxaSx{from{transform:scaleX(0)}}@keyframes sxaBub{from{transform:scale(.3);opacity:0}}
 @keyframes sxaIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes sxaW{from{width:0}}
 @keyframes sxaArc{from{stroke-dasharray:0 999}}

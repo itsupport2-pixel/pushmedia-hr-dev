@@ -17,7 +17,7 @@ function sxaF(){return A.sxF||(A.sxF={q:'',tab:'ov',grp:'',page:1,f:{},cancel:fa
 function sxaMonth(){return A.sxM||new Date(Date.now()+7*3600e3).toISOString().slice(0,7)}
 function sxaRange(m){var y=+m.slice(0,4),mo=+m.slice(5,7),last=new Date(Date.UTC(y,mo,0)).getUTCDate(),td=new Date(Date.now()+7*3600e3).toISOString().slice(0,10),to=m+'-'+(last<10?'0':'')+last;if(to>td)to=td;return {from:m+'-01',to:to}}
 function vSvca(){return '<div id="sxa-body" class="svx sxa">'+SK('kpi','กำลังโหลด…')+'</div>'}
-function bSvca(){sxaLoad()}
+function bSvca(){A.sxEnter=1;sxaLoad()}
 /* skeleton เฉพาะตอนรอข้อมูลจริง (ผู้ใช้ C2) · ข้อมูลมาเร็วกว่า 180ms ไม่ต้องกระพริบ */
 function sxaLoad(){var n=A.sxN=(A.sxN||0)+1,r=sxaRange(sxaMonth()),t=setTimeout(function(){var b=$('#sxa-body');if(b&&n===A.sxN&&A.sxD){var m=b.querySelector('.sxa-main');if(m)m.innerHTML=SK('kpi','กำลังโหลด…')}},180);
   aCall('svAnalysis',r).then(function(d){clearTimeout(t);if(n!==A.sxN||A.view!=='svca')return;A.sxD=d;sxaPrep();sxaDraw()}).catch(function(e){clearTimeout(t);var x=$('#sxa-body');if(x)x.innerHTML='<div class="card empty">'+esc(e.message||e)+'</div>'})}
@@ -152,7 +152,8 @@ function sxaDraw(){var D=A.sxD,b=$('#sxa-body'),f=sxaF();if(!b||!D)return;
   else m+=sxaCases(L,f);
   var main=b.querySelector('.sxa-main');main.innerHTML=sxaEn(m);
   if(A.sxTabAnim){main.classList.remove('sxa-in');void main.offsetWidth;main.classList.add('sxa-in');A.sxTabAnim=0}
-  if(!A.sxGrow){A.sxGrow=1;b.classList.add('sxa-grow');setTimeout(function(){b.classList.remove('sxa-grow')},450)}
+  var sig=sxaMonth()+'|'+JSON.stringify(f.f)+'|'+f.q+'|'+(f.w90?1:0)+'|'+(f.cancel?1:0)+'|'+f.gk;
+  if(A.sxEnter){A.sxEnter=0;A.sxSig=sig;sxaFx(b,'sxa-enter',1100);sxaTween(b,1)}else if(A.sxSig!==sig){A.sxSig=sig;sxaFx(b,'sxa-chg',700);sxaTween(b,0)}
   sxaInk();sxaBind()}
 /* เส้นใต้แท็บเลื่อนตาม (C1) */
 function sxaInk(){var t=$('.sxa-tabs'),o=t&&t.querySelector('button.on'),i=t&&t.querySelector('.sxa-ink');if(!o||!i)return;i.style.width=o.offsetWidth+'px';i.style.transform='translateX('+o.offsetLeft+'px)';if(t.scrollWidth>t.clientWidth)t.scrollLeft=Math.max(0,o.offsetLeft-24)}
@@ -235,3 +236,9 @@ function sxaEnT(t){if(!/[\u0E00-\u0E7F]/.test(t))return t;SXA_EN_S.forEach(funct
 function sxaEn(h){if(!h||!(window.hrLang&&hrLang()==='en'))return h;
   return String(h).replace(/(<th[^>]*>)ซ้ำ(<\/th>)/g,'$1Rep.$2').replace(/(<button[^>]*>)ยกเลิก(<\/button>)/g,'$1Cancel$2').split(/(<[^>]*>)/).map(function(p){if(p.charAt(0)!=='<')return sxaEnT(p);return p.replace(/\s(title|placeholder|aria-label)="([^"]*)"/g,function(m,a,v){return ' '+a+'="'+sxaEnT(v)+'"'})}).join('')}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-lang]');if(b&&A.view==='svca'&&A.sxD)setTimeout(function(){var g=$('#dbg');if(g&&$('#ov .sxa-drw'))g.click();sxaDraw()},0)});
+/* เอฟเฟ็กต์ตอนเข้าเมนู / เปลี่ยนข้อมูล (28 ธ.ค. 2569 ผู้ใช้ขอ) · เข้าเมนู = การ์ดขึ้นทีละใบ ตัวเลขนับจาก 0 แท่ง/วง/จุดโตขึ้น · เปลี่ยนเดือน/ตัวกรอง = จางเข้า + ตัวเลขวิ่งจากค่าเดิม · ปิดเมื่อเครื่องตั้งลดการเคลื่อนไหว */
+function sxaRm(){return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
+function sxaFx(b,c,ms){if(sxaRm())return;b.classList.remove('sxa-enter','sxa-chg');void b.offsetWidth;b.classList.add(c);clearTimeout(A.sxFxT);A.sxFxT=setTimeout(function(){b.classList.remove(c)},ms)}
+function sxaTween(b,zero){var prev=A.sxKv||{},now={};$$('#sxa-body .sxa-kv').forEach(function(e,i){var t=e.textContent.trim();if(e.children.length||!/^\d+$/.test(t))return;var to=+t,k=i+':'+(e.closest('.sxa-k')?e.closest('.sxa-k').querySelector('.svx-kl').textContent:'');now[k]=to;
+  var fr=zero?0:(prev[k]!=null?prev[k]:to);if(fr===to||sxaRm())return;var t0=performance.now(),D=zero?700:450;e.textContent=fr;
+  (function step(ts){var p=Math.min(1,(ts-t0)/D),q=1-Math.pow(1-p,3);if(!e.isConnected)return;e.textContent=Math.round(fr+(to-fr)*q);if(p<1)requestAnimationFrame(step)})(t0)});A.sxKv=now}
