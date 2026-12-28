@@ -15,13 +15,18 @@ Object.assign(P,{
   barcode:'<path d="M4 6v12M7 6v12M10.5 6v12M13 6v12M16.5 6v12M20 6v12"/>'
 });
 /* ลาวันเสาร์ (12 พ.ย. 2569 ออกแบบ · 4 ธ.ค. 2569 ผู้ใช้สั่งเปิดใช้: ทุกคนลาวันเสาร์ได้ · ไม่หักโควตาหลัก · นับแยก) */
-const SAT_SOON=()=>{const s=(L.info&&L.info.sat)||{used:0,wait:0};return `<div class="qv2"><div class="t"><span class="ti" style="background:#EEF2F8;color:#1B3A6B">${ic("cal")}</span><span class="nm"><b>ลาวันเสาร์</b><span>วันลาที่ตรงวันเสาร์</span></span><span class="n">${nd(s.used).replace(/\s*วัน$/,"")}<small>วัน</small></span></div>${s.wait?`<span class="rs">รออนุมัติ ${nd(s.wait)}</span>`:""}</div>`};
+const SAT_SOON=d=>{const s=((d||L.info)&&(d||L.info).sat)||{used:0,wait:0};return `<div class="qv2"><div class="t"><span class="ti" style="background:#EEF2F8;color:#1B3A6B">${ic("cal")}</span><span class="nm"><b>ลาวันเสาร์</b><span>วันลาที่ตรงวันเสาร์</span></span><span class="n">${nd(s.used).replace(/\s*วัน$/,"")}<small>วัน</small></span></div>${s.wait?`<span class="rs">รออนุมัติ ${nd(s.wait)}</span>`:""}</div>`};
 /* โควตาการลา: ไอคอนตามประเภท · ตัวเลขคงเหลือใหญ่ · แถบสีดำ = วันคงเหลือ (ตาม Figma) · ส้ม = รออนุมัติ (จองไว้) */
 const QIC=q=>{const n=String(q.name||"");return /พักร้อน|พักผ่อน/.test(n)?["beach","#FFF5E3","#D9921F"]:/ป่วย/.test(n)?["plus","#FDECEC","#D64545"]:/กิจ/.test(n)?["bag","#EEEFFC","#5A5FD6"]:["cal","#F2F2F2","#3A3A3A"]};
+/* 28 ธ.ค. 2569 ผู้ใช้: เลือกปีได้ (ย้อนหลัง / ปีถัดไป) · ปีที่ไม่มีข้อมูลไม่มีปุ่ม · ปีนี้ใช้ leaveInfo เดิม · ปีอื่นโหลด leaveQuota */
+function qySel(y){const i=L.info;if(!i)return;L.qy=L.qy||{d:{}};L.qy.sel=y;if(y===i.year||L.qy.d[y]){repaint();return}repaint();api("leaveQuota",y).then(d=>{L.qy.d[d.year]=d;if(L.qy.sel!==d.year)L.qy.sel=d.year;repaint()}).catch(()=>{L.qy.sel=i.year;toast("โหลดโควตาปีนี้ไม่ได้ ลองใหม่อีกครั้ง");repaint()})}
 V.quota=()=>{const i=L.info;if(!i)return band("โควตาการลา")+loadingV();
-  return band("โควตาการลา")+`<div class="pad" style="gap:12px">${i.types.map(q=>{const c=QIC(q),lf=q.quota?Math.max(0,Math.min(100,q.left/q.quota*100)):0,r=q.quota?Math.min(100-lf,q.reserved/q.quota*100):0;
+  const ys=(i.years&&i.years.length?i.years:[i.year]),Y=(L.qy&&L.qy.sel&&ys.indexOf(L.qy.sel)>=0)?L.qy.sel:i.year,d=Y===i.year?i:(L.qy.d[Y]||null);
+  const yb=ys.length>1?`<div class="tabs qyt" role="tablist" aria-label="เลือกปี">${ys.map(y=>`<button class="pill" role="tab" data-act="qy:${y}" aria-pressed="${y===Y}">ปี ${y+543}</button>`).join("")}</div>`:"";
+  if(!d)return band("โควตาการลา")+`<div class="pad" style="gap:12px">${yb}</div>`+loadingV();
+  return band("โควตาการลา")+`<div class="pad" style="gap:12px">${yb}<span class="muted qyc">โควตาปี ${Y+543}${Y>i.year?' · วันลาล่วงหน้าที่ยื่นไว้':Y<i.year?' · ย้อนหลัง':''}</span>${d.types.map(q=>{const c=QIC(q),lf=q.quota?Math.max(0,Math.min(100,q.left/q.quota*100)):0,r=q.quota?Math.min(100-lf,q.reserved/q.quota*100):0;
     return `<div class="qv2"><div class="t"><span class="ti" style="background:${c[1]};color:${c[2]}">${ic(c[0])}</span><span class="nm"><b>${esc(q.name)}</b><span>ใช้แล้ว ${nd(q.used)}</span></span><span class="n">${q.quota==null?'ไม่จำกัด':`${nd(q.left).replace(/\s*วัน$/,"")}<small>/ ${q.quota} วัน</small>`}</span></div>${q.quota?`<div class="bar"><i style="width:${lf}%"></i><i class="r" style="width:${r}%"></i></div>`:""}${q.reserved?`<span class="rs">รออนุมัติ ${nd(q.reserved)} · จองไว้แล้ว</span>`:""}</div>`}).join("")}
-  ${SAT_SOON()}<button class="qlink" data-act="go:myreqs">${ic("docOk")}ดูคำขอลาของฉัน<span class="chev">${ic("chevR")}</span></button></div>`};
+  ${SAT_SOON(d)}<button class="qlink" data-act="go:myreqs">${ic("docOk")}ดูคำขอลาของฉัน<span class="chev">${ic("chevR")}</span></button></div>`};
 /* รายละเอียดทรัพย์สิน: การ์ดหัว (รูปใหญ่ · ชื่อ · สถานะ · รหัส) + รายการพร้อมไอคอน + แจ้งชำรุด/สูญหาย */
 V.adet=id=>{const a=(S.as||[]).find(x=>x.id===id);if(!a)return band("รายละเอียดทรัพย์สิน")+`<div class="pad"><div class="empty">ไม่พบรายการนี้</div></div>`;
   const R=[["tag","ประเภท",AS_CATS[asCatK(a.category)]],["tool","ยี่ห้อ / รุ่น",[a.brand,a.model].filter(Boolean).join(" / ")],["barcode","Serial",a.serial],["barcode","รหัสเดิม",a.old_code],["ok","ตรวจล่าสุด",a.last_checked?fDY(a.last_checked):""],["cal","วันที่รับ",a.received_date?fDY(a.received_date):""],["edit","หมายเหตุ",a.note]].filter(x=>x[2]);

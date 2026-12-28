@@ -18,7 +18,7 @@ const p2=n=>String(n).padStart(2,"0");
 const DT=s=>new Date(s+"T12:00:00");
 /* เครือข่ายมือถือสะดุด (iPhone: "Load failed" · Android: "Failed to fetch") → คำสั่งอ่านอย่างเดียว/เข้าระบบ ลองใหม่เอง 2 ครั้ง (1 วิ, 2.5 วิ)
  * คำสั่งบันทึก (ลงเวลา ยื่นลา ฯลฯ) ไม่ลองซ้ำ กันบันทึกซ้ำ · ทุกคำขอตัดที่ 20 วิ ไม่ให้ค้างหน้าโหลด */
-const READ_FN=/^(todayInfo|myAttendance|leaveInfo|publicInfo|refreshLine|loginLine|loginGoogle|myProfile|leaveDetail|approvalsList|scheduleWeek|previewLeave|wtm|photosFor)$/;
+const READ_FN=/^(todayInfo|myAttendance|leaveInfo|leaveQuota|publicInfo|refreshLine|loginLine|loginGoogle|myProfile|leaveDetail|approvalsList|scheduleWeek|previewLeave|wtm|photosFor)$/;
 const NET_ERR="เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ (อินเทอร์เน็ตสะดุด) กรุณาลองใหม่อีกครั้ง";
 function post(fn,a,n){const ac=typeof AbortController!=="undefined"?new AbortController():null,tm=ac&&setTimeout(()=>ac.abort(),20000);
   return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn,args:a,_c:{w:(S.me&&S.me.code)||((LS.get("today")||{}).t||{me:{}}).me.code||"",a:"liff",d:LS.get("device")||""}}),signal:ac?ac.signal:undefined})

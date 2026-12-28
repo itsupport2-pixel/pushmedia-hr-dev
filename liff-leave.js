@@ -28,7 +28,7 @@ function stepsOf(r){const A=[["var(--green)","ยื่นคำขอ",esc(r.em
 const fAt=s=>{if(!s)return "";const d=new Date(s);return isNaN(d)?s:`${d.getDate()} ${TH_S[d.getMonth()]} · ${p2(d.getHours())}:${p2(d.getMinutes())}`};
 
 const L={info:null,f:null,pv:null,pvT:null,det:{},aps:null,apf:"wait",mrf:"all"};
-function loadLeave(force){if(L.info&&!force)return Promise.resolve(L.info);return api("leaveInfo").then(i=>{L.info=i;LS.set("leave",i);return i})}
+function loadLeave(force){if(L.info&&!force)return Promise.resolve(L.info);return api("leaveInfo").then(i=>{L.info=i;LS.set("leave",i);if(L.qy){L.qy.d={};if(L.qy.sel&&L.qy.sel!==i.year&&typeof qySel==="function")qySel(L.qy.sel)}return i})}
 const curV=()=>cur().split(":")[0];
 const lvRepaint=()=>{if(["leave","lvsum","lvdetail","approve","apdetail","quota","myreqs","home","req","sched"].includes(curV()))repaint()};
 

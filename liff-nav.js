@@ -42,7 +42,7 @@ function drawer(open){const o=$("#ov");if(!open){o.innerHTML="";return}$("#scree
 
 /* ---------- actions ---------- */
 function act(a){if(a==="soon"){toast("เมนูนี้กำลังพัฒนา จะเปิดใช้เร็ว ๆ นี้");return}/* 17 พ.ย. 2569: เมนูสลิปสีเทาจนกว่าเปิดสลิปในแอป */if(a==="slipsoon"){toast("สลิปเงินเดือนยังไม่เปิดใช้งาน");return}if(a==="clock"){openClock();return}if(a==="lv:leave"){openLeave();return}
-  if(a.startsWith("go:"))go(a.slice(3));else if(a.startsWith("tab:"))toTab(a.slice(4));}
+  if(a.startsWith("qy:")){qySel(+a.slice(3));return}if(a.startsWith("go:"))go(a.slice(3));else if(a.startsWith("tab:"))toTab(a.slice(4));}
 document.addEventListener("click",e=>{const t=e.target.closest("button,[data-dclose]");if(!t)return;const d=t.dataset||{};
   if(d.dclose!==undefined){drawer(false);return}
   if(d.again!==undefined){S.again=d.again==="1";repaint();return}
