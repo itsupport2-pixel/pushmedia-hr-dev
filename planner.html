@@ -1485,7 +1485,7 @@ body,button,input,select,textarea{font-family:'IBM Plex Sans Thai',system-ui,san
 table.rp-list.rl-stk thead th{position:sticky;top:0;z-index:3}
 table.rp-list.rl-stk thead th:nth-child(1){left:0;z-index:5}table.rp-list.rl-stk thead th:nth-child(2){left:84px;z-index:5}table.rp-list.rl-stk thead th:nth-child(3){left:180px;z-index:5;box-shadow:inset -1px 0 0 #E8E8E8}
 table.rp-list.rl-stk td.rl-s0{position:sticky;left:0;z-index:2}table.rp-list.rl-stk td.rl-s1{position:sticky;left:84px;z-index:2}
-table.rp-list.rl-stk td.rl-s2{position:sticky;left:180px;z-index:2;box-shadow:inset -1px 0 0 #E8E8E8}.rp-list td.rl-s2{background:#fff}.rp-list td.rl-s1{position:relative}
+table.rp-list.rl-stk td.rl-s2{position:sticky;left:180px;z-index:2;box-shadow:inset -1px 0 0 #E8E8E8}.rp-list td.rl-s2{background:#fff}
 table.rp-list.rl-stk td.rl-s2e>div{position:sticky;left:180px;width:max-content}
 .btn-p{background:#141414!important;border-color:#141414!important}.btn-p:hover{background:#000!important}
 </style>
@@ -7879,8 +7879,8 @@ function renderPlannerList() {
         var acEsc = (r.dept.color||'').replace(/'/g,"\\'");
         /* 29 ธ.ค. 2569 แบบ D (Figma 116 · 09D): เลิกเส้นขอบหนา 4px ที่ต่อกันเป็นแถบยาว → แถบสั้นมุมมนในช่อง · ทีมว่างแถบจาง แถวเตี้ย 46px */
         var _tEmpty = !r.taskN;
-        html += '<td class="'+(_rpNoDept?'rl-s1':'')+'" rowspan="'+r.taskCount+'" style="'+(_tEmpty && r.taskCount===1?'height:46px;':H)+'padding:6px 10px;font-size:13px;font-weight:700;color:'+(_tEmpty?ac+'99':r.dept.color)+';vertical-align:middle;background:#fff;cursor:pointer;white-space:nowrap;'+(_rpNoDept?'':'position:relative;')+'" onclick="event.stopPropagation();rpOpenRowMgr(\''+rkEsc+'\',\''+tnEsc+'\',\''+acEsc+'\')" title="'+(_rpNoDept?escapeHtml(r.dept.name)+' · ':'')+'คลิกเพื่อเพิ่มแถววันนี้">' +
-          '<div style="display:flex;align-items:center;gap:6px;">' +
+        html += '<td class="'+(_rpNoDept?'rl-s1':'')+'" rowspan="'+r.taskCount+'" style="'+(_tEmpty && r.taskCount===1?'height:46px;':H)+'padding:6px 8px;font-size:11px;font-weight:700;color:'+r.dept.color+';vertical-align:middle;background:#fff;cursor:pointer;" onclick="event.stopPropagation();rpOpenRowMgr(\''+rkEsc+'\',\''+tnEsc+'\',\''+acEsc+'\')" title="'+(_rpNoDept?escapeHtml(r.dept.name)+' · ':'')+'คลิกเพื่อเพิ่มแถววันนี้">' +
+          '<div style="display:flex;align-items:center;gap:5px;">' +
             r.tname +
             /* 28 ธ.ค. 2569: เลขข้างชื่อทีม = จำนวนงานของวันนั้น (เดิมนับแถว ทีมไม่มีงานจึงขึ้น 1) · ไม่มีงาน = ไม่แสดง */
             (r.taskN ? '<span title="'+r.taskN+' งาน" style="font-size:12px;font-weight:700;background:'+r.dept.color+'14;color:'+r.dept.color+';border-radius:8px;padding:1px 7px;white-space:nowrap;">'+r.taskN+'</span>' : '') +
