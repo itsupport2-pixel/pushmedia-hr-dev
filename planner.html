@@ -7507,11 +7507,20 @@ function _rpStickyHead() {
   if (window.matchMedia && window.matchMedia('(max-width:640px)').matches) return;
   var tb = document.querySelector('#content table.rp-list'); if (!tb || tb.classList.contains('pz-rl')) return;
   var w = tb.parentElement; if (!w || !w.classList.contains('rl-scroll')) return;
-  var top = w.getBoundingClientRect().top + (window.scrollY || 0), h = Math.floor(window.innerHeight - Math.min(top, 300) - 12);
-  if (h < 320) return;
+  /* แถบตัวกรอง (แผนก · ทีม · สัปดาห์ · มุมมอง) + การ์ดตัวเลข อยู่ในจอเสมอ: กรอบตารางสูงเท่าที่เหลือใต้แถบเหล่านั้น (ผู้ใช้ขอ 29 ธ.ค.) */
+  var sc = document.getElementById('content'), scr = sc && /auto|scroll/.test(getComputedStyle(sc).overflowY) ? sc : null;
+  var bottom = scr ? scr.getBoundingClientRect().bottom : window.innerHeight;
+  var top = w.getBoundingClientRect().top + (scr ? scr.scrollTop : (window.scrollY || 0));
+  var pb = scr ? (parseFloat(getComputedStyle(scr).paddingBottom) || 0) : 0, h = Math.floor(bottom - top - Math.min(pb, 24) - 18);
+  if (h < 260) { w.style.maxHeight = ''; w.style.overflowY = ''; tb.classList.remove('rl-sth'); return; }
   w.style.maxHeight = h + 'px'; w.style.overflowY = 'auto'; tb.classList.add('rl-sth');
 }
-(function () { var _o = renderPlannerList; renderPlannerList = function () { var r = _o.apply(this, arguments); try { _rpStickyHead(); } catch (e) {} return r; }; })();
+window.addEventListener('resize', function () { clearTimeout(window._rpSthT); window._rpSthT = setTimeout(function () { if (_plannerView === 'list') try { _rpStickyHead(); } catch (e) {} }, 150); });
+(function () { var _o = renderPlannerList; renderPlannerList = function () { var r = _o.apply(this, arguments); try { _rpStickyHead(); } catch (e) {}
+  /* การ์ดตัวเลข / แถวทีม วาดตามมาทีหลัง → คำนวณความสูงซ้ำ */
+  clearTimeout(window._rpSthA); clearTimeout(window._rpSthB);
+  window._rpSthA = setTimeout(function () { try { _rpStickyHead(); } catch (e) {} }, 300); window._rpSthB = setTimeout(function () { try { _rpStickyHead(); } catch (e) {} }, 1500);
+  return r; }; })();
 function renderPlannerList() {
   var today = new Date();
   var _pmSeen = {}, _pmYes = {}, _pmSv = {};
