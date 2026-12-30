@@ -8,7 +8,7 @@ var ISO_ACT={create:'สร้างเอกสาร',file:'แนบไฟล
 var ISO_TM=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 /* ไอคอนเส้นของเมนูนี้ (ชุดหลักไม่มี) · iso = โล่ (Figma 118 แถบเมนูซ้าย) */
 if(typeof ICON!=='undefined'){ICON.iso='<path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6z"/><path d="m9 12 2 2 4-4"/>';ICON.isodoc='<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>';ICON.isoplus='<path d="M12 5v14M5 12h14"/>'}
-if(typeof SVX_TABI!=='undefined'){SVX_TABI.isoh=['dash','#2F6FED'];SVX_TABI.isol=['log','#2F6FED'];SVX_TABI.isot=['check','#B45309'];SVX_TABI.isos=['set','#52525B']}
+if(typeof SVX_TABI!=='undefined'){SVX_TABI.isoh=['dash','#2F6FED'];SVX_TABI.isol=['log','#2F6FED'];SVX_TABI.isot=['check','#B45309'];SVX_TABI.isop=['flow','#0F766E'];SVX_TABI.isodp=['org','#7C3AED'];SVX_TABI.isos=['set','#52525B']}
 function isoF(){return A.isoF||(A.isoF={tab:'isoh',q:'',type:'',dept:'',st:'',id:null})}
 function isoD(d){d=String(d||'');var m=/^(\d{4})-(\d{2})-(\d{2})(?: (\d{2}:\d{2}))?/.exec(d);return m?(+m[3])+' '+ISO_TM[+m[2]-1]+' '+(+m[1]+543)+(m[4]?' '+m[4]:''):'—'}
 function isoB(st){var x=ISO_ST[st]||[st,'#52525B','#F1F2F4'];return '<span class="badge iso-b" style="color:'+x[1]+';background:'+x[2]+'">'+esc(x[0])+'</span>'}
@@ -38,12 +38,12 @@ function vIso(){isoCss();return '<div class="ph"><div><h1>ระบบคุณ�
   '<div class="svx-tabs svx-tl" role="tablist" id="iso-tabs"></div><div id="iso-body">'+SK('rows','กำลังโหลด…')+'</div>'}
 function bIso(){isoBoot()}
 function isoBoot(){return aCall('isoBoot').then(function(b){A.isoB=b;isoTabs();isoShow()}).catch(function(e){$('#iso-body')&&($('#iso-body').innerHTML='<div class="iso-empty">'+esc(e.message||'โหลดไม่ได้')+'</div>')})}
-function isoTabs(){var b=A.isoB,f=isoF(),box=$('#iso-tabs');if(!box||!b)return;var T=[['isoh','ภาพรวม',null],['isol','ทะเบียนเอกสาร',b.n.all],['isot','รอฉันดำเนินการ',b.n.todo]];if(b.canCfg)T.push(['isos','ตั้งค่า',null]);
+function isoTabs(){var b=A.isoB,f=isoF(),box=$('#iso-tabs');if(!box||!b)return;var T=[['isoh','ภาพรวม',null],['isol','ทะเบียนเอกสาร',b.n.all],['isop','กระบวนการ',null],['isodp','แผนก',null],['isot','รอฉันดำเนินการ',b.n.todo]];if(b.canCfg)T.push(['isos','ตั้งค่า',null]);
   if(T.every(function(t){return t[0]!==f.tab}))f.tab='isoh';
   box.innerHTML=T.map(function(t){return svxTab('data-isot',t[0],t[1],t[2],f.tab===t[0]&&!f.id)}).join('');svxInd(box,false);
-  $$('[data-isot]').forEach(function(x){x.onclick=function(){f.tab=x.dataset.isot;f.id=null;$$('[data-isot]').forEach(function(y){y.classList.toggle('on',y===x);y.setAttribute('aria-selected',y===x)});svxInd(box,true);isoShow()}});
+  $$('[data-isot]').forEach(function(x){x.onclick=function(){f.tab=x.dataset.isot;f.id=null;f.pid=null;$$('[data-isot]').forEach(function(y){y.classList.toggle('on',y===x);y.setAttribute('aria-selected',y===x)});svxInd(box,true);isoShow()}});
   var nb=$('#iso-new');if(nb)nb.innerHTML=b.canNew?'<button class="btn pri" id="iso-add">'+ic('isoplus')+' สร้างเอกสาร</button>':'';var ad=$('#iso-add');if(ad)ad.onclick=function(){isoForm(null)}}
-function isoShow(){var f=isoF();if(f.id)return isoOpen(f.id);if(f.tab==='isol')return isoList();if(f.tab==='isot')return isoTodo();if(f.tab==='isos')return isoCfg();return isoHome()}
+function isoShow(){var f=isoF();if(f.pid)return isoPOpen(f.pid);if(f.id)return isoOpen(f.id);if(f.tab==='isop')return isoPList();if(f.tab==='isodp')return isoDept();if(f.tab==='isol')return isoList();if(f.tab==='isot')return isoTodo();if(f.tab==='isos')return isoCfg();return isoHome()}
 function isoGoList(st){var f=isoF();f.tab='isol';f.st=st||'';f.id=null;isoTabs();isoList()}
 
 /* ── ภาพรวม ── */
@@ -163,3 +163,98 @@ function isoCfgRe(cfg){var keep={rm:$('#isc-rm')&&$('#isc-rm').value,tu:$('#isc-
   var C0=A.isoC;A.isoC=Object.assign({},C0,{cfg:cfg});isoCfgDraw();A.isoC=C0;
   if(keep.rm!=null)$('#isc-rm').value=keep.rm;if(keep.tu!=null&&$('#isc-tu'))$('#isc-tu').value=keep.tu;if(keep.ac!=null&&$('#isc-ac'))$('#isc-ac').value=keep.ac;
   $$('[data-isodc]').forEach(function(i){if(keep.dc[i.dataset.isodc]!=null)i.value=keep.dc[i.dataset.isodc]});$$('[data-isoap]').forEach(function(s){if(keep.ap[s.dataset.isoap])s.value=keep.ap[s.dataset.isoap]})}
+
+/* ── Phase 5 กระบวนการ (S06 S07) + ภาพรวมแผนก (S08) · 30 ธ.ค. 2569 ── */
+var ISO_P_CSS='.iso-pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}'+
+ '.iso-pc{display:block;text-align:left;width:100%;background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;font:inherit;color:inherit;transition:border-color .15s,box-shadow .15s}'+
+ '.iso-pc:hover{border-color:#94A3B8;box-shadow:0 2px 8px rgba(15,23,42,.06)}.iso-pc .c{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut);font-weight:600}'+
+ '.iso-pc .c i{font-style:normal;background:#EEF2F7;color:#1B3A6B;border-radius:6px;padding:1px 7px;font-size:11px}.iso-pc b{display:block;font-size:14.5px;margin:6px 0 4px}.iso-pc .o{font-size:12.5px;color:var(--mut)}'+
+ '.iso-pc .n{display:flex;gap:14px;margin-top:8px;font-size:12.5px;color:#334155}.iso-pc .n span{display:inline-flex;align-items:center;gap:4px}.iso-pc .n svg{width:14px;height:14px}'+
+ '.iso-cat{display:inline-flex;align-items:center;gap:6px;background:#EEF2F7;color:#1B3A6B;border-radius:99px;padding:3px 12px;font-size:12.5px;font-weight:600;margin-bottom:12px}'+
+ '.iso-cat:before{content:"";width:6px;height:6px;border-radius:50%;background:#1B3A6B}'+
+ '.iso-gov{display:flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--sf);border-radius:10px;padding:10px 14px;font-size:13px;color:#334155;margin-bottom:16px}.iso-gov svg{width:16px;height:16px;flex:none}'+
+ '.iso-ul{margin:0;padding-left:18px;font-size:14px;line-height:1.9}.iso-st{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}.iso-st td.w{width:150px}.iso-st td.r{width:130px}.iso-st td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:middle}'+
+ '.iso-st td.k{width:34px}.iso-st td.k span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#EEF2F7;color:#1B3A6B;font-weight:700;font-size:12px}'+
+ '.iso-st td.w{color:var(--mut);font-size:13px;white-space:nowrap}.iso-st td.r{text-align:right}.iso-st td.r code{background:#F1F2F4;border-radius:6px;padding:2px 8px;font-size:12px}'+
+ '#isp-sadd svg{width:14px;height:14px;vertical-align:-2px}.iso-dpc{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.iso-dpc button{border:1px solid var(--line);background:var(--sf);border-radius:99px;padding:5px 14px;font:inherit;font-size:13px;cursor:pointer}'+
+ '.iso-chips button.on{background:#111;color:#fff;border-color:#111}.iso-tk{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}'+
+ '.iso-tk .d{font-size:12px;border-radius:99px;padding:2px 10px;background:#EEF2F7;color:#1B3A6B;white-space:nowrap}.iso-tk .d.late{background:#FDECEC;color:#B42318}'+
+ '.iso-steps .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,.7fr) 26px;gap:6px;margin-bottom:6px}.iso-steps .row input{min-width:0;width:100%;box-sizing:border-box}'+
+ '.iso-steps .row button{border:0;background:none;cursor:pointer;color:var(--mut);padding:0;display:grid;place-items:center}.iso-steps .row button svg{width:16px;height:16px}';
+function isoPCss(){if(!$('#iso-p-css')){var s=document.createElement('style');s.id='iso-p-css';s.textContent=ISO_P_CSS;document.head.appendChild(s)}}
+if(typeof ICON!=='undefined'&&!ICON.flow)ICON.flow='<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.5 6h7M7.2 8.2l3.6 7.6M16.8 8.2l-3.6 7.6"/>';
+if(typeof ICON!=='undefined'&&!ICON.isoback)ICON.isoback='<path d="M15 18l-6-6 6-6"/>';
+if(typeof ICON!=='undefined'&&!ICON.isowarn)ICON.isowarn='<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/>';
+function isoPList(){isoPCss();var el=$('#iso-body');if(!el)return;el.innerHTML=SK('rows',6);
+  aCall('isoProcList',{}).then(function(r){var b=A.isoB,R=b.me.roles,can=R.admin||R.iso_mgr||R.dc||R.head.length;
+   var cats=Object.keys(r.cats),h='<div class="iso-gov">'+ic('iso')+'<span>แต่ละแผนกเป็นเจ้าของกระบวนการของตัวเอง · ISO Manager กำกับภาพรวม ตรวจความครบ และบันทึกข้อสังเกตให้เจ้าของแก้ · ไม่แก้ข้อมูลแทนแผนก</span></div>';
+   if(can)h+='<div style="display:flex;justify-content:flex-end;margin:-6px 0 12px"><button class="btn pri" id="iso-padd">'+ic('isoplus')+' เพิ่มกระบวนการ</button></div>';
+   if(!r.rows.length)h+='<div class="iso-sec"><div class="iso-empty">ยังไม่มีกระบวนการ'+(can?' · กด เพิ่มกระบวนการ เพื่อเริ่ม':'')+'</div></div>';
+   cats.forEach(function(k){var L=r.rows.filter(function(x){return x.cat===k});if(!L.length)return;
+    h+='<div class="iso-sec"><div class="iso-cat">'+esc(r.cats[k])+'</div><div class="iso-pg">'+L.map(function(x){return '<button class="iso-pc" data-isop="'+esc(x.id)+'"><div class="c">'+esc(x.code)+'<i>'+esc(x.dept_code)+'</i></div><b>'+esc(x.title)+'</b><div class="o">เจ้าของ: '+esc(x.owner)+'</div>'+
+     '<div class="n"><span title="เอกสารที่ใช้">'+ic('isodoc')+' '+x.docs+'</span><span title="ขั้นตอน">'+ic('flow')+' '+x.steps+' ขั้น</span>'+(x.reviewed?'<span title="ทบทวนล่าสุด">'+ic('check')+' '+isoD(x.reviewed)+'</span>':'')+'</div></button>'}).join('')+'</div></div>'});
+   el.innerHTML=h+'<p class="muted" style="font-size:12.5px">ความเสี่ยงและ KPI ของแต่ละกระบวนการ จะผูกเพิ่มใน Phase 6</p>';
+   [].forEach.call(el.querySelectorAll('[data-isop]'),function(x){x.onclick=function(){isoF().pid=x.dataset.isop;isoTabs();isoPOpen(x.dataset.isop)}});
+   var a=$('#iso-padd');if(a)a.onclick=function(){isoPForm(null)}}).catch(isoErr)}
+function isoPOpen(id){isoPCss();var el=$('#iso-body');if(!el)return;el.innerHTML=SK('rows',6);aCall('isoProcGet',{id:id}).then(isoPDraw).catch(function(e){isoErr(e);isoF().pid=null;isoPList()})}
+function isoPDraw(g){A.isoP=g;var p=g.p,el=$('#iso-body');if(!el)return;
+  var ul=function(L){return L.length?'<ul class="iso-ul">'+L.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'<div class="muted" style="font-size:13px">—</div>'};
+  var ACT={proc_create:'สร้างกระบวนการ',proc_edit:'แก้ไข',proc_review:'ทบทวน',proc_note:'ข้อสังเกตจาก ISO Manager',proc_off:'เลิกใช้'};
+  el.innerHTML='<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;flex-wrap:wrap"><div><button class="btn sm" id="iso-pback">'+ic('chevL')+' กระบวนการทั้งหมด</button>'+
+   '<h2 style="margin:10px 0 2px;font-size:20px">'+esc(p.code)+' · '+esc(p.title)+'</h2><div class="muted" style="font-size:13px">'+esc(g.cats[p.cat]||'')+' · แผนก '+esc(p.dept)+' · เจ้าของกระบวนการ: '+esc(p.owner)+(p.reviewed?' · ทบทวนล่าสุด '+isoD(p.reviewed):'')+'</div></div>'+
+   '<div style="display:flex;gap:8px">'+(g.can.note?'<button class="btn" id="iso-pnote">'+ic('isowarn')+' บันทึกข้อสังเกต</button>':'')+(g.can.edit?'<button class="btn" id="iso-poff">เลิกใช้</button><button class="btn pri" id="iso-pedit">แก้ไข</button>':'')+'</div></div>'+
+   '<div class="iso-g"><div><div class="iso-g" style="grid-template-columns:1fr 1fr;margin-bottom:0"><div class="iso-sec"><h3>ปัจจัยนำเข้า (Input)</h3>'+ul(p.inputs)+'</div><div class="iso-sec"><h3>ผลลัพธ์ (Output)</h3>'+ul(p.outputs)+'</div></div>'+
+   '<div class="iso-sec"><h3>'+ic('flow')+' ขั้นตอนหลัก</h3>'+(p.steps.length?'<table class="iso-st">'+p.steps.map(function(x,i){return '<tr><td class="k"><span>'+(i+1)+'</span></td><td>'+esc(x.t)+'</td><td class="w">'+esc(x.who||'')+'</td><td class="r">'+(x.ref?'<code>'+esc(x.ref)+'</code>':'')+'</td></tr>'}).join('')+'</table>':'<div class="iso-empty">ยังไม่ได้ใส่ขั้นตอน</div>')+'</div>'+
+   '<div class="iso-sec"><h3>'+ic('log')+' ประวัติและข้อสังเกต</h3>'+(g.log.length?g.log.map(function(x){return '<div class="iso-tk"><div><b style="font-weight:600">'+esc(ACT[x.act]||x.act)+'</b>'+(x.note?'<div class="muted" style="font-size:13px">'+esc(x.note)+'</div>':'')+'</div><div class="muted" style="font-size:12px;text-align:right">'+esc(x.by||'')+(x.role?' · '+esc(x.role):'')+'<br>'+isoD(x.at)+'</div></div>'}).join(''):'<div class="iso-empty">ยังไม่มีประวัติ</div>')+'</div></div>'+
+   '<div><div class="iso-sec"><h3>'+ic('isodoc')+' เอกสารที่ใช้ <span class="muted">'+g.docs.length+'</span></h3>'+(g.docs.length?g.docs.map(function(d){return '<div class="iso-tk"><a href="#" data-isopd="'+esc(d.id)+'">'+esc(d.code)+' · '+esc(d.title)+'</a>'+isoB(d.st)+'</div>'}).join(''):'<div class="muted" style="font-size:13px">ยังไม่ผูกเอกสาร</div>')+'</div>'+
+   '<div class="iso-sec"><h3>ทรัพยากร / ความสามารถ</h3><div style="font-size:14px;white-space:pre-wrap">'+(esc(p.resources)||'<span class="muted">—</span>')+'</div></div>'+
+   '<div class="iso-sec"><h3>'+ic('isowarn')+' ความเสี่ยง · KPI</h3><div class="muted" style="font-size:13px">ผูกใน Phase 6 (ทะเบียนความเสี่ยงและ KPI)</div></div></div></div>';
+  $('#iso-pback').onclick=function(){isoF().pid=null;isoTabs();isoPList()};
+  [].forEach.call(el.querySelectorAll('[data-isopd]'),function(a){a.onclick=function(e){e.preventDefault();var f=isoF();f.pid=null;f.id=a.dataset.isopd;isoTabs();isoOpen(f.id)}});
+  var e=$('#iso-pedit');if(e)e.onclick=function(){isoPForm(g)};
+  var n=$('#iso-pnote');if(n)n.onclick=function(){isoNote('บันทึกข้อสังเกตถึงเจ้าของกระบวนการ',true,'ข้อสังเกต').then(function(v){if(v)aCall('isoProcNote',{id:p.id,note:v}).then(function(r){toast('บันทึกข้อสังเกตแล้ว');isoPDraw(r)}).catch(isoErr)})};
+  var o=$('#iso-poff');if(o)o.onclick=function(){isoNote('เลิกใช้ '+p.code,true,'เหตุผล').then(function(v){if(v)aCall('isoProcOff',{id:p.id,note:v}).then(function(){toast('เลิกใช้กระบวนการแล้ว');isoF().pid=null;isoTabs();isoPList()}).catch(isoErr)})}}
+function isoPForm(g){var b=A.isoB,R=b.me.roles,p=g&&g.p,mgr=R.admin||R.iso_mgr||R.dc;
+  var deps=(mgr?[{id:'GEN',name:'ส่วนกลาง (ISO Manager)'}]:[]).concat(b.deps.filter(function(x){return R.admin||R.head.indexOf(String(x.id))>=0}));
+  var opt=function(v,t,c){return '<option value="'+esc(v)+'"'+(String(v)===String(c)?' selected':'')+'>'+esc(t)+'</option>'};
+  var cats={mgt:'กระบวนการบริหาร',core:'กระบวนการหลัก',support:'กระบวนการสนับสนุน'},steps=(p&&p.steps.length?p.steps:[{t:'',who:'',ref:''}]);
+  var srow=function(x){return '<div class="row"><input data-s="t" placeholder="ขั้นตอน" value="'+esc(x.t||'')+'"><input data-s="who" placeholder="ผู้ทำ (ตำแหน่ง)" value="'+esc(x.who||'')+'"><input data-s="ref" placeholder="เอกสารอ้างอิง" value="'+esc(x.ref||'')+'"><button type="button" data-sdel aria-label="ลบขั้นตอน">'+ic('x')+'</button></div>'};
+  drawer(p?'แก้ไข '+p.code:'เพิ่มกระบวนการ','<div class="iso-fm">'+
+   (p?'':'<label>แผนกเจ้าของกระบวนการ<select id="isp-dp">'+deps.map(function(d){return opt(d.id,d.name,'')}).join('')+'</select></label>')+
+   '<label>กลุ่ม<select id="isp-cat">'+Object.keys(cats).map(function(k){return opt(k,cats[k],p?p.cat:'core')}).join('')+'</select></label>'+
+   '<label>ชื่อกระบวนการ<input id="isp-ti" maxlength="160" value="'+esc(p?p.title:'')+'"></label>'+
+   '<label>เจ้าของกระบวนการ <span class="hint">(ตำแหน่ง ไม่ใช่ชื่อคน · เว้นว่าง = หัวหน้าแผนก)</span><input id="isp-ow" maxlength="80" value="'+esc(g?g.ownerRaw:'')+'"></label>'+
+   '<label>ปัจจัยนำเข้า <span class="hint">(บรรทัดละ 1 รายการ)</span><textarea id="isp-in" rows="3">'+esc(p?p.inputs.join('\n'):'')+'</textarea></label>'+
+   '<label>ผลลัพธ์ <span class="hint">(บรรทัดละ 1 รายการ)</span><textarea id="isp-out" rows="3">'+esc(p?p.outputs.join('\n'):'')+'</textarea></label>'+
+   '<div><div style="font-size:13px;font-weight:600;margin-bottom:6px">ขั้นตอนหลัก</div><div class="iso-steps" id="isp-st">'+steps.map(srow).join('')+'</div><button type="button" class="btn sm" id="isp-sadd">'+ic('isoplus')+' เพิ่มขั้นตอน</button></div>'+
+   '<label>ทรัพยากร / ความสามารถที่ต้องมี<textarea id="isp-rs" rows="2">'+esc(p?p.resources:'')+'</textarea></label>'+
+   '<label>เอกสารที่ใช้ <span class="hint">(รหัสเอกสาร คั่นด้วยจุลภาค เช่น WI-LED-001)</span><input id="isp-dc" value="'+esc(g?g.docs.map(function(d){return d.code}).join(', '):'')+'"></label>'+
+   (p?'<label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="isp-rv" style="width:auto"> บันทึกว่าทบทวนกระบวนการนี้แล้ววันนี้</label><label>หมายเหตุการแก้ไข <span class="hint">(ไม่บังคับ)</span><input id="isp-nt" maxlength="500"></label>':'')+
+   '</div>','<button class="btn" id="isp-x">ยกเลิก</button><button class="btn pri" id="isp-ok">บันทึก</button>');
+  var box=$('#isp-st'),bindDel=function(){[].forEach.call(box.querySelectorAll('[data-sdel]'),function(x){x.onclick=function(){if(box.children.length>1)x.parentNode.remove();else x.parentNode.querySelectorAll('input').forEach(function(i){i.value=''})}})};bindDel();
+  $('#isp-sadd').onclick=function(){box.insertAdjacentHTML('beforeend',srow({}));bindDel()};$('#isp-x').onclick=closeD;
+  $('#isp-ok').onclick=function(){var btn=this,codes=$('#isp-dc').value.split(/[,\s]+/).map(function(x){return x.trim().toUpperCase()}).filter(Boolean);
+   var go=function(ids){var a={cat:$('#isp-cat').value,title:$('#isp-ti').value.trim(),owner:$('#isp-ow').value.trim(),inputs:$('#isp-in').value,outputs:$('#isp-out').value,resources:$('#isp-rs').value,docs:ids,
+     steps:[].map.call(box.children,function(r){return {t:r.querySelector('[data-s="t"]').value.trim(),who:r.querySelector('[data-s="who"]').value.trim(),ref:r.querySelector('[data-s="ref"]').value.trim()}})};
+    if(!a.title){toast('ใส่ชื่อกระบวนการ',true);return}
+    if(p){a.id=p.id;a.ver=+p.ver||0;a.reviewed=$('#isp-rv').checked?1:0;a.note=$('#isp-nt').value.trim()}else a.dept_id=$('#isp-dp').value;
+    busy(btn,true);aCall('isoProcSave',a).then(function(r){closeD();toast('บันทึกกระบวนการแล้ว');var f=isoF();f.pid=r.p.id;isoTabs();isoPDraw(r)}).catch(function(e){busy(btn,false);isoErr(e)})};
+   if(!codes.length)return go([]);
+   aCall('isoList',{}).then(function(r){var M={};(r.rows||[]).forEach(function(d){M[String(d.code).toUpperCase()]=d.id});var miss=codes.filter(function(c){return !M[c]});
+    if(miss.length){toast('ไม่พบเอกสาร '+miss.join(', '),true);return}go(codes.map(function(c){return M[c]}))}).catch(isoErr)}}
+function isoDept(){isoPCss();var b=A.isoB,f=isoF(),el=$('#iso-body');if(!el)return;var R=b.me.roles;
+  var L=[{id:'GEN',code:'GEN',name:'ส่วนกลาง'}].concat(b.deps.map(function(d){return {id:String(d.id),code:d.code||'',name:d.name}}));
+  if(!f.dp)f.dp=R.head.length?String(R.head[0]):(b.me.dept_id?String(b.me.dept_id):'GEN');if(!L.some(function(d){return d.id===f.dp}))f.dp='GEN';
+  el.innerHTML='<div class="iso-dpc" id="iso-dps">'+L.map(function(d){return '<button data-isodp="'+esc(d.id)+'" class="'+(d.id===f.dp?'on':'')+'" title="'+esc(d.name)+'">'+esc(d.code||d.name)+'</button>'}).join('')+'</div><div id="iso-dpb">'+SK('rows',5)+'</div>';
+  [].forEach.call(el.querySelectorAll('[data-isodp]'),function(x){x.onclick=function(){f.dp=x.dataset.isodp;isoDept()}});
+  aCall('isoDept',{dept:f.dp}).then(function(r){var bx=$('#iso-dpb');if(!bx||f.dp!==r.dept.id)return;var n=r.n;
+   var K=[['กระบวนการที่เป็นเจ้าของ',n.procs,r.procs.map(function(p){return p.code}).join(' · ')||'—'],['เอกสารของแผนก',n.docs,'รออนุมัติ '+n.pending],['ครบรอบทบทวนใน 1 เดือน',n.due,'']];
+   bx.innerHTML='<div style="margin-bottom:12px"><h2 style="margin:0;font-size:19px">แผนก '+esc(r.dept.name)+' <span class="muted" style="font-size:14px;font-weight:500">'+esc(r.dept.code)+'</span></h2><div class="muted" style="font-size:13px">ผู้กำกับ: ISO Manager'+(r.dept.members!=null?' · สมาชิก '+r.dept.members+' คน (จากผังองค์กรเดิม)':'')+'</div></div>'+
+    '<div class="iso-kpi" style="grid-template-columns:repeat(3,minmax(0,1fr))">'+K.map(function(k){return '<div style="background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left"><span style="font-size:12.5px;color:var(--mut)">'+k[0]+'</span><b style="display:block;font-size:24px;margin:4px 0">'+svxN(k[1])+'</b><span style="font-size:12px;color:var(--mut)">'+esc(k[2])+'</span></div>'}).join('')+'</div>'+
+    '<div class="iso-g"><div><div class="iso-sec"><h3>'+ic('flow')+' กระบวนการของแผนก</h3>'+(r.procs.length?r.procs.map(function(p){return '<div class="iso-tk"><a href="#" data-isodpp="'+esc(p.id)+'">'+esc(p.code)+' · '+esc(p.title)+'</a><span class="muted" style="font-size:12px">'+p.steps+' ขั้น · เอกสาร '+p.docs+'</span></div>'}).join(''):'<div class="iso-empty">ยังไม่มีกระบวนการ'+(r.canEdit?' · เพิ่มได้ที่แท็บ กระบวนการ':'')+'</div>')+'</div>'+
+    '<div class="iso-sec"><h3>'+ic('check')+' งานที่แผนกต้องทำ</h3>'+(r.tasks.length?r.tasks.map(function(t){return '<div class="iso-tk"><a href="#" data-isodpd="'+esc(t.id)+'">'+esc(t.t)+'</a>'+(t.due?'<span class="d'+(t.late?' late':'')+'">'+(t.late?'เลยกำหนด ':'ภายใน ')+isoD(t.due)+'</span>':'<span class="d">'+(t.k==='returned'?'ส่งกลับ':'รออนุมัติ')+'</span>')+'</div>'}).join(''):'<div class="iso-empty">ไม่มีงานค้าง</div>')+'</div></div>'+
+    '<div><div class="iso-sec"><h3>'+ic('emp')+' '+(r.dept.id==='GEN'?'ผู้ควบคุมเอกสาร':'หัวหน้าแผนก (จากตำแหน่ง)')+'</h3>'+(r.heads.length?r.heads.map(function(h){return '<div class="iso-tk"><span>'+esc(h.n)+'</span><span class="muted" style="font-size:12px">'+esc(h.p||'')+(h.via&&h.via!=='pos'&&h.via!=='head'?' · '+esc(h.via==='dlg'?'รักษาการ':h.via==='tmp'?'ชั่วคราว':h.via):'')+'</span></div>'}).join(''):'<div class="muted" style="font-size:13px">ยังไม่มีผู้ดำรงตำแหน่ง · ผู้ดูแลระบบทำแทนได้</div>')+'</div>'+
+    '<div class="iso-sec"><h3>'+ic('iso')+' ISO Manager กำกับ</h3><div style="font-size:13px;color:#334155;line-height:1.7">เห็นทุกอย่างของแผนก · บันทึกข้อสังเกต/ส่งกลับได้<br><span class="muted">ไม่แก้เอกสารหรือกระบวนการแทนแผนก</span></div></div></div></div>';
+   svxCount(bx);
+   [].forEach.call(bx.querySelectorAll('[data-isodpp]'),function(a){a.onclick=function(e){e.preventDefault();var f2=isoF();f2.tab='isop';f2.pid=a.dataset.isodpp;isoTabs();isoPOpen(f2.pid)}});
+   [].forEach.call(bx.querySelectorAll('[data-isodpd]'),function(a){a.onclick=function(e){e.preventDefault();var f2=isoF();f2.tab='isol';f2.id=a.dataset.isodpd;isoTabs();isoOpen(f2.id)}})}).catch(isoErr)}
