@@ -8,7 +8,7 @@ var ISO_ACT={create:'สร้างเอกสาร',file:'แนบไฟล
 var ISO_TM=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 /* ไอคอนเส้นของเมนูนี้ (ชุดหลักไม่มี) · iso = โล่ (Figma 118 แถบเมนูซ้าย) */
 if(typeof ICON!=='undefined'){ICON.iso='<path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6z"/><path d="m9 12 2 2 4-4"/>';ICON.isodoc='<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>';ICON.isoplus='<path d="M12 5v14M5 12h14"/>'}
-if(typeof SVX_TABI!=='undefined'){SVX_TABI.isoh=['dash','#2F6FED'];SVX_TABI.isol=['log','#2F6FED'];SVX_TABI.isot=['check','#B45309'];SVX_TABI.isop=['flow','#0F766E'];SVX_TABI.isodp=['org','#7C3AED'];SVX_TABI.isos=['set','#52525B']}
+if(typeof SVX_TABI!=='undefined'){SVX_TABI.isoh=['dash','#2F6FED'];SVX_TABI.isol=['log','#2F6FED'];SVX_TABI.isot=['check','#B45309'];SVX_TABI.isop=['flow','#0F766E'];SVX_TABI.isodp=['org','#7C3AED'];SVX_TABI.isoc=['isoglobe','#0369A1'];SVX_TABI.isos=['set','#52525B']}
 function isoF(){return A.isoF||(A.isoF={tab:'isoh',q:'',type:'',dept:'',st:'',id:null})}
 function isoD(d){d=String(d||'');var m=/^(\d{4})-(\d{2})-(\d{2})(?: (\d{2}:\d{2}))?/.exec(d);return m?(+m[3])+' '+ISO_TM[+m[2]-1]+' '+(+m[1]+543)+(m[4]?' '+m[4]:''):'—'}
 function isoB(st){var x=ISO_ST[st]||[st,'#52525B','#F1F2F4'];return '<span class="badge iso-b" style="color:'+x[1]+';background:'+x[2]+'">'+esc(x[0])+'</span>'}
@@ -38,12 +38,12 @@ function vIso(){isoCss();return '<div class="ph"><div><h1>ระบบคุณ�
   '<div class="svx-tabs svx-tl" role="tablist" id="iso-tabs"></div><div id="iso-body">'+SK('rows','กำลังโหลด…')+'</div>'}
 function bIso(){isoBoot()}
 function isoBoot(){return aCall('isoBoot').then(function(b){A.isoB=b;isoTabs();isoShow()}).catch(function(e){$('#iso-body')&&($('#iso-body').innerHTML='<div class="iso-empty">'+esc(e.message||'โหลดไม่ได้')+'</div>')})}
-function isoTabs(){var b=A.isoB,f=isoF(),box=$('#iso-tabs');if(!box||!b)return;var T=[['isoh','ภาพรวม',null],['isol','ทะเบียนเอกสาร',b.n.all],['isop','กระบวนการ',null],['isodp','แผนก',null],['isot','รอฉันดำเนินการ',b.n.todo]];if(b.canCfg)T.push(['isos','ตั้งค่า',null]);
+function isoTabs(){var b=A.isoB,f=isoF(),box=$('#iso-tabs');if(!box||!b)return;var T=[['isoh','ภาพรวม',null],['isol','ทะเบียนเอกสาร',b.n.all],['isop','กระบวนการ',null],['isodp','แผนก',null],['isoc','บริบทองค์กร',null],['isot','รอฉันดำเนินการ',b.n.todo]];if(b.canCfg)T.push(['isos','ตั้งค่า',null]);
   if(T.every(function(t){return t[0]!==f.tab}))f.tab='isoh';
   box.innerHTML=T.map(function(t){return svxTab('data-isot',t[0],t[1],t[2],f.tab===t[0]&&!f.id)}).join('');svxInd(box,false);
   $$('[data-isot]').forEach(function(x){x.onclick=function(){f.tab=x.dataset.isot;f.id=null;f.pid=null;$$('[data-isot]').forEach(function(y){y.classList.toggle('on',y===x);y.setAttribute('aria-selected',y===x)});svxInd(box,true);isoShow()}});
   var nb=$('#iso-new');if(nb)nb.innerHTML=b.canNew?'<button class="btn pri" id="iso-add">'+ic('isoplus')+' สร้างเอกสาร</button>':'';var ad=$('#iso-add');if(ad)ad.onclick=function(){isoForm(null)}}
-function isoShow(){var f=isoF();if(f.pid)return isoPOpen(f.pid);if(f.id)return isoOpen(f.id);if(f.tab==='isop')return isoPList();if(f.tab==='isodp')return isoDept();if(f.tab==='isol')return isoList();if(f.tab==='isot')return isoTodo();if(f.tab==='isos')return isoCfg();return isoHome()}
+function isoShow(){var f=isoF();if(f.pid)return isoPOpen(f.pid);if(f.id)return isoOpen(f.id);if(f.tab==='isop')return isoPList();if(f.tab==='isodp')return isoDept();if(f.tab==='isoc')return isoCtx();if(f.tab==='isol')return isoList();if(f.tab==='isot')return isoTodo();if(f.tab==='isos')return isoCfg();return isoHome()}
 function isoGoList(st){var f=isoF();f.tab='isol';f.st=st||'';f.id=null;isoTabs();isoList()}
 
 /* ── ภาพรวม ── */
@@ -173,7 +173,7 @@ var ISO_P_CSS='.iso-pg{display:grid;grid-template-columns:repeat(auto-fill,minma
  '.iso-cat{display:inline-flex;align-items:center;gap:6px;background:#EEF2F7;color:#1B3A6B;border-radius:99px;padding:3px 12px;font-size:12.5px;font-weight:600;margin-bottom:12px}'+
  '.iso-cat:before{content:"";width:6px;height:6px;border-radius:50%;background:#1B3A6B}'+
  '.iso-gov{display:flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--sf);border-radius:10px;padding:10px 14px;font-size:13px;color:#334155;margin-bottom:16px}.iso-gov svg{width:16px;height:16px;flex:none}'+
- '.iso-ul{margin:0;padding-left:18px;font-size:14px;line-height:1.9}.iso-st{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}.iso-st td.w{width:150px}.iso-st td.r{width:130px}.iso-st td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:middle}'+
+ '.iso-ul{margin:0;padding-left:18px;font-size:14px;line-height:1.9}.iso-st{width:100%;min-width:0;border-collapse:collapse;font-size:14px;table-layout:fixed}.iso-st td.w{width:150px}.iso-st td.r{width:130px}.iso-st td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:middle}'+
  '.iso-st td.k{width:34px}.iso-st td.k span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#EEF2F7;color:#1B3A6B;font-weight:700;font-size:12px}'+
  '.iso-st td.w{color:var(--mut);font-size:13px;white-space:nowrap}.iso-st td.r{text-align:right}.iso-st td.r code{background:#F1F2F4;border-radius:6px;padding:2px 8px;font-size:12px}'+
  '#isp-sadd svg{width:14px;height:14px;vertical-align:-2px}.iso-dpc{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.iso-dpc button{border:1px solid var(--line);background:var(--sf);border-radius:99px;padding:5px 14px;font:inherit;font-size:13px;cursor:pointer}'+
@@ -181,7 +181,8 @@ var ISO_P_CSS='.iso-pg{display:grid;grid-template-columns:repeat(auto-fill,minma
  '.iso-tk .d{font-size:12px;border-radius:99px;padding:2px 10px;background:#EEF2F7;color:#1B3A6B;white-space:nowrap}.iso-tk .d.late{background:#FDECEC;color:#B42318}'+
  '.iso-steps .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,.7fr) 26px;gap:6px;margin-bottom:6px}.iso-steps .row input{min-width:0;width:100%;box-sizing:border-box}'+
  '.iso-steps .row button{border:0;background:none;cursor:pointer;color:var(--mut);padding:0;display:grid;place-items:center}.iso-steps .row button svg{width:16px;height:16px}';
-function isoPCss(){if(!$('#iso-p-css')){var s=document.createElement('style');s.id='iso-p-css';s.textContent=ISO_P_CSS;document.head.appendChild(s)}}
+var ISO_P_CSS2='#iso-body .btn svg{width:15px;height:15px;flex:none;vertical-align:-2px}#iso-body .btn{display:inline-flex;align-items:center;gap:6px}';
+function isoPCss(){if(!$('#iso-p-css2')){var s2=document.createElement('style');s2.id='iso-p-css2';s2.textContent=ISO_P_CSS2;document.head.appendChild(s2)}if(!$('#iso-p-css')){var s=document.createElement('style');s.id='iso-p-css';s.textContent=ISO_P_CSS;document.head.appendChild(s)}}
 if(typeof ICON!=='undefined'&&!ICON.flow)ICON.flow='<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.5 6h7M7.2 8.2l3.6 7.6M16.8 8.2l-3.6 7.6"/>';
 if(typeof ICON!=='undefined'&&!ICON.isoback)ICON.isoback='<path d="M15 18l-6-6 6-6"/>';
 if(typeof ICON!=='undefined'&&!ICON.isowarn)ICON.isowarn='<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/>';
@@ -258,3 +259,53 @@ function isoDept(){isoPCss();var b=A.isoB,f=isoF(),el=$('#iso-body');if(!el)retu
    svxCount(bx);
    [].forEach.call(bx.querySelectorAll('[data-isodpp]'),function(a){a.onclick=function(e){e.preventDefault();var f2=isoF();f2.tab='isop';f2.pid=a.dataset.isodpp;isoTabs();isoPOpen(f2.pid)}});
    [].forEach.call(bx.querySelectorAll('[data-isodpd]'),function(a){a.onclick=function(e){e.preventDefault();var f2=isoF();f2.tab='isol';f2.id=a.dataset.isodpd;isoTabs();isoOpen(f2.id)}})}).catch(isoErr)}
+
+/* ── S11 บริบทองค์กร (ข้อ 4.1–4.3 + Amd 1:2024 ภูมิอากาศ) · 30 ธ.ค. 2569 ── */
+if(typeof ICON!=='undefined'&&!ICON.isoedit)ICON.isoedit='<path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>';
+if(typeof ICON!=='undefined'&&!ICON.isoglobe)ICON.isoglobe='<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>';
+var ISO_C_CSS='.iso-ct{width:100%;min-width:560px;border-collapse:collapse;font-size:14px;table-layout:fixed}.iso-ct th{background:#F6F7F9;color:var(--mut);font-weight:600;font-size:12.5px;text-align:left;padding:9px 10px}'+
+ '.iso-ct td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}.iso-ct td.a{width:64px;text-align:right;white-space:nowrap}.iso-ct td.a button{border:0;background:none;cursor:pointer;color:var(--mut);padding:2px 4px}'+
+ '.iso-ct td.a button svg{width:15px;height:15px}.iso-ct .ty{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600;background:#EEF2F7;color:#1B3A6B}.iso-ct .ty.int{background:#F1F2F4;color:#334155}'+
+ '.iso-py{padding:11px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}.iso-py b{display:block;font-size:14px;font-weight:600}.iso-py span{font-size:12.5px;color:var(--mut)}'+
+ '.iso-py button{border:0;background:none;cursor:pointer;color:var(--mut);align-self:flex-start}.iso-py button svg{width:15px;height:15px}.iso-amd{font-size:12.5px;color:#B45309;margin-top:10px;line-height:1.6}'+
+ '.iso-cl{display:flex;gap:10px;align-items:flex-start;font-size:14px}.iso-cl .ty{flex:none;display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600;background:#EEF2F7;color:#1B3A6B}.iso-cl .ty.int{background:#F1F2F4;color:#334155}'+
+ '.iso-ctw{overflow-x:auto}';
+function isoCCss(){if(!$('#iso-c-css')){var s=document.createElement('style');s.id='iso-c-css';s.textContent=ISO_C_CSS;document.head.appendChild(s)}}
+function isoCtx(){isoCCss();isoPCss();var el=$('#iso-body');if(!el)return;el.innerHTML=SK('rows',6);aCall('isoCtxGet').then(isoCtxDraw).catch(isoErr)}
+function isoCtxDraw(x){A.isoX=x;var el=$('#iso-body');if(!el)return;var E=x.can.edit,rv=x.review;
+  var act=function(id){return E?'<td class="a"><button data-isocx="'+esc(id)+'" aria-label="แก้ไข">'+ic('isoedit')+'</button><button data-isocd="'+esc(id)+'" aria-label="ลบ">'+ic('x')+'</button></td>':''};
+  el.innerHTML='<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px"><div><h2 style="margin:0;font-size:19px">บริบทองค์กรและผู้มีส่วนได้ส่วนเสีย</h2>'+
+   '<div class="muted" style="font-size:13px">'+(rv?'ทบทวนล่าสุด '+isoD(rv.at)+' โดย '+esc(rv.by)+(rv.role?' ('+esc(rv.role)+')':'')+(rv.note?' · '+esc(rv.note):''):'ยังไม่มีบันทึกการทบทวน')+' · ทบทวนต่อไปในการประชุมทบทวนฝ่ายบริหาร</div></div>'+
+   '<div style="display:flex;gap:8px">'+(x.can.review?'<button class="btn" id="iso-crv">'+ic('check')+' บันทึกการทบทวน</button>':'')+(E?'<button class="btn pri" id="iso-cadd">'+ic('isoplus')+' เพิ่มประเด็น</button>':'')+'</div></div>'+
+   '<div class="iso-g"><div><div class="iso-sec"><h3>ประเด็นภายในและภายนอก <span class="muted">(ข้อ 4.1)</span></h3>'+
+   (x.issues.length?'<div class="iso-ctw"><table class="iso-ct"><colgroup><col><col style="width:92px"><col><col style="width:96px">'+(E?'<col style="width:64px">':'')+'</colgroup><thead><tr><th>ประเด็น</th><th>ประเภท</th><th>ผลต่อระบบคุณภาพ</th><th>ผูกกับ</th>'+(E?'<th></th>':'')+'</tr></thead><tbody>'+
+    x.issues.map(function(r){return '<tr><td>'+esc(r.title)+'</td><td><span class="ty '+(r.typ==='int'?'int':'')+'">'+(r.typ==='int'?'ภายใน':'ภายนอก')+'</span></td><td>'+(esc(r.detail)||'<span class="muted">—</span>')+'</td><td>'+(esc(r.ref)||'<span class="muted">—</span>')+'</td>'+act(r.id)+'</tr>'}).join('')+'</tbody></table></div>'
+    :'<div class="iso-empty">ยังไม่มีประเด็น'+(E?' · กด เพิ่มประเด็น':'')+'</div>')+
+   '<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:12px"><div style="font-size:13px;font-weight:600;margin-bottom:6px">การเปลี่ยนแปลงสภาพภูมิอากาศ <span class="muted" style="font-weight:500">(Amd 1:2024 · ข้อ 4.1)</span></div>'+
+   (x.climate?'<div class="iso-cl"><span class="ty'+(x.climate.typ==='no'?' int':'')+'">'+(x.climate.typ==='yes'?'เกี่ยวข้อง':'ไม่เกี่ยวข้อง')+'</span><div>'+esc(x.climate.title)+'<div class="muted" style="font-size:12px">'+esc(x.climate.by)+' · '+isoD(x.climate.updated)+'</div></div></div>':'<div class="iso-amd">ยังไม่ได้บันทึกผลการพิจารณาว่าเรื่องนี้เกี่ยวข้องกับองค์กรหรือไม่</div>')+
+   (E?'<button class="btn sm" id="iso-ccl" style="margin-top:8px">'+(x.climate?'แก้ผลการพิจารณา':'บันทึกผลการพิจารณา')+'</button>':'')+'</div></div></div>'+
+   '<div><div class="iso-sec"><h3>ผู้มีส่วนได้ส่วนเสีย <span class="muted">(ข้อ 4.2)</span></h3>'+
+   (x.parties.length?x.parties.map(function(r){return '<div class="iso-py"><div><b>'+esc(r.title)+'</b><span>ความต้องการ: '+(esc(r.detail)||'—')+'</span></div>'+(E?'<div style="display:flex"><button data-isocx="'+esc(r.id)+'" aria-label="แก้ไข">'+ic('isoedit')+'</button><button data-isocd="'+esc(r.id)+'" aria-label="ลบ">'+ic('x')+'</button></div>':'')+'</div>'}).join(''):'<div class="muted" style="font-size:13px">ยังไม่มีรายการ</div>')+
+   (E?'<button class="btn sm" id="iso-cpadd" style="margin-top:10px">'+ic('isoplus')+' เพิ่มผู้มีส่วนได้ส่วนเสีย</button>':'')+
+   '<div class="iso-amd">หมายเหตุ Amd 1:2024 (ข้อ 4.2): ผู้มีส่วนได้ส่วนเสียที่เกี่ยวข้องอาจมีข้อกำหนดเรื่องการเปลี่ยนแปลงสภาพภูมิอากาศ</div></div></div></div>'+
+   '<div class="iso-sec"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">ขอบเขตระบบบริหารคุณภาพ <span class="muted">(ข้อ 4.3)</span></h3>'+(E?'<button class="btn sm" id="iso-csc">'+(x.scope?'แก้ขอบเขต':'กำหนดขอบเขต')+'</button>':'')+'</div>'+
+   (x.scope?'<div style="font-size:14px;margin-top:10px;white-space:pre-wrap">'+esc(x.scope.title)+'</div>'+(x.scope.detail?'<div style="font-size:13px;margin-top:8px"><b style="font-weight:600">ข้อกำหนดที่ไม่นำมาใช้และเหตุผล:</b> <span style="white-space:pre-wrap">'+esc(x.scope.detail)+'</span></div>':'')+'<div class="muted" style="font-size:12px;margin-top:6px">แก้ล่าสุด '+esc(x.scope.by)+' · '+isoD(x.scope.updated)+'</div>'
+    :'<div class="muted" style="font-size:13px;margin-top:8px">ยังไม่ได้กำหนด · ผู้บริหารเป็นผู้กำหนดขอบเขต ระบบไม่เติมให้เอง</div>')+'</div>';
+  var F=function(id){return x.issues.concat(x.parties).filter(function(r){return r.id===id})[0]};
+  [].forEach.call(el.querySelectorAll('[data-isocx]'),function(b){b.onclick=function(){var r=F(b.dataset.isocx);if(r)isoCtxForm(r.kind,r)}});
+  [].forEach.call(el.querySelectorAll('[data-isocd]'),function(b){b.onclick=function(){var r=F(b.dataset.isocd);if(!r)return;ask({title:'ลบ "'+r.title+'" ?',desc:'ประวัติการแก้ยังเก็บไว้',tone:'warn',buttons:[{k:'no',label:'ไม่ลบ'},{k:'yes',label:'ลบ',cls:'pri'}]}).then(function(y){if(y==='yes')aCall('isoCtxDel',{id:r.id}).then(function(z){toast('ลบแล้ว');isoCtxDraw(z)}).catch(isoErr)})}});
+  var on=function(id,fn){var b=$(id);if(b)b.onclick=fn};
+  on('#iso-cadd',function(){isoCtxForm('issue',null)});on('#iso-cpadd',function(){isoCtxForm('party',null)});on('#iso-csc',function(){isoCtxForm('scope',x.scope)});on('#iso-ccl',function(){isoCtxForm('climate',x.climate)});
+  on('#iso-crv',function(){isoNote('บันทึกการทบทวนบริบทองค์กร',false,'หมายเหตุ').then(function(v){if(v!=null)aCall('isoCtxReview',{note:v}).then(function(z){toast('บันทึกการทบทวนแล้ว');isoCtxDraw(z)}).catch(isoErr)})})}
+function isoCtxForm(kind,r){var T={issue:'ประเด็นภายใน/ภายนอก (4.1)',party:'ผู้มีส่วนได้ส่วนเสีย (4.2)',scope:'ขอบเขตระบบบริหารคุณภาพ (4.3)',climate:'การเปลี่ยนแปลงสภาพภูมิอากาศ (Amd 1:2024)'}[kind];
+  var opt=function(v,t,c){return '<option value="'+v+'"'+(v===c?' selected':'')+'>'+t+'</option>'},h='';
+  if(kind==='issue')h='<label>ประเด็น<input id="icx-t" maxlength="200" value="'+esc(r?r.title:'')+'"></label><label>ประเภท<select id="icx-y">'+opt('ext','ภายนอก',r&&r.typ)+opt('int','ภายใน',r&&r.typ)+'</select></label>'+
+   '<label>ผลต่อระบบคุณภาพ<textarea id="icx-d" rows="3">'+esc(r?r.detail:'')+'</textarea></label><label>ผูกกับ <span class="hint">(เช่น รหัสความเสี่ยง · ไม่บังคับ)</span><input id="icx-r" maxlength="200" value="'+esc(r?r.ref:'')+'"></label>';
+  else if(kind==='party')h='<label>ผู้มีส่วนได้ส่วนเสีย<input id="icx-t" maxlength="200" value="'+esc(r?r.title:'')+'"></label><label>ความต้องการ / ความคาดหวัง<textarea id="icx-d" rows="3">'+esc(r?r.detail:'')+'</textarea></label>';
+  else if(kind==='scope')h='<label>ขอบเขต <span class="hint">(สินค้า/บริการ สถานที่ ที่อยู่ในระบบ)</span><textarea id="icx-t" rows="4">'+esc(r?r.title:'')+'</textarea></label><label>ข้อกำหนดที่ไม่นำมาใช้และเหตุผล <span class="hint">(ถ้ามี)</span><textarea id="icx-d" rows="3">'+esc(r?r.detail:'')+'</textarea></label>';
+  else h='<label>ผลการพิจารณา<select id="icx-y">'+opt('yes','เกี่ยวข้องกับองค์กร',r&&r.typ)+opt('no','ไม่เกี่ยวข้อง',r&&r.typ)+'</select></label><label>เหตุผล / สิ่งที่ต้องทำ<textarea id="icx-t" rows="4">'+esc(r?r.title:'')+'</textarea></label>';
+  drawer((r?'แก้ ':'เพิ่ม ')+T,'<div class="iso-fm">'+h+'</div>','<button class="btn" id="icx-x">ยกเลิก</button><button class="btn pri" id="icx-ok">บันทึก</button>');
+  $('#icx-x').onclick=closeD;$('#icx-ok').onclick=function(){var btn=this,v=function(id){var e=$(id);return e?e.value.trim():''};
+   var a={kind:kind,title:v('#icx-t'),typ:v('#icx-y'),detail:v('#icx-d'),ref:v('#icx-r')};if(r){a.id=r.id;a.ver=r.ver}
+   if(!a.title){toast(kind==='climate'?'ใส่เหตุผล':'กรุณากรอกข้อมูล',true);return}
+   busy(btn,true);aCall('isoCtxSave',a).then(function(z){closeD();toast('บันทึกแล้ว');isoCtxDraw(z)}).catch(function(e){busy(btn,false);isoErr(e)})}}
