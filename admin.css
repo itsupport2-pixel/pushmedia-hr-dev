@@ -2676,6 +2676,23 @@ tr[data-simm2]{cursor:pointer}tr[data-simm2]:hover{background:#FAFAFB}
 .lqh-empty{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--ink-3,#71717A);padding:36px 0}
 
 /* ลงเวลา › รายบุคคล (2 ธ.ค. 2569) */
+/* 30 ธ.ค. 2569 ช่องเลือกพนักงานแบบค้นหา + รูป + ปุ่มก่อนหน้า/ถัดไป (แท็บรายบุคคล) */
+.ipk-w{display:flex;align-items:center;gap:6px}
+.ipk{display:inline-flex;align-items:center;gap:9px;height:38px;min-width:300px;max-width:420px;padding:0 10px 0 7px;border:1px solid var(--line);border-radius:8px;background:var(--sf);font:inherit;font-size:13.5px;color:var(--fg);cursor:pointer;text-align:left}
+.ipk:hover{border-color:#B8C4D6}.ipk:focus-visible,.ipk-nv:focus-visible{outline:2px solid #2F6FED;outline-offset:1px}
+.ipk span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ipk>svg{color:var(--mut);flex:none}.ipk .av{width:26px!important;height:26px!important;flex:none}
+.ipk-nv{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--sf);color:var(--fg);cursor:pointer;flex:none}
+.ipk-nv:hover:not(:disabled){border-color:#B8C4D6;background:#F5F7FA}.ipk-nv:disabled{opacity:.35;cursor:default}
+.ipk-n{font-style:normal;font-size:12px;color:var(--mut);white-space:nowrap;margin-left:2px}
+.ipk-pop{position:fixed;z-index:9999;width:420px;max-height:460px;display:flex;flex-direction:column;background:var(--sf);border:1px solid #D9DEE7;border-radius:12px;box-shadow:0 12px 28px rgba(15,23,42,.18)}
+.ipk-in{display:flex!important;flex-direction:row!important;align-items:center;gap:8px!important;margin:8px;padding:0 10px;height:40px;border:2px solid #2F6FED;border-radius:9px;color:#2F6FED!important}
+.ipk-in input{flex:1;border:0!important;outline:0!important;box-shadow:none!important;font:inherit;font-size:14px;background:none;color:var(--fg);height:auto!important;min-width:0!important;padding:0!important}
+.ipk-l{overflow:auto;padding:0 0 6px}.ipk-o{display:flex;gap:10px;align-items:center;width:100%;padding:7px 12px;border:0;background:none;font:inherit;text-align:left;cursor:pointer;color:var(--fg)}
+.ipk-o:hover,.ipk-o.on{background:#EEF3FD}.ipk-o.cur b{color:#1B3A6B}.ipk-o .av{width:30px!important;height:30px!important;flex:none}.ipk-o span{min-width:0}
+.ipk-o b{display:block;font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ipk-o b i{font-style:normal;color:var(--mut);font-weight:400}.ipk-o mark{background:none;color:#2F6FED;font-weight:700}
+.ipk-o small{display:block;font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ipk-f{padding:8px 12px;border-top:1px solid #EEF1F5;font-size:11.5px;color:var(--mut)}.ipk-e{padding:18px;text-align:center;color:var(--mut);font-size:13px}
+@media (max-width:640px){.ipk{min-width:0;flex:1}.ipk-n{display:none}.ipk-pop{width:calc(100vw - 16px)}}
 .ip-chk{flex-direction:row!important;align-items:center;gap:8px;align-self:flex-end;padding-bottom:8px;font-weight:500}
 .ip-head{display:flex;align-items:center;gap:16px;padding:16px 18px;margin-bottom:12px}
 .ip-who{display:flex;align-items:center;gap:14px}.ip-who>div{display:flex;flex-direction:column;gap:2px}.ip-who b{font-size:18px}.ip-who span{color:var(--mut);font-size:13px}.ip-who small{color:var(--fnt);font-size:12px}

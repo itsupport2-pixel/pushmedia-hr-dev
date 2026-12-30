@@ -456,18 +456,52 @@ function errDetail(g){var k=EK[g.kind]||EK.user,who=Object.keys(g.who);
 var IP_TYPE={'LINE-Checkin':'แอป LINE','Checkin':'สแกนนิ้ว (ระบบเดิม)','Time Adjust':'แก้เวลา (HR)'};
 var IP_TH_DAY=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
 function ipEmps(){var me=A.d.me;return (A.d.employees||[]).filter(function(e){return e.status!=='resigned'&&e.checkin_type!=='none'}).sort(function(a,b){return String(a.emp_code).localeCompare(String(b.emp_code))})}
+/* 30 ธ.ค. 2569 ผู้ใช้ขอ: ช่องเลือกพนักงานพิมพ์ค้นหาได้ + รูปพนักงาน + ปุ่ม ‹ › คนก่อนหน้า/ถัดไป · ยังใช้ select#ip-emp ตัวเดิม (ซ่อน) เป็นค่าจริง → โหลดข้อมูลทางเดิม */
+function ipName(e){return e.emp_code+' · '+e.first_name+' '+(e.last_name||'')+(e.nickname?' ('+e.nickname+')':'')}
+var IPK_CHV='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+function ipPickBtn(L){var i=-1;L.forEach(function(e,k){if(e.id===A.ipE)i=k});var e=L[i];
+  var nav=function(d,lb,path){var dis=L.length<2||(d<0?i<=0:i>=L.length-1);return '<button type="button" class="ipk-nv" data-ipnv="'+d+'"'+(dis?' disabled':'')+' aria-label="'+lb+'" title="'+lb+'"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg></button>'};
+  return nav(-1,'คนก่อนหน้า','m15 18-6-6 6-6')+'<button type="button" class="ipk" id="ipk" aria-haspopup="listbox">'+(e?av(e,26)+'<span data-noi18n>'+esc(ipName(e))+'</span>':'<span class="faint">เลือกพนักงาน</span>')+IPK_CHV+'</button>'+nav(1,'คนถัดไป','m9 18 6-6-6-6')+(L.length>1&&i>=0?'<em class="ipk-n">'+(i+1)+' / '+L.length+'</em>':'')}
+function ipPickSync(){var w=$('.ipk-w');if(!w)return;var s=$('#ip-emp');w.querySelectorAll('.ipk,.ipk-nv,.ipk-n').forEach(function(x){x.remove()});var t=document.createElement('span');t.innerHTML=ipPickBtn(ipEmps());while(t.firstChild)w.insertBefore(t.firstChild,s);ipPickBind()}
+function ipPickSet(id){var s=$('#ip-emp');if(!s||!id||id===s.value)return;s.value=id;s.dispatchEvent(new Event('change'))}
+function ipPickBind(){var L=ipEmps();
+  $$('[data-ipnv]').forEach(function(b){b.onclick=function(){var i=-1;L.forEach(function(e,k){if(e.id===A.ipE)i=k});var n=L[i+(+b.dataset.ipnv)];if(n)ipPickSet(n.id)}});
+  var k=$('#ipk');if(k)k.onclick=function(ev){ev.stopPropagation();ipPickOpen(k,L)}}
+function ipPickOpen(anchor,L){var old=$('#ipk-pop');if(old){old.remove();return}
+  var pop=document.createElement('div');pop.className='ipk-pop';pop.id='ipk-pop';
+  pop.innerHTML='<label class="ipk-in"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="ipk-q" placeholder="พิมพ์ชื่อ ชื่อเล่น หรือรหัส" aria-label="ค้นหาพนักงาน" autocomplete="off"></label><div class="ipk-l" id="ipk-l" role="listbox"></div><div class="ipk-f">ลูกศรขึ้นลง เลือก · Enter ยืนยัน · Esc ปิด</div>';
+  document.body.appendChild(pop);var r=anchor.getBoundingClientRect();pop.style.left=Math.max(8,Math.min(innerWidth-428,r.left))+'px';
+  var D=A.d.departments||[],dn=function(id){var d=D.filter(function(x){return x.id===id})[0];return d?d.name:''};
+  var hl=function(t,q){t=String(t||'');if(!q)return esc(t);var i=t.toLowerCase().indexOf(q);return i<0?esc(t):esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length))};
+  var items=[],sel=0;
+  var draw=function(){var q=($('#ipk-q').value||'').trim().toLowerCase();
+    items=L.filter(function(e){return !q||[e.emp_code,e.first_name,e.last_name,e.nickname,e.position,dn(e.department_id)].join(' ').toLowerCase().indexOf(q)>=0});
+    if(sel>=items.length)sel=Math.max(0,items.length-1);
+    $('#ipk-l').innerHTML=items.length?items.map(function(e,k){return '<button type="button" class="ipk-o'+(k===sel?' on':'')+(e.id===A.ipE?' cur':'')+'" data-ipo="'+k+'" role="option" aria-selected="'+(k===sel)+'">'+av(e,30)+'<span><b>'+hl(e.first_name+' '+(e.last_name||''),q)+(e.nickname?' <i>('+hl(e.nickname,q)+')</i>':'')+'</b><small>'+hl(e.emp_code,q)+(e.position?' · '+esc(e.position):'')+(dn(e.department_id)?' · '+esc(dn(e.department_id)):'')+'</small></span></button>'}).join(''):'<div class="ipk-e">ไม่พบพนักงาน</div>';
+    $$('#ipk-l [data-ipo]').forEach(function(b){b.onclick=function(){pick(items[+b.dataset.ipo])}});
+    var on=$('#ipk-l .on');if(on)on.scrollIntoView({block:'nearest'});
+    var h=pop.offsetHeight,top=r.bottom+6;if(top+h>innerHeight-8)top=Math.max(8,r.top-h-6);pop.style.top=top+'px'};
+  var close=function(){pop.remove();document.removeEventListener('mousedown',out,true);document.removeEventListener('keydown',esc_,true)};
+  var pick=function(e){close();if(e)ipPickSet(e.id)};
+  var out=function(ev){if(!pop.contains(ev.target)&&ev.target!==anchor&&!anchor.contains(ev.target))close()};
+  var esc_=function(ev){if(ev.key==='Escape'){ev.preventDefault();close();anchor.focus()}};
+  document.addEventListener('mousedown',out,true);document.addEventListener('keydown',esc_,true);
+  var q=$('#ipk-q');q.oninput=function(){sel=0;draw()};
+  q.onkeydown=function(ev){if(ev.key==='ArrowDown'){ev.preventDefault();sel=Math.min(items.length-1,sel+1);draw()}else if(ev.key==='ArrowUp'){ev.preventDefault();sel=Math.max(0,sel-1);draw()}else if(ev.key==='Enter'){ev.preventDefault();pick(items[sel])}};
+  L.forEach(function(e,k){if(e.id===A.ipE)sel=k});draw();q.focus()}
 function vAttIp(){
   if(!A.ipa){var tm=dpPresets(dIso(new Date())).filter(function(x){return x[0]==='tm'})[0];A.ipa=tm[2];A.ipb=tm[3]}
   var L=ipEmps();if(!A.ipE||!L.some(function(e){return e.id===A.ipE}))A.ipE=(L.filter(function(e){return e.id===A.d.me.id})[0]||L[0]||{}).id;
   return clockOffBar()+'<div class="ph"><div><h1>ลงเวลา</h1><div class="sub">รายบุคคล · ประวัติการลงเวลาและสรุปของพนักงานทีละคน · ขอบเขต: '+esc(scopeTxt('att'))+'</div></div><span class="sp"></span><button class="btn btn-ex rp-noprint" id="ip-xls">'+fileIc('xls')+'Export Excel</button><button class="btn btn-ex rp-noprint" id="ip-pdf">'+fileIc('pdf')+'Export PDF</button></div>'+
    attTabs('ip')+
-   '<section class="card rp-tools" style="padding:14px 16px"><div class="rp-f"><label>พนักงาน<select id="ip-emp">'+L.map(function(e){return '<option value="'+e.id+'"'+(e.id===A.ipE?' selected':'')+'>'+esc(e.emp_code+' · '+e.first_name+' '+(e.last_name||'')+(e.nickname?' ('+e.nickname+')':''))+'</option>'}).join('')+'</select></label>'+
+   '<section class="card rp-tools" style="padding:14px 16px"><div class="rp-f"><label>พนักงาน<span class="ipk-w">'+ipPickBtn(L)+'<select id="ip-emp" hidden aria-hidden="true" tabindex="-1">'+L.map(function(e){return '<option value="'+e.id+'"'+(e.id===A.ipE?' selected':'')+'>'+esc(ipName(e))+'</option>'}).join('')+'</select></span></label>'+
     '<label>ช่วงวันที่'+dpBtn('ip-rg',A.ipa,A.ipb)+'</label><label class="ip-chk"><input type="checkbox" id="ip-all"'+(A.ipAll?' checked':'')+'> แสดงวันหยุดที่ไม่ได้ลงเวลา</label></div></section>'+
    '<div id="ip-body">'+SK('table')+'</div>'}
 function bAttIp(){
   var load=function(){var b=$('#ip-body');if(!b)return;if(!A.ipE){b.innerHTML='<div class="empty">ไม่มีพนักงานในขอบเขตที่คุณดูได้</div>';return}b.innerHTML=SK('table');var key=A.ipE+'|'+A.ipa+'|'+A.ipb;
     aCall('attPerson',A.ipE,A.ipa,A.ipb).then(function(d){if(key!==A.ipE+'|'+A.ipa+'|'+A.ipb)return;A.ipD=d;A.ipF='';ipDraw()}).catch(function(e){if($('#ip-body'))$('#ip-body').innerHTML='<div class="alert">'+esc(e.message)+'</div>'})};
-  $('#ip-emp').onchange=function(){A.ipE=this.value;load()};
+  $('#ip-emp').onchange=function(){A.ipE=this.value;ipPickSync();load()};
+  ipPickBind();
   $('#ip-rg').onclick=function(){var b=this;dpRange(b,{a:A.ipa,b:A.ipb,max:dIso(new Date())},function(a,z){if(!a){var t=dIso(new Date());a=t.slice(0,8)+'01';z=t}A.ipa=a;A.ipb=z;b.querySelector('span').textContent=rngTxt(a,z);load()})};
   $('#ip-all').onchange=function(){A.ipAll=this.checked;ipDraw()};
   $('#ip-xls').onclick=ipXlsx;
