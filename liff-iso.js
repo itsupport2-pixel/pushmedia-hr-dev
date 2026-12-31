@@ -17,7 +17,7 @@ const kv=(a,b)=>`<div class="kv"><span style="flex:none;width:96px;color:var(--t
 const blk=`<span class="chip mini" style="background:#141414;color:#fff">`;
 /* สิทธิ์ + ตัวเลข: isoBoot · ไม่มีสิทธิ์ (error) = ซ่อนแถว แล้วจำไว้ทั้งวันไม่ถามซ้ำ */
 function boot0(force){const c=LS.get("iso");if(!force&&c&&!c.on&&Date.now()-(c.t||0)<3600e3){I.b=null;return Promise.resolve(null)}
-  return api("isoBoot").then(b=>{b.nc=(b.todo||[]).filter(t=>t.nc);b.todo=(b.todo||[]).filter(t=>!t.nc);b.n.todo=b.todo.length;I.b=b;LS.set("iso",{t:Date.now(),on:1});return b}).catch(()=>{I.b=null;LS.set("iso",{t:Date.now(),on:0});return null})}
+  return api("isoBoot").then(b=>{b.nc=(b.todo||[]).filter(t=>t.nc);b.todo=(b.todo||[]).filter(t=>!t.nc&&!t.kind);b.n.todo=b.todo.length;I.b=b;LS.set("iso",{t:Date.now(),on:1});return b}).catch(()=>{I.b=null;LS.set("iso",{t:Date.now(),on:0});return null})}
 function load(force){const k=I.tab==="read"?"unread":"";if(I.l[k]&&!force&&Date.now()-I.at<60000)return Promise.resolve(I.l[k]);
   return api("isoList",{st:k}).then(r=>{I.l[k]=(r.rows||[]).filter(d=>d.eff_rev!=null&&d.st!=="obsolete");I.at=Date.now();return I.l[k]})}
 const getDoc=id=>api("isoGet",{id}).then(g=>{I.g[id]=g;return g});
