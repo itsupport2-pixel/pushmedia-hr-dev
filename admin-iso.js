@@ -389,7 +389,7 @@ function isoRiskForm(x){var r=A.isoRk,ro=x&&!x.canEdit,dis=ro?' disabled':'',num
    if(x){a.id=x.id;a.ver=x.ver;a.note=$('#irk-nt')?$('#irk-nt').value.trim():''}else{a.kind=$('#irk-k').value;a.dept_id=$('#irk-d').value}if(!a.title){toast('ใส่หัวข้อ',true);return}
    busy(btn,true);aCall('isoRiskSave',a).then(function(z){closeD();toast('บันทึก '+z.code+' แล้ว');isoRisk()}).catch(function(e){busy(btn,false);isoErr(e)})}}
 /* ── S13 KPI ── */
-function isoKpi(){iso6Css();var el=$('#iso-body');if(!el)return;var f=isoF();if(!f.ky)f.ky=new Date().getFullYear();el.innerHTML=SK('rows',6);
+function isoKpi(){iso6Css();var el=$('#iso-body');if(!el)return;var f=isoF();if(!f.ky){var kd=new Date();kd.setDate(1);kd.setMonth(kd.getMonth()-1);f.ky=kd.getFullYear()}el.innerHTML=SK('rows',6);
   aCall('isoKpiList',{year:f.ky}).then(function(r){A.isoKp=r;if(!r.rows.some(function(k){return k.id===f.kid}))f.kid=r.rows.length?(r.rows.filter(function(k){return k.lastHit===false})[0]||r.rows[0]).id:null;isoKpiDraw()}).catch(isoErr)}
 function isoYm(ym){var M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];return M[+ym.slice(5,7)-1]+' '+(+ym.slice(0,4)+543)}
 function isoKpiDraw(){var r=A.isoKp,f=isoF(),el=$('#iso-body');if(!el||!r)return;var k=r.rows.filter(function(x){return x.id===f.kid})[0],n=r.n,y=r.year;
