@@ -2,7 +2,7 @@
  * แท็บ: ใบเตือน (รายการ · ปุ่มกรองตามสถานะ) · ใกล้ถึงเกณฑ์ · หัวข้อเตือน (เปิด/ปิด · เกณฑ์ · แม่แบบข้อความ)
  * สร้างใบเตือนเอง (ร่าง / ส่งทันที) · ดูใบเตือน + PDF A4 (ตัวสร้าง PDF เดียวกับใบสรุปโบนัส bxLib) · HR บันทึกรับทราบแทน · ยกเลิก (ต้องมีเหตุผล)
  * ออกใบอัตโนมัติ = Workflow "ใบเตือนขาดงานอัตโนมัติ" ที่ ตั้งค่า › Notification (ค่าเริ่มต้นปิด) */
-var WN={tab:'list',st:'all',dept:'',a:'',b:'',d:null,near:null};
+var WN={tab:'list',st:'all',dept:'',q:'',a:'',b:'',d:null,near:null};
 var WN_I={list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
   near:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   tag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><path d="M7.5 7.5h.01"/></svg>',
@@ -24,7 +24,7 @@ function wnCan(){return !!(WN.d&&WN.d.can&&WN.d.can.edit)}
 function vWarn(){
   if(!WN.a){var t=dIso(new Date());WN.a=t.slice(0,8)+'01';WN.b=t}
   return '<div id="wn-ph"></div>'+wnTabs()+'<div id="wn-body">'+SK('t','กำลังโหลดใบเตือน…')+'</div>'}
-function bWarn(){wnLoad()}
+function bWarn(){wnUiCss();WNH.id='';wnLoad()}
 function wnTabs(){var T=[['list','#2F6FED',WN_I.list,'ใบเตือน'],['near','#C77700',WN_I.near,'ใกล้ถึงเกณฑ์'],['topic','#7C3AED',WN_I.tag,'หัวข้อเตือน']];
   return '<div class="rp-tabs" role="group" aria-label="ใบเตือน">'+T.map(function(t){return '<button type="button" class="has-tbi" data-wntab="'+t[0]+'" aria-pressed="'+(WN.tab===t[0])+'"><span class="tbi" style="--tc:'+t[1]+'">'+t[2]+'</span>'+t[3]+'</button>'}).join('')+'</div>'}
 function wnLoad(){return aCall('warnBoot',WN.a,WN.b).then(function(d){WN.d=d;if(A.view!=='warn')return;wnDraw();if(WN.tab==='near')wnNearLoad()}).catch(function(e){var b=$('#wn-body');if(b)b.innerHTML='<section class="card state"><b>โหลดใบเตือนไม่ได้</b><span>'+esc(e.message)+'</span></section>'})}
@@ -34,15 +34,17 @@ function wnWfNote(){var w=WN.d&&WN.d.wf;if(w&&w.on)return '';return '<div class=
 function wnDraw(){
   var tb=document.querySelector('.rp-tabs');if(tb)tb.outerHTML=wnTabs();
   if(WN.tab==='near')return wnNearDraw();if(WN.tab==='topic')return wnTopicDraw();
-  var L=WN.d.list.filter(function(w){var e=(A.d.employees||[]).filter(function(x){return x.id===w.employee_id})[0];return !WN.dept||(e&&e.department_id===WN.dept)});
+  var q=String(WN.q||'').trim().toLowerCase(),L=WN.d.list.filter(function(w){var e=(A.d.employees||[]).filter(function(x){return x.id===w.employee_id})[0];if(WN.dept&&!(e&&e.department_id===WN.dept))return false;if(!q)return true;return [w.no,w.name,w.code,w.dept,w.topic_name,e&&e.nickname].join(' ').toLowerCase().indexOf(q)>=0});
   var C={all:L.length,draft:0,sent:0,ack:0,cancel:0};L.forEach(function(w){C[w.status]=(C[w.status]||0)+1});
   var rows=L.filter(function(w){return WN.st==='all'||w.status===WN.st});
-  wnHead(L.length+' ใบ · '+esc(rngTxt(WN.a,WN.b)),wnDeptSel()+dpBtn('wn-rg',WN.a,WN.b)+'<button class="btn" id="wn-rf">รีเฟรช</button>'+(wnCan()?'<button class="btn pri" id="wn-new">+ สร้างใบเตือน</button>':''));
+  var fq=document.activeElement&&document.activeElement.id==='wn-q';
+  wnHead(L.length+' ใบ · '+esc(rngTxt(WN.a,WN.b)),'<span class="wn-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="wn-q" type="search" placeholder="ค้นหาชื่อ รหัส เลขที่" aria-label="ค้นหาพนักงาน" value="'+esc(WN.q||'')+'"></span>'+wnDeptSel()+dpBtn('wn-rg',WN.a,WN.b)+'<button class="btn" id="wn-rf">รีเฟรช</button>'+(wnCan()?'<button class="btn pri" id="wn-new">+ สร้างใบเตือน</button>':''));
   var S=[['all','ทั้งหมด'],['draft','ร่าง · รอ HR ตรวจ'],['sent','รอรับทราบ'],['ack','รับทราบแล้ว'],['cancel','ยกเลิกแล้ว']];
   $('#wn-body').innerHTML=wnWfNote()+'<div class="sum">'+S.map(function(s){return '<button type="button" data-wnst="'+s[0]+'" aria-pressed="'+(WN.st===s[0])+'"><b class="num">'+(C[s[0]]||0)+'</b><span>'+s[1]+'</span></button>'}).join('')+'</div>'+
     '<section class="card"><div class="tw"><table style="min-width:960px"><thead><tr><th>เลขที่</th><th>พนักงาน</th><th>หัวข้อ</th><th>ครั้งที่</th><th>วันที่เกิดเหตุ</th><th>ที่มา</th><th>วันที่ออก</th><th>สถานะ</th><th></th></tr></thead><tbody>'+
-    (rows.length?rows.map(function(w){return '<tr class="ck" data-wnopen="'+esc(w.id)+'"><td class="num">'+esc(w.no)+'</td><td><b>'+esc(w.name)+'</b><div class="faint" style="font-size:12px">'+esc([w.code,w.dept].filter(Boolean).join(' · '))+'</div></td><td>'+esc(w.topic_name)+'</td><td>'+esc(w.level)+'</td><td>'+esc(wnDates(w.dates))+'</td><td><span class="badge b-mute">'+(w.source==='wf'?'Workflow':'HR สร้าง')+'</span></td><td>'+(w.issued_at?esc(wnDt(w.issued_at)):'<span class="faint">ยังไม่ส่ง</span>')+'</td><td>'+wnSt(w)+'</td><td style="text-align:right"><button class="btn sm'+(w.status==='draft'&&wnCan()?' pri':'')+'" data-wnopen="'+esc(w.id)+'">'+(w.status==='draft'&&wnCan()?'ตรวจแล้วส่ง':'ดูใบเตือน')+'</button></td></tr>'}).join(''):'<tr><td colspan="9" class="faint" style="text-align:center;padding:28px">ไม่มีใบเตือนในช่วงนี้</td></tr>')+
-    '</tbody></table></div></section>'}
+    (rows.length?rows.map(function(w){return '<tr class="ck" data-wnopen="'+esc(w.id)+'"><td class="num">'+esc(w.no)+'</td><td><a href="#" class="wn-emp" data-wnemp="'+esc(w.employee_id)+'" title="เปิดประวัติพนักงาน">'+esc(w.name)+'</a><div class="faint" style="font-size:12px">'+esc([w.code,w.dept].filter(Boolean).join(' · '))+'</div></td><td>'+esc(w.topic_name)+'</td><td>'+esc(w.level)+'</td><td>'+esc(wnDates(w.dates))+'</td><td><span class="badge b-mute">'+(w.source==='wf'?'Workflow':'HR สร้าง')+'</span></td><td>'+(w.issued_at?esc(wnDt(w.issued_at)):'<span class="faint">ยังไม่ส่ง</span>')+'</td><td>'+wnSt(w)+'</td><td style="text-align:right"><button class="btn sm'+(w.status==='draft'&&wnCan()?' pri':'')+'" data-wnopen="'+esc(w.id)+'">'+(w.status==='draft'&&wnCan()?'ตรวจแล้วส่ง':'ดูใบเตือน')+'</button></td></tr>'}).join(''):'<tr><td colspan="9" class="faint" style="text-align:center;padding:28px">'+(q?'ไม่พบใบเตือนที่ตรงกับ "'+esc(WN.q)+'"':'ไม่มีใบเตือนในช่วงนี้')+'</td></tr>')+
+    '</tbody></table></div></section>';
+  if(fq){var qi=$('#wn-q');if(qi){qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length)}}}
 function wnNearLoad(){WN.near=null;wnNearDraw();aCall('warnNear').then(function(r){WN.near=r;if(A.view==='warn'&&WN.tab==='near')wnNearDraw()}).catch(function(e){toast(e.message,1)})}
 /* 14 ธ.ค. 2569 ผู้ใช้: เลือกได้ว่าจะดูเกณฑ์ไหน แสดงเฉพาะที่เลือก (จำในเครื่อง wn_ntp) + รูปพนักงาน */
 function wnNtpGet(){try{var v=JSON.parse(localStorage.getItem('wn_ntp')||'null');return Array.isArray(v)?v:null}catch(e){return null}}
@@ -124,12 +126,12 @@ function wnForm(w,pre){var E=wnEmps(),T=WN.d.topics.filter(function(t){return t.
 /* ── ดูใบเตือน ── */
 function wnView(id){var w=WN.d.list.filter(function(x){return x.id===id})[0];if(!w)return;if(w.status==='draft'&&wnCan())return wnForm(w);
   var kv=function(a,b){return '<div style="display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)"><span class="faint" style="width:130px;flex:none">'+a+'</span><b style="font-weight:600">'+b+'</b></div>'};
-  drawer('ใบเตือน '+w.no,'<div class="dfs">'+wnSt(w)+'<div>'+kv('พนักงาน',esc(w.name)+' <span class="faint">'+esc([w.code,w.dept].filter(Boolean).join(' · '))+'</span>')+kv('หัวข้อ',esc(w.topic_name)+' · '+esc(w.level))+kv('วันที่เกิดเหตุ',esc(wnDates(w.dates)))+kv('รอบ',esc(wnRound(w.round)))+kv('ที่มา',w.source==='wf'?'Workflow อัตโนมัติ':'HR สร้าง')+kv('วันที่ออก',esc(wnDt(w.issued_at)))+
+  drawer('ใบเตือน '+w.no,'<div class="dfs">'+wnSt(w)+'<div>'+kv('พนักงาน','<a href="#" class="wn-emp" data-wnemp="'+esc(w.employee_id)+'">'+esc(w.name)+'</a><span class="faint" style="display:block;font-weight:400;font-size:13px">'+esc([w.code,w.dept].filter(Boolean).join(' · '))+'</span>')+kv('หัวข้อ',esc(w.topic_name)+' · '+esc(w.level))+kv('วันที่เกิดเหตุ',esc(wnDates(w.dates)))+kv('รอบ',esc(wnRound(w.round)))+kv('ที่มา',w.source==='wf'?'Workflow อัตโนมัติ':'HR สร้าง')+kv('วันที่ออก',esc(wnDt(w.issued_at)))+
     (w.status==='ack'?kv('รับทราบ',esc(wnDt(w.ack_at))+' '+esc(String(w.ack_at||'').slice(11,16))+' น. · '+(w.ack_by==='self'?'พนักงานกดในแอป':'HR บันทึกแทน')):'')+(w.ack_note?kv('ความเห็นพนักงาน',esc(w.ack_note)):'')+(w.status==='cancel'?kv('เหตุผลที่ยกเลิก',esc(w.cancel_note||'-')):'')+'</div>'+
     '<div class="f"><span>รายละเอียด</span><div style="white-space:pre-wrap;line-height:1.6">'+esc(w.detail)+'</div></div>'+
     (w.status==='sent'&&wnCan()?'<label class="f"><span>HR บันทึกรับทราบแทน</span><input id="wv-an" maxlength="500" placeholder="เช่น พนักงานลงชื่อรับทราบในกระดาษ"><small class="faint">ใช้เมื่อพนักงานรับทราบนอกแอป</small></label>':'')+
     (w.status!=='cancel'&&wnCan()?'<label class="f"><span>ยกเลิกใบเตือน</span><input id="wv-cn" maxlength="300" placeholder="เหตุผลที่ยกเลิก (จำเป็น)"></label>':'')+'</div>',
-    '<button class="btn" id="wv-x">ปิด</button><span class="sp"></span>'+(w.status!=='cancel'&&wnCan()?'<button class="btn" id="wv-cc" style="color:#B42318">ยกเลิกใบเตือน</button>':'')+(w.status==='sent'&&wnCan()?'<button class="btn" id="wv-ak">บันทึกรับทราบแทน</button>':'')+'<button class="btn" id="wv-pdf">'+fileIc('pdf')+' ดาวน์โหลด PDF</button>');
+    '<div class="wn-ft"><button class="btn" id="wv-x">ปิด</button><span class="sp"></span>'+(w.status!=='cancel'&&wnCan()?'<button class="btn" id="wv-cc" style="color:#B42318">ยกเลิกใบเตือน</button>':'')+(w.status==='sent'&&wnCan()?'<button class="btn" id="wv-ak">บันทึกรับทราบแทน</button>':'')+'<button class="btn" id="wv-pdf">'+fileIc('pdf')+' ดาวน์โหลด PDF</button></div>');
   $('#wv-x').onclick=closeD;$('#wv-pdf').onclick=function(){wnPdf(w)};
   if($('#wv-ak'))$('#wv-ak').onclick=function(){var b=this;b.disabled=true;aCall('warnAckHr',w.id,$('#wv-an').value).then(function(){closeD();toast('บันทึกรับทราบแล้ว');wnLoad()}).catch(function(e){b.disabled=false;toast(e.message,1)})};
   if($('#wv-cc'))$('#wv-cc').onclick=function(){var b=this,n=$('#wv-cn').value.trim();if(!n){toast('ใส่เหตุผลที่ยกเลิก',1);$('#wv-cn').focus();return}
@@ -149,6 +151,8 @@ function wnLetterH(w){var co=wnCo(),dt=w.issued_at?wnDtL(w.issued_at):wnDtL(dIso
     (w.ack_note?'<div class="wnl-nt"><b>ความเห็นของพนักงาน</b><br>'+esc(w.ack_note)+'</div>':'')+
     '<div class="wnl-ft">การลงชื่อรับทราบไม่ได้หมายความว่าพนักงานยอมรับความผิด · หนังสือนี้ออกจากระบบ Push Media Center</div></div>'}
 var WN_CSS='.wnl{width:794px;min-height:1123px;box-sizing:border-box;padding:56px 64px;background:#fff;color:#111;font-size:15px;line-height:1.75;position:relative}.wnl-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;border-bottom:2px solid #1B3A6B;padding-bottom:14px}.wnl-hd img{height:44px;width:auto}.wnl-hd .co{font-size:18px;color:#1B3A6B}.wnl-hd .no{text-align:right;font-size:13px;color:#374151}.wnl h2{text-align:center;font-size:24px;margin:28px 0 0;letter-spacing:.5px}.wnl .lv{text-align:center;color:#B42318;font-weight:700;margin-bottom:18px}.wnl-kv{border-collapse:collapse;margin:0 0 14px;min-width:0!important}.wnl-kv td{padding:3px 0;vertical-align:top;border:0}.wnl-kv td:first-child{width:120px;color:#4B5563}.wnl p{margin:0 0 12px;text-indent:40px;white-space:pre-wrap}.wnl-sgs{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:56px;text-align:center;font-size:13.5px}.wnl-sg .ln{border-bottom:1px dotted #6B7280;height:40px;margin:0 8px 6px}.wnl-sg .t{color:#4B5563}.wnl-sg .s{font-size:12px;color:#1B3A6B;margin-top:2px}.wnl-nt{margin-top:24px;padding:10px 14px;border:1px solid #E5E7EB;border-radius:8px;font-size:13.5px}.wnl-ft{position:absolute;left:64px;right:64px;bottom:28px;border-top:1px solid #E5E7EB;padding-top:6px;font-size:11px;color:#6B7280}';
+var WN_UI_CSS='.wn-q{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--sf);min-width:220px}.wn-q svg{width:16px;height:16px;color:var(--fnt);flex:none}.wn-q input{border:0;outline:0;background:transparent;font:inherit;width:100%;min-width:0}.wn-q:focus-within{border-color:#111}a.wn-emp{color:inherit;font-weight:700;text-decoration:none}a.wn-emp:hover{text-decoration:underline;color:#1B3A6B}.wn-ft{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%}.wn-ft .sp{flex:1 1 0;min-width:0}@media(max-width:700px){.wn-q{min-width:0;flex:1 1 100%}}';
+function wnUiCss(){if($('#wn-ui-css'))return;var s=document.createElement('style');s.id='wn-ui-css';s.textContent=WN_UI_CSS;document.head.appendChild(s)}
 function wnCss(){if($('#wn-css'))return;var s=document.createElement('style');s.id='wn-css';s.textContent=WN_CSS;document.head.appendChild(s)}
 function wnPdf(w){wnCss();if(typeof bxLib!=='function'){toast('สร้าง PDF ไม่ได้',1);return}toast('กำลังสร้าง PDF…');
   var box=document.createElement('div');box.style.cssText='position:fixed;left:-12000px;top:0;z-index:-1';box.innerHTML=wnLetterH(w);document.body.appendChild(box);var pg=box.firstChild;
@@ -157,7 +161,8 @@ function wnPdf(w){wnCss();if(typeof bxLib!=='function'){toast('สร้าง P
     wnPdf.last=1;fvOpen(doc.output('datauristring').replace(/^data:application\/pdf;[^,]*,/,'data:application/pdf;base64,'),'ใบเตือน_'+String(w.no||'ร่าง').replace(/[^\w-]/g,'')+'_'+String(w.name||'').replace(/\s+/g,'_')+'.pdf')}).catch(function(e){box.remove();toast((e&&e.message)||'สร้าง PDF ไม่ได้',1)})}
 
 /* ── การกด ── */
-document.addEventListener('click',function(e){if(A.view!=='warn')return;var t=e.target.closest('[data-wnntp],[data-wntab],[data-wnst],[data-wnopen],[data-wnmk],[data-wntg],[data-wnted],#wn-new,#wn-rf,#wn-rg,#wn-tadd,#wn-wf');if(!t)return;
+document.addEventListener('click',function(e){if(A.view!=='warn')return;var t=e.target.closest('[data-wnemp],[data-wnntp],[data-wntab],[data-wnst],[data-wnopen],[data-wnmk],[data-wntg],[data-wnted],#wn-new,#wn-rf,#wn-rg,#wn-tadd,#wn-wf');if(!t)return;
+  if(t.dataset.wnemp){e.preventDefault();e.stopPropagation();if(typeof closeD==='function')closeD();go('profile',t.dataset.wnemp);return}
   if(t.dataset.wnntp){var k=t.dataset.wnntp,all=[].map.call(document.querySelectorAll('[data-wnntp]'),function(b){return b.dataset.wnntp}),cur=wnNtpGet()||all.slice(),i=cur.indexOf(k);if(i>=0)cur.splice(i,1);else cur.push(k);wnNtpSet(all.every(function(x){return cur.indexOf(x)>=0})?null:cur);wnNearDraw();return}
   if(t.dataset.wntab){WN.tab=t.dataset.wntab;wnDraw();if(WN.tab==='near'&&!WN.near)wnNearLoad();return}
   if(t.dataset.wnst){WN.st=t.dataset.wnst;wnDraw();return}
@@ -171,3 +176,20 @@ document.addEventListener('click',function(e){if(A.view!=='warn')return;var t=e.
   if(t.id==='wn-wf'){A.stab='notify';go('set');return}
   if(t.id==='wn-rg'){dpRange(t,{a:WN.a,b:WN.b,max:dIso(new Date())},function(a,z){if(!a){var td=dIso(new Date());a=td.slice(0,4)+'-01-01';z=td}WN.a=a;WN.b=z;wnLoad()});return}});
 document.addEventListener('change',function(e){if(A.view!=='warn'||e.target.id!=='wn-dept')return;WN.dept=e.target.value;wnDraw()});
+document.addEventListener('input',function(e){if(A.view!=='warn'||e.target.id!=='wn-q')return;WN.q=e.target.value;wnDraw()});
+
+/* ── ประวัติใบเตือนในหน้าประวัติพนักงาน (1 ม.ค. 2570 ผู้ใช้) · เฉพาะคนที่เห็นเมนูใบเตือน · ทุกปี ทุกสถานะ ทั้งรับทราบและยังไม่รับทราบ ── */
+var WNH={id:'',rows:null,err:''};
+function wnHistOk(){try{return navFor(A.d.me).indexOf('warn')>=0}catch(e){return false}}
+function wnHistCard(e){if(!e||!wnHistOk())return '';var h=WNH.id===e.id?WNH:null,R=h&&h.rows;
+  var body=!R?SK('mini'):h.err?'<span class="muted">โหลดประวัติใบเตือนไม่ได้ · '+esc(h.err)+'</span>':!R.length?'<span class="muted">ไม่เคยได้รับใบเตือน</span>':
+    '<div class="tw"><table style="min-width:680px"><thead><tr><th>เลขที่</th><th>หัวข้อ</th><th>ครั้งที่</th><th>วันที่เกิดเหตุ</th><th>วันที่ออก</th><th>สถานะ</th><th>การรับทราบ</th></tr></thead><tbody>'+R.map(function(w){
+      var ack=w.status==='ack'?esc(wnDt(w.ack_at))+' · '+(w.ack_by==='self'?'พนักงานกดในแอป':'HR บันทึกแทน'):w.status==='sent'?'<span style="color:#B45309">ยังไม่รับทราบ'+(w.issued_at?(function(n){return n<1?' · ส่งวันนี้':' · รอ '+n+' วัน'})(Math.floor((Date.now()-new Date(w.issued_at).getTime())/864e5)):'')+'</span>':w.status==='cancel'?'<span class="faint">ยกเลิก · '+esc(w.cancel_note||'-')+'</span>':'<span class="faint">ยังไม่ส่ง</span>';
+      return '<tr class="ck" data-wnh="'+esc(w.id)+'"><td class="num">'+esc(w.no)+'</td><td>'+esc(w.topic_name)+'</td><td>'+esc(w.level)+'</td><td>'+esc(wnDates(w.dates))+'</td><td>'+(w.issued_at?esc(wnDt(w.issued_at)):'<span class="faint">—</span>')+'</td><td>'+wnSt(w)+'</td><td>'+ack+'</td></tr>'}).join('')+'</tbody></table></div>';
+  var n=R?R.filter(function(w){return w.status==='sent'||w.status==='ack'}).length:0,un=R?R.filter(function(w){return w.status==='sent'}).length:0;
+  return '<section class="card" id="pf-warn" style="grid-column:1/-1"><div class="ch"><h3>ประวัติใบเตือน</h3>'+(R&&R.length?'<span class="faint" style="margin-left:8px;font-size:13px">ได้รับ '+n+' ใบ'+(un?' · ยังไม่รับทราบ '+un+' ใบ':'')+'</span>':'')+'</div><div class="cb">'+body+'</div></section>'}
+function wnHistLoad(id){if(!wnHistOk()||WNH.id===id)return;WNH={id:id,rows:null,err:''};
+  aCall('warnEmp',id).then(function(r){if(WNH.id!==id)return;WNH.rows=r;wnHistPaint()}).catch(function(x){if(WNH.id!==id)return;WNH.rows=[];WNH.err=x.message;wnHistPaint()})}
+function wnHistPaint(){var c=$('#pf-warn');if(!c||A.id!==WNH.id)return;c.outerHTML=wnHistCard(emp(A.id))}
+document.addEventListener('click',function(e){var t=e.target.closest('[data-wnh]');if(!t||!WNH.rows)return;var w=WNH.rows.filter(function(x){return x.id===t.dataset.wnh})[0];if(!w)return;wnUiCss();
+  if(!WN.d)WN.d={list:[],can:{edit:false},topics:[]};if(!WN.d.list.some(function(x){return x.id===w.id}))WN.d.list=WN.d.list.concat([w]);wnView(w.id)});
